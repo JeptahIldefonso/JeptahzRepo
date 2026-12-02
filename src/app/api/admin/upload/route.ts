@@ -3,7 +3,7 @@ import path from "path";
 import crypto from "crypto";
 import fs from "fs";
 import { requireRole } from "@/lib/rbac";
-import { getFirebaseAdmin } from "@/lib/firebase/admin";
+import { uploadToFirebaseStorage } from "@/lib/firebase/admin";
 
 const BLOCKED_EXTENSIONS = new Set([
   ".exe",
@@ -68,33 +68,28 @@ export async function POST(request: NextRequest) {
     const buffer = Buffer.from(bytes);
 
     // 1. Firebase Storage upload
-    const { bucket } = getFirebaseAdmin();
-    if (bucket) {
-      try {
-        const fileRef = bucket.file(`uploads/${secureFileName}`);
-        await fileRef.save(buffer, {
-          metadata: {
-            contentType: file.type || "application/octet-stream",
-            metadata: { alt: altText },
-          },
-          public: true,
-        });
+    let firebaseError: string | null = null;
+    try {
+      const { url } = await uploadToFirebaseStorage(
+        `uploads/${secureFileName}`,
+        buffer,
+        file.type || "application/octet-stream",
+        { alt: altText }
+      );
 
-        const publicUrl = `https://storage.googleapis.com/${bucket.name}/uploads/${secureFileName}`;
-
-        return NextResponse.json({
-          success: true,
-          url: publicUrl,
-          filename: secureFileName,
-          originalName: file.name,
-          size: file.size,
-          mimeType: file.type || "application/octet-stream",
-          alt: altText,
-          storage: "firebase",
-        });
-      } catch (err: unknown) {
-        console.warn("[firebase_storage_upload_fallback]", err);
-      }
+      return NextResponse.json({
+        success: true,
+        url,
+        filename: secureFileName,
+        originalName: file.name,
+        size: file.size,
+        mimeType: file.type || "application/octet-stream",
+        alt: altText,
+        storage: "firebase",
+      });
+    } catch (err: unknown) {
+      firebaseError = err instanceof Error ? err.message : String(err);
+      console.warn("[firebase_storage_upload_fallback]", firebaseError);
     }
 
     // 2. Local disk fallback (development only)
@@ -124,6 +119,7 @@ export async function POST(request: NextRequest) {
       {
         success: false,
         error:
+          firebaseError ||
           "Firebase Storage is unavailable or not enabled on this project, and local disk writes are disabled in production.",
       },
       { status: 503 }

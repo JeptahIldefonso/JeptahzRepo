@@ -3,7 +3,7 @@ import fs from "fs";
 import path from "path";
 import crypto from "crypto";
 import { verifySessionToken, ADMIN_COOKIE_NAME } from "@/lib/auth";
-import { getFirebaseAdmin } from "@/lib/firebase/admin";
+import { uploadToFirebaseStorage } from "@/lib/firebase/admin";
 
 export const dynamic = "force-dynamic";
 
@@ -70,30 +70,24 @@ export async function POST(request: NextRequest) {
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
 
-    // 1. Primary: Firebase Storage
+    // 1. Primary: Firebase Storage (download token URL, compatible with Uniform Bucket-Level Access)
     let firebaseStorageError: string | null = null;
     try {
-      const { bucket, error } = getFirebaseAdmin();
-      if (bucket) {
-        const fileRef = bucket.file(`uploads/${secureFileName}`);
-        await fileRef.save(buffer, {
-          metadata: { contentType: file.type || "application/octet-stream" },
-          public: true,
-        });
+      const { url } = await uploadToFirebaseStorage(
+        `uploads/${secureFileName}`,
+        buffer,
+        file.type || "application/octet-stream"
+      );
 
-        const publicUrl = `https://storage.googleapis.com/${bucket.name}/uploads/${secureFileName}`;
-        return NextResponse.json({
-          success: true,
-          url: publicUrl,
-          filename: secureFileName,
-          originalName: file.name,
-          size: file.size,
-          mimeType: file.type || "application/octet-stream",
-          storage: "firebase",
-        });
-      } else {
-        firebaseStorageError = error || "FIREBASE_STORAGE_BUCKET is not configured.";
-      }
+      return NextResponse.json({
+        success: true,
+        url,
+        filename: secureFileName,
+        originalName: file.name,
+        size: file.size,
+        mimeType: file.type || "application/octet-stream",
+        storage: "firebase",
+      });
     } catch (fbErr: unknown) {
       firebaseStorageError = fbErr instanceof Error ? fbErr.message : String(fbErr);
       console.warn("[upload_firebase_fallback]", firebaseStorageError);

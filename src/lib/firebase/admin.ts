@@ -1,6 +1,7 @@
+import crypto from "crypto";
 import { initializeApp, getApps, cert, App } from "firebase-admin/app";
 import { getFirestore, Firestore } from "firebase-admin/firestore";
-import { getStorage, Storage } from "firebase-admin/storage";
+import { getStorage, getDownloadURL, Storage } from "firebase-admin/storage";
 
 let app: App | null = null;
 let db: Firestore | null = null;
@@ -187,5 +188,73 @@ export async function getFirebaseHealth(): Promise<FirebaseHealthStatus> {
       storageBucket,
       error: `Firestore connection failed: ${msg}`,
     };
+  }
+}
+
+/**
+ * Uploads a buffer to Firebase Storage using a Firebase download token instead of
+ * legacy object ACLs (`public: true`), ensuring compatibility with Uniform Bucket-Level Access.
+ */
+export async function uploadToFirebaseStorage(
+  objectPath: string,
+  buffer: Buffer,
+  contentType: string,
+  extraMetadata?: Record<string, string>
+): Promise<{ url: string; bucketName: string }> {
+  const { storage: fbStorage, error } = getFirebaseAdmin();
+  if (!fbStorage) {
+    throw new Error(error || "Firebase Storage is not initialized.");
+  }
+
+  const projectId = stripWrappingQuotes(process.env.FIREBASE_PROJECT_ID);
+  const configuredBucket = stripWrappingQuotes(process.env.FIREBASE_STORAGE_BUCKET);
+  const candidates = Array.from(
+    new Set(
+      [
+        configuredBucket,
+        projectId ? `${projectId}.firebasestorage.app` : "",
+        projectId ? `${projectId}.appspot.com` : "",
+      ].filter(Boolean)
+    )
+  );
+
+  let activeBucket: ReturnType<Storage["bucket"]> | null = null;
+  for (const name of candidates) {
+    const candidate = fbStorage.bucket(name);
+    try {
+      const [exists] = await candidate.exists();
+      if (exists) {
+        activeBucket = candidate;
+        break;
+      }
+    } catch {
+      // Try next candidate bucket
+    }
+  }
+
+  if (!activeBucket) {
+    throw new Error(
+      `No Firebase Storage bucket exists yet for "${projectId || "this project"}". Open Firebase Console > Build > Storage > Get started to create it.`
+    );
+  }
+
+  const downloadToken = crypto.randomUUID();
+  const fileRef = activeBucket.file(objectPath);
+  await fileRef.save(buffer, {
+    metadata: {
+      contentType: contentType || "application/octet-stream",
+      metadata: {
+        ...(extraMetadata || {}),
+        firebaseStorageDownloadTokens: downloadToken,
+      },
+    },
+  });
+
+  try {
+    const url = await getDownloadURL(fileRef);
+    return { url, bucketName: activeBucket.name };
+  } catch {
+    const url = `https://firebasestorage.googleapis.com/v0/b/${activeBucket.name}/o/${encodeURIComponent(objectPath)}?alt=media&token=${downloadToken}`;
+    return { url, bucketName: activeBucket.name };
   }
 }
