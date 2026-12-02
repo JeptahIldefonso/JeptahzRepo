@@ -1,5 +1,5 @@
 import React from "react";
-import { getEntries } from "@/db/data-provider";
+import { getPublicEntries } from "@/db/data-provider";
 import { ResourcesFeed } from "@/components/resources/resources-feed";
 
 export const metadata = {
@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0; // Fresh real-time data from database on every visit
 
 export default async function ResourcesPage() {
-  const entries = await getEntries({ topicSlug: "resources" });
+  const entries = await getPublicEntries({ topicSlug: "resources" });
 
   return (
     <div className="space-y-8 pb-12">

@@ -2,7 +2,11 @@ import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, ExternalLink } from "lucide-react";
-import { getApps, getEntries, getSiteSettings } from "@/db/data-provider";
+import {
+  getPublicApps,
+  getPublicEntries,
+  getPublicSiteSettings,
+} from "@/db/data-provider";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { formatDate } from "@/lib/utils";
@@ -19,9 +23,9 @@ export const revalidate = 0; // Fresh real-time data from database on every visi
 
 export default async function HubOverviewPage() {
   const [apps, entries, settings] = await Promise.all([
-    getApps({ featuredOnly: true }),
-    getEntries(),
-    getSiteSettings(),
+    getPublicApps({ featuredOnly: true }),
+    getPublicEntries(),
+    getPublicSiteSettings(),
   ]);
 
   const featuredApp = apps[0];

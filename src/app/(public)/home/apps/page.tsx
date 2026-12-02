@@ -1,5 +1,5 @@
 import React from "react";
-import { getApps } from "@/db/data-provider";
+import { getPublicApps } from "@/db/data-provider";
 import { ProjectsExplorer } from "@/components/apps/projects-explorer";
 
 export const metadata = {
@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0; // Fresh real-time data from database on every visit
 
 export default async function AppsShowcasePage() {
-  const apps = await getApps();
+  const apps = await getPublicApps();
 
   return <ProjectsExplorer initialApps={apps} />;
 }

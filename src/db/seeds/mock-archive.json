@@ -364,7 +364,7 @@
   "site_settings": {
     "about_markdown": "### About JeptahzRepo\n\nHey, I'm Jeptah — a Computer Science student sharing what I'm learning and building.\n\nHere you'll find:\n- **Notes & Guides:** Things I've learned about algorithms, systems, web dev, and more.\n- **Projects:** Apps and tools I've built or I'm working on.\n- **Courses:** Notes from CS courses I've taken.\n- **Ideas & Logs:** Random thoughts, experiments, and dev journals.",
     "changelog_banner_cta_text": "Checkout My Projects",
-    "changelog_banner_image_url": "/uploads/1792751363403-illustrado_portrait.jpg",
+    "changelog_banner_image_url": "/banner-portrait.jpg",
     "changelog_banner_is_active": true,
     "changelog_banner_link_url": "/home/apps",
     "changelog_banner_subtitle": "Test archive blog",

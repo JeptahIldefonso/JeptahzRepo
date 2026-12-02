@@ -6,6 +6,7 @@ import {
   GitCommit,
   Mail,
   ShieldCheck,
+  AlertTriangle,
 } from "lucide-react";
 import {
   AppType,
@@ -19,6 +20,13 @@ import { InquiriesPanel } from "@/components/admin/inquiries-panel";
 import { AuditPanel } from "@/components/admin/audit-panel";
 
 export type StudioView = "content" | "publish" | "inquiries" | "audit";
+
+interface FirebaseStatusBanner {
+  connected: boolean;
+  projectId: string | null;
+  error: string | null;
+  contentMode: "live" | "static";
+}
 
 interface AdminStudioShellProps {
   initialApps: AppType[];
@@ -35,6 +43,7 @@ export function AdminStudioShell({
 }: AdminStudioShellProps) {
   const [currentView, setCurrentView] = useState<StudioView>("content");
   const [unreadInquiriesCount, setUnreadInquiriesCount] = useState<number>(0);
+  const [dbHealth, setDbHealth] = useState<FirebaseStatusBanner | null>(null);
 
   // Sync initial view from URL query param (?view=publish|inquiries|audit|content)
   useEffect(() => {
@@ -50,14 +59,18 @@ export function AdminStudioShell({
     }
   }, []);
 
-  // Poll or check unread inquiries count to show a helpful badge
+  // Poll unread inquiries count + verify live Firebase DB connectivity
   useEffect(() => {
     let isMounted = true;
-    async function checkInquiries() {
+    async function checkStatus() {
       try {
-        const res = await fetch("/api/admin/inquiries", { cache: "no-store" });
-        if (res.ok) {
-          const data = await res.json();
+        const [inqRes, pubRes] = await Promise.all([
+          fetch("/api/admin/inquiries", { cache: "no-store" }),
+          fetch("/api/admin/publish/status", { cache: "no-store" }),
+        ]);
+
+        if (inqRes.ok) {
+          const data = await inqRes.json();
           if (isMounted && Array.isArray(data.inquiries)) {
             const unread = data.inquiries.filter(
               (i: { status?: string }) => !i.status || i.status === "new"
@@ -65,11 +78,23 @@ export function AdminStudioShell({
             setUnreadInquiriesCount(unread);
           }
         }
+
+        if (pubRes.ok) {
+          const pub = await pubRes.json();
+          if (isMounted && pub.firebase) {
+            setDbHealth({
+              connected: Boolean(pub.firebase.connected),
+              projectId: pub.firebase.projectId || null,
+              error: pub.firebase.error || null,
+              contentMode: pub.contentMode === "static" ? "static" : "live",
+            });
+          }
+        }
       } catch {
         // Non-fatal badge update
       }
     }
-    checkInquiries();
+    checkStatus();
     return () => {
       isMounted = false;
     };
@@ -96,76 +121,89 @@ export function AdminStudioShell({
       {/* ── Studio Primary Navigation & Domain Switcher ── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-4">
         <div>
-          <div className="flex items-center space-x-2.5">
+          <div className="flex flex-wrap items-center gap-2.5">
             <h1 className="font-editorial italic text-2xl sm:text-3xl font-normal text-fg tracking-tight">
-              {currentView === "content" && "Content Studio"}
-              {currentView === "publish" && "Publish & Git Deployment"}
-              {currentView === "inquiries" && "Visitor Inquiries"}
-              {currentView === "audit" && "System Audit Trail"}
+              {currentView === "content" && "Content"}
+              {currentView === "publish" && "Publish"}
+              {currentView === "inquiries" && "Inquiries"}
+              {currentView === "audit" && "Activity Log"}
             </h1>
-            <span className="font-mono text-[10px] text-fg-subtle border border-border px-2 py-0.5 rounded-[4px] bg-bg-raised">
-              {currentView === "content" && `${totalContentCount} items`}
-              {currentView === "publish" && "Vercel + GitHub"}
-              {currentView === "inquiries" && `${unreadInquiriesCount} new`}
-              {currentView === "audit" && "Immutable Log"}
-            </span>
+            {currentView === "content" && (
+              <span className="font-mono text-[10px] text-fg-subtle border border-border px-2 py-0.5 rounded-[4px] bg-bg-raised">
+                {totalContentCount} {totalContentCount === 1 ? "item" : "items"}
+              </span>
+            )}
+            {currentView === "inquiries" && unreadInquiriesCount > 0 && (
+              <span className="font-mono text-[10px] text-fg-subtle border border-border px-2 py-0.5 rounded-[4px] bg-bg-raised">
+                {unreadInquiriesCount} new
+              </span>
+            )}
+            {dbHealth && (
+              <span
+                className={`font-mono text-[10px] px-2 py-0.5 rounded-[4px] border ${
+                  dbHealth.connected
+                    ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                    : "bg-red-50 text-red-700 border-red-200"
+                }`}
+                title={dbHealth.error || `Firebase Firestore (${dbHealth.projectId})`}
+              >
+                {dbHealth.connected
+                  ? dbHealth.contentMode === "static"
+                    ? "Firebase · Static Public"
+                    : "Firebase Live"
+                  : "Firebase Disconnected"}
+              </span>
+            )}
           </div>
-          <p className="text-xs sm:text-sm text-fg-muted mt-1">
-            {currentView === "content" &&
-              "Create, edit, and organize notes, projects, ideas, links, courses, and system changelog."}
-            {currentView === "publish" &&
-              "Verify staged database changes, review commit diffs, and publish to the live edge network."}
-            {currentView === "inquiries" &&
-              "Triage, review, and reply to incoming messages submitted via the visitor contact form."}
-            {currentView === "audit" &&
-              "Immutable trail of all content mutations, administrative actions, and deployment events."}
+          <p className="text-xs text-fg-muted mt-1">
+            {currentView === "content" && "Manage entries, projects, links, courses, and changelog."}
+            {currentView === "publish" && "Push saved changes to the live site."}
+            {currentView === "inquiries" && "Messages sent through the contact form."}
+            {currentView === "audit" && "Recent edits, publishes, and system events."}
           </p>
         </div>
 
         {/* Primary View Switcher Navigation */}
         <nav
           aria-label="Admin Studio Views"
-          className="flex items-center p-1 bg-bg-subtle border border-border rounded-[6px] text-xs font-mono shrink-0 self-start sm:self-auto overflow-x-auto max-w-full"
+          className="grid grid-cols-4 sm:flex items-center p-1 bg-bg-subtle border border-border rounded-[6px] text-[11px] sm:text-xs font-mono shrink-0 w-full sm:w-auto gap-0.5"
         >
           <button
             onClick={() => handleSelectView("content")}
-            className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-[4px] transition-all cursor-pointer ${
+            className={`flex items-center justify-center space-x-1 sm:space-x-1.5 px-1.5 sm:px-3 py-1.5 rounded-[4px] transition-all cursor-pointer whitespace-nowrap ${
               currentView === "content"
                 ? "bg-bg-raised text-fg font-semibold shadow-xs border border-border"
                 : "text-fg-subtle hover:text-fg"
             }`}
           >
-            <FileText className="w-3.5 h-3.5" />
+            <FileText className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
             <span>Content</span>
-            <span className="text-[10px] opacity-75 font-mono ml-0.5">
-              ({initialEntries.length + initialApps.length})
-            </span>
           </button>
 
           <button
             onClick={() => handleSelectView("publish")}
-            className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-[4px] transition-all cursor-pointer ${
+            className={`flex items-center justify-center space-x-1 sm:space-x-1.5 px-1.5 sm:px-3 py-1.5 rounded-[4px] transition-all cursor-pointer whitespace-nowrap ${
               currentView === "publish"
                 ? "bg-bg-raised text-fg font-semibold shadow-xs border border-border"
                 : "text-fg-subtle hover:text-fg"
             }`}
           >
-            <GitCommit className="w-3.5 h-3.5" />
+            <GitCommit className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
             <span>Publish</span>
           </button>
 
           <button
             onClick={() => handleSelectView("inquiries")}
-            className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-[4px] transition-all cursor-pointer relative ${
+            className={`flex items-center justify-center space-x-1 sm:space-x-1.5 px-1.5 sm:px-3 py-1.5 rounded-[4px] transition-all cursor-pointer relative whitespace-nowrap ${
               currentView === "inquiries"
                 ? "bg-bg-raised text-fg font-semibold shadow-xs border border-border"
                 : "text-fg-subtle hover:text-fg"
             }`}
           >
-            <Mail className="w-3.5 h-3.5" />
+            <Mail className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
             <span>Inquiries</span>
             {unreadInquiriesCount > 0 && (
-              <span className="ml-1 px-1.5 py-0.2 rounded-full bg-fg text-bg text-[9px] font-bold">
+              <span className="ml-0.5 px-1.5 py-0.2 rounded-full bg-fg text-bg text-[9px] font-bold">
                 {unreadInquiriesCount}
               </span>
             )}
@@ -173,17 +211,33 @@ export function AdminStudioShell({
 
           <button
             onClick={() => handleSelectView("audit")}
-            className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-[4px] transition-all cursor-pointer ${
+            className={`flex items-center justify-center space-x-1 sm:space-x-1.5 px-1.5 sm:px-3 py-1.5 rounded-[4px] transition-all cursor-pointer whitespace-nowrap ${
               currentView === "audit"
                 ? "bg-bg-raised text-fg font-semibold shadow-xs border border-border"
                 : "text-fg-subtle hover:text-fg"
             }`}
           >
-            <ShieldCheck className="w-3.5 h-3.5" />
-            <span>Audit</span>
+            <ShieldCheck className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
+            <span>Activity</span>
           </button>
         </nav>
       </div>
+
+      {/* ── Firebase Connection Alert (Shown ONLY when DB is disconnected on server) ── */}
+      {dbHealth && !dbHealth.connected && (
+        <div className="p-3.5 rounded-[6px] bg-red-50 border border-red-200 text-xs text-red-800 font-mono flex items-start gap-2.5">
+          <AlertTriangle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+          <div className="space-y-1 leading-relaxed">
+            <div className="font-semibold">
+              Firebase Firestore is not connected in this deployment environment.
+            </div>
+            <div>
+              {dbHealth.error ||
+                "Add FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL, and FIREBASE_PRIVATE_KEY to Vercel Environment Variables and redeploy."}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ── Active Domain Workspace ── */}
       <div className="pt-1">

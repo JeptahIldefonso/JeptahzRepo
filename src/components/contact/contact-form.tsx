@@ -58,10 +58,10 @@ export function ContactForm() {
     <div className="border border-border bg-bg-raised p-5 sm:p-6 rounded-[2px] space-y-4">
       <div className="border-b border-border pb-3">
         <h2 className="font-mono text-xs uppercase tracking-wider text-fg-subtle">
-          Direct Transmission (Discreet Dispatch)
+          Send a Message
         </h2>
         <p className="text-xs text-fg-muted mt-1 font-mono">
-          Inquiries are encrypted and routed directly to the system inbox.
+          Messages go directly to the admin inbox.
         </p>
       </div>
 
@@ -129,11 +129,11 @@ export function ContactForm() {
 
         <div className="space-y-1">
           <label className="text-[11px] font-mono text-fg uppercase tracking-wider">
-            Organization / Institution (Optional)
+            Organization (Optional)
           </label>
           <input
             type="text"
-            placeholder="MIT CSAIL / Independent"
+            placeholder="Company, school, or independent"
             value={formData.company}
             onChange={(e) => setFormData({ ...formData, company: e.target.value })}
             className="w-full px-3 py-2 bg-bg border border-border rounded-[2px] text-xs font-mono text-fg placeholder:text-fg-subtle focus:outline-none focus:border-fg transition-colors"
@@ -147,7 +147,7 @@ export function ContactForm() {
           <textarea
             required
             rows={4}
-            placeholder="Brief inquiry or research collaboration proposal..."
+            placeholder="Write your message..."
             value={formData.message}
             onChange={(e) => setFormData({ ...formData, message: e.target.value })}
             className="w-full px-3 py-2 bg-bg border border-border rounded-[2px] text-xs font-mono text-fg placeholder:text-fg-subtle focus:outline-none focus:border-fg transition-colors resize-none"
@@ -163,12 +163,12 @@ export function ContactForm() {
             {isSubmitting ? (
               <>
                 <Loader2 className="w-3.5 h-3.5 mr-2 animate-spin" />
-                Dispatching...
+                Sending...
               </>
             ) : (
               <>
                 <Send className="w-3.5 h-3.5 mr-2" />
-                Send Inquiry
+                Send Message
               </>
             )}
           </Button>

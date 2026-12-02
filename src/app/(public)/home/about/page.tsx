@@ -2,9 +2,7 @@ import React from "react";
 import Link from "next/link";
 import {
   Globe,
-  ShieldCheck,
   ExternalLink,
-  Lock,
   ArrowUpRight,
   FolderGit2,
   BookOpen,
@@ -14,7 +12,7 @@ import {
   Mail,
   Pin,
 } from "lucide-react";
-import { getSiteSettings } from "@/db/data-provider";
+import { getPublicSiteSettings } from "@/db/data-provider";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -23,10 +21,11 @@ export const metadata: Metadata = {
     "About Jeptah Ildefonso, the JeptahzRepo archive philosophy, and open-source systems engineering.",
 };
 
-export const revalidate = 3600; // Revalidate every hour (ISR)
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export default async function AboutPage() {
-  const settings = await getSiteSettings();
+  const settings = await getPublicSiteSettings();
   const portfolioUrl = "https://jeptahportfolio.vercel.app/";
   const githubUrl = settings.social_links?.github || "https://github.com/JeptahIldefonso";
 
@@ -42,22 +41,14 @@ export default async function AboutPage() {
         </p>
       </div>
 
-      {/* Featured Pinned Portfolio Link Card (Noticeable Shining Gray) */}
+      {/* Featured Pinned Portfolio Link Card */}
       <section className="space-y-3">
-        <div className="flex items-center justify-end">
-          <span className="inline-flex items-center space-x-1.5 font-mono text-[11px] text-emerald-700 font-medium">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-            <span>Verified Live</span>
-          </span>
-        </div>
-
-        {/* Facebook-Style Link Card - Shining Gray Metallic Finish with Legit Simple Hover */}
         <a
           href={portfolioUrl}
           target="_blank"
           rel="noopener noreferrer"
           className="group block relative rounded-[10px] border-2 border-neutral-300 hover:border-[#041a24] bg-gradient-to-br from-neutral-100 via-white to-neutral-200/90 hover:from-neutral-200/90 hover:via-neutral-100 hover:to-neutral-300/90 p-5 sm:p-6 space-y-4 shadow-sm hover:shadow-md ring-1 ring-black/5 hover:-translate-y-0.5 transition-all duration-200 overflow-hidden cursor-pointer"
-          aria-label="Visit Jeptah's official developer portfolio at jeptahportfolio.vercel.app"
+          aria-label="Visit Jeptah's developer portfolio at jeptahportfolio.vercel.app"
         >
           {/* Specular Top Shine Bar */}
           <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-neutral-300 via-white to-neutral-300 opacity-90" />
@@ -69,20 +60,12 @@ export default async function AboutPage() {
           <div className="relative z-10 flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-neutral-200/80">
             <div className="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded-[4px] bg-[#041a24] text-white font-mono text-[10px] font-semibold tracking-wider uppercase shadow-xs">
               <Pin className="w-3 h-3 fill-white rotate-45" />
-              <span>PINNED LINK</span>
+              <span>Pinned</span>
             </div>
 
-            <div className="inline-flex items-center space-x-1.5 bg-emerald-500/10 border border-emerald-500/25 text-emerald-700 px-2.5 py-0.5 rounded-[4px] text-xs font-mono font-medium shadow-2xs">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-              <span>Verified Official Site</span>
-            </div>
-          </div>
-
-          {/* Domain Pill */}
-          <div className="relative z-10 flex items-center justify-between flex-wrap gap-2">
-            <div className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-[4px] bg-white border border-neutral-300 group-hover:border-[#041a24] group-hover:bg-neutral-50/80 text-black font-mono text-xs font-semibold shadow-2xs transition-colors duration-200">
+            <div className="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded-[4px] bg-white border border-neutral-300 text-black font-mono text-xs font-medium shadow-2xs">
               <Globe className="w-3.5 h-3.5 text-black/60" />
-              <span className="tracking-wide">JEPTAHPORTFOLIO.VERCEL.APP</span>
+              <span>jeptahportfolio.vercel.app</span>
             </div>
           </div>
 
@@ -93,27 +76,18 @@ export default async function AboutPage() {
               <ArrowUpRight className="w-4 h-4 text-black/50 group-hover:text-black group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-200" />
             </div>
             <p className="text-sm text-black/80 leading-relaxed font-sans">
-              Portfolio of Jeptah Ildefonso — projects, writing, work history, and experiments.
-              Explore live web builds, mobile applications, and software engineering experience.
+              Projects, writing, work history, and software engineering experiments.
             </p>
           </div>
 
-          {/* Trust Footer Bar */}
-          <div className="relative z-10 pt-3 border-t border-neutral-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-            <div className="flex items-center space-x-1.5 text-black/60 font-mono">
-              <Lock className="w-3.5 h-3.5 text-emerald-600" />
-              <span>Safe external link • Verified HTTPS encryption</span>
-            </div>
-            <div className="font-mono text-xs text-black font-semibold inline-flex items-center space-x-1 self-start sm:self-auto bg-white border border-neutral-300 px-3 py-1 rounded-[4px] shadow-2xs group-hover:bg-[#041a24] group-hover:text-white group-hover:border-[#041a24] transition-all duration-200">
+          {/* Footer Bar */}
+          <div className="relative z-10 pt-3 border-t border-neutral-200/80 flex items-center justify-end text-xs">
+            <div className="font-mono text-xs text-black font-semibold inline-flex items-center space-x-1 bg-white border border-neutral-300 px-3 py-1 rounded-[4px] shadow-2xs group-hover:bg-[#041a24] group-hover:text-white group-hover:border-[#041a24] transition-all duration-200">
               <span>Open portfolio</span>
               <ExternalLink className="w-3.5 h-3.5 ml-0.5" />
             </div>
           </div>
         </a>
-
-        <p className="text-[11px] text-fg-subtle font-mono px-1">
-          ✓ Official personal portfolio hosted on Vercel. Direct link with SSL security verification.
-        </p>
       </section>
 
       {/* About Jeptah & JeptahzRepo */}

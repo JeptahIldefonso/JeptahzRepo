@@ -6,7 +6,9 @@ import {
   getTopics,
   getSiteSettings,
   getChangelogItems,
+  getContentMode,
 } from "@/db/data-provider";
+import { getFirebaseHealth, type FirebaseHealthStatus } from "@/lib/firebase/admin";
 import { computeContentHash, canonicalSerialize } from "./hash";
 import {
   fetchRemoteArchive,
@@ -35,7 +37,10 @@ export interface PublishStatusDetail {
   isConfigured: {
     github: boolean;
     vercel: boolean;
+    firebase?: boolean;
   };
+  firebase?: FirebaseHealthStatus;
+  contentMode?: "live" | "static";
   statusMessage: string;
 }
 
@@ -162,6 +167,8 @@ export async function getPublishStatus(): Promise<PublishStatusDetail> {
   const isUpToDate = savedHash === liveHash;
   const canPublish = isPublishEnabled && !isUpToDate && currentState !== "publishing";
   const canRevert = isPublishEnabled && history.length > 1 && currentState !== "publishing";
+  const firebaseHealth = await getFirebaseHealth();
+  const contentMode = getContentMode();
 
   if (!isPublishEnabled && currentState !== "publishing") {
     statusMessage = "Publishing is disabled in this environment (set PUBLISH_ENABLED=true).";
@@ -183,7 +190,10 @@ export async function getPublishStatus(): Promise<PublishStatusDetail> {
     isConfigured: {
       github: Boolean(ghConfig.token),
       vercel: Boolean(vConfig.token),
+      firebase: firebaseHealth.connected,
     },
+    firebase: firebaseHealth,
+    contentMode,
     statusMessage,
   };
 }

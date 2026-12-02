@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, Code2, ExternalLink, Cpu, CheckCircle2 } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { getAppBySlug, getApps } from "@/db/data-provider";
+import { getPublicAppBySlug } from "@/db/data-provider";
 import { AppCarousel } from "@/components/apps/app-carousel";
 import { InstallModal } from "@/components/apps/install-modal";
 import { Button } from "@/components/ui/button";
@@ -15,18 +15,14 @@ interface AppDetailPageProps {
   params: Promise<{ slug: string }>;
 }
 
-export const revalidate = 3600; // Revalidate every hour (ISR)
-
-export async function generateStaticParams() {
-  const apps = await getApps();
-  return apps.map((app) => ({ slug: app.slug }));
-}
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export async function generateMetadata({
   params,
 }: AppDetailPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const app = await getAppBySlug(slug);
+  const app = await getPublicAppBySlug(slug);
   if (!app) return { title: "Project Not Found" };
 
   return {
@@ -46,7 +42,7 @@ export async function generateMetadata({
 
 export default async function AppDetailPage({ params }: AppDetailPageProps) {
   const { slug } = await params;
-  const app = await getAppBySlug(slug);
+  const app = await getPublicAppBySlug(slug);
 
   if (!app) {
     notFound();

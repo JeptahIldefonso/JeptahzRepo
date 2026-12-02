@@ -1,5 +1,5 @@
 import React from "react";
-import { getEntries } from "@/db/data-provider";
+import { getPublicEntries } from "@/db/data-provider";
 import { CoursesFeed } from "@/components/courses/courses-feed";
 
 export const metadata = {
@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0; // Fresh real-time data from database on every visit
 
 export default async function CoursesPage() {
-  const entries = await getEntries({ topicSlug: "courses" });
+  const entries = await getPublicEntries({ topicSlug: "courses" });
 
   return (
     <div className="w-full space-y-6 pb-12">

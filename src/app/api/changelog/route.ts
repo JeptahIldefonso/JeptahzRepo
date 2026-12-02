@@ -1,14 +1,25 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
-import { getChangelogItems, createChangelogItem } from "@/db/data-provider";
+import {
+  getChangelogItems,
+  createChangelogItem,
+  DatabaseUnavailableError,
+} from "@/db/data-provider";
+import { writeAudit } from "@/lib/audit";
+
+export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
     const items = await getChangelogItems();
     return NextResponse.json({ success: true, count: items.length, data: items });
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
-      { success: false, error: error.message || "Failed to fetch changelog" },
+      {
+        success: false,
+        error:
+          error instanceof Error ? error.message : "Failed to fetch changelog",
+      },
       { status: 500 }
     );
   }
@@ -34,13 +45,28 @@ export async function POST(request: Request) {
       sort_order: typeof body.sort_order === "number" ? body.sort_order : 0,
     });
 
+    await writeAudit({
+      action: "changelog.create",
+      entity: "changelog",
+      entityId: newItem.id,
+      meta: { title: newItem.title, version_tag: newItem.version_tag },
+    });
+
+    revalidatePath("/admin", "page");
     revalidatePath("/home", "layout");
 
     return NextResponse.json({ success: true, data: newItem }, { status: 201 });
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const status = error instanceof DatabaseUnavailableError ? 503 : 500;
     return NextResponse.json(
-      { success: false, error: error.message || "Failed to create changelog item" },
-      { status: 500 }
+      {
+        success: false,
+        error:
+          error instanceof Error
+            ? error.message
+            : "Failed to create changelog item",
+      },
+      { status }
     );
   }
 }

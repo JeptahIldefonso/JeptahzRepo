@@ -3,6 +3,7 @@
 import React, { useState, useMemo, useRef, useEffect, useDeferredValue } from "react";
 import Link from "next/link";
 import NextImage from "next/image";
+import { useRouter } from "next/navigation";
 import {
   Plus,
   Trash2,
@@ -28,6 +29,7 @@ import {
   Globe,
   GitCommit,
   Database,
+  AlertCircle,
 } from "lucide-react";
 import {
   AppType,
@@ -170,13 +172,14 @@ export function AdminManager({
   initialChangelog,
   initialBanner,
 }: AdminManagerProps) {
+  const router = useRouter();
   const [apps, setApps] = useState<AppType[]>(initialApps);
   const [entries, setEntries] = useState<EntryType[]>(initialEntries);
   const [changelog, setChangelog] = useState<ChangelogItem[]>(initialChangelog || []);
   const [banner, setBanner] = useState<ChangelogBannerType>(
     initialBanner || {
       image_url:
-        "/banner.webp",
+        "/banner-portrait.jpg",
       title: "DEV LOGS 2026",
       subtitle: "Explore student software builds & open-source tools.",
       link_url: "/home/apps",
@@ -192,6 +195,25 @@ export function AdminManager({
   const deferredSearch = useDeferredValue(searchQuery);
   const isSearching = searchQuery !== deferredSearch;
   const searchInputRef = useRef<HTMLInputElement>(null);
+
+  // Sync local state when Next.js router refreshes server props from Firebase
+  useEffect(() => {
+    setApps(initialApps);
+  }, [initialApps]);
+
+  useEffect(() => {
+    setEntries(initialEntries);
+  }, [initialEntries]);
+
+  useEffect(() => {
+    setChangelog(initialChangelog || []);
+  }, [initialChangelog]);
+
+  useEffect(() => {
+    if (initialBanner) {
+      setBanner(initialBanner);
+    }
+  }, [initialBanner]);
 
   // Shortcut: '/' to focus search input
   useEffect(() => {
@@ -209,7 +231,8 @@ export function AdminManager({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
-  const [message, setMessage] = useState<string | null>(null);
+  const [message, setMessage] = useState<{ text: string; type: "success" | "error" } | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
 
   // Loading state for upload
   const [uploading, setUploading] = useState(false);
@@ -265,9 +288,9 @@ export function AdminManager({
   const photoFileInputRef = useRef<HTMLInputElement>(null);
   const docFileInputRef = useRef<HTMLInputElement>(null);
 
-  const showNotification = (msg: string) => {
-    setMessage(msg);
-    setTimeout(() => setMessage(null), 3000);
+  const showNotification = (text: string, type: "success" | "error" = "success") => {
+    setMessage({ text, type });
+    setTimeout(() => setMessage(null), type === "error" ? 5000 : 3000);
   };
 
   // In-app Delete Confirmation Dialog State (replaces window.confirm to avoid browser extension malware false-positives)
@@ -392,15 +415,15 @@ export function AdminManager({
             }
           }
         } else {
-          showNotification(`Failed to upload "${file.name}": ${data.error || "Upload rejected"}`);
+          showNotification(`Failed to upload "${file.name}": ${data.error || "Upload rejected"}`, "error");
         }
       }
 
       if (uploadedCount > 0) {
         showNotification(`Attached ${uploadedCount} file${uploadedCount > 1 ? "s" : ""}`);
       }
-    } catch (err: any) {
-      showNotification(err.message || "Upload failed");
+    } catch (err: unknown) {
+      showNotification(err instanceof Error ? err.message : "Upload failed", "error");
     } finally {
       setUploading(false);
     }
@@ -486,10 +509,9 @@ export function AdminManager({
 
   const handleSaveDoc = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!editingDoc) return;
+    if (!editingDoc || isSaving) return;
 
     const trimmedContent = editingDoc.content?.trim() || "";
-    // If title was left blank, derive a clean title from the first sentence or default
     const derivedTitle =
       editingDoc.title?.trim() ||
       trimmedContent.split("\n")[0]?.slice(0, 50).replace(/[#*`_]/g, "") ||
@@ -513,31 +535,35 @@ export function AdminManager({
       is_published: editingDoc.is_published !== false,
     };
 
-    if (editingDoc.id) {
-      const res = await fetch(`/api/entries/${editingDoc.id}`, {
-        method: "PUT",
+    setIsSaving(true);
+    try {
+      const isEdit = Boolean(editingDoc.id);
+      const res = await fetch(isEdit ? `/api/entries/${editingDoc.id}` : "/api/entries", {
+        method: isEdit ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      const data = await res.json();
-      if (data.success) {
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success || !data.data) {
+        showNotification(data.error || `Failed to save post (HTTP ${res.status})`, "error");
+        return;
+      }
+
+      if (isEdit) {
         setEntries((prev) => prev.map((item) => (item.id === editingDoc.id ? data.data : item)));
         showNotification(`Updated post "${data.data.title}"`);
-      }
-    } else {
-      const res = await fetch("/api/entries", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const data = await res.json();
-      if (data.success) {
+      } else {
         setEntries((prev) => [data.data, ...prev]);
         showNotification(`Published post "${data.data.title}"`);
       }
+      setDocModalOpen(false);
+      setEditingDoc(null);
+      router.refresh();
+    } catch (err: unknown) {
+      showNotification(err instanceof Error ? err.message : "Network error while saving post", "error");
+    } finally {
+      setIsSaving(false);
     }
-    setDocModalOpen(false);
-    setEditingDoc(null);
   };
 
   // -------------------------
@@ -571,10 +597,11 @@ export function AdminManager({
 
   const handleSaveApp = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSaving) return;
     const parsed = parseAppSingleBox(appCombinedText);
     const finalTitle = parsed.title || editingApp?.title || "";
     if (!finalTitle) {
-      showNotification("Please provide a project name or title.");
+      showNotification("Please provide a project name or title.", "error");
       return;
     }
 
@@ -588,32 +615,36 @@ export function AdminManager({
       carousel_images: editingApp?.carousel_images || [],
     };
 
-    if (editingApp?.id) {
-      const res = await fetch(`/api/apps/${editingApp.id}`, {
-        method: "PUT",
+    setIsSaving(true);
+    try {
+      const isEdit = Boolean(editingApp?.id);
+      const res = await fetch(isEdit ? `/api/apps/${editingApp!.id}` : "/api/apps", {
+        method: isEdit ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      const data = await res.json();
-      if (data.success) {
-        setApps((prev) => prev.map((item) => (item.id === editingApp.id ? data.data : item)));
-        showNotification(`Updated project "${data.data.title}"`);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success || !data.data) {
+        showNotification(data.error || `Failed to save project (HTTP ${res.status})`, "error");
+        return;
       }
-    } else {
-      const res = await fetch("/api/apps", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const data = await res.json();
-      if (data.success) {
+
+      if (isEdit) {
+        setApps((prev) => prev.map((item) => (item.id === editingApp!.id ? data.data : item)));
+        showNotification(`Updated project "${data.data.title}"`);
+      } else {
         setApps((prev) => [...prev, data.data]);
         showNotification(`Created project "${data.data.title}"`);
       }
+      setAppModalOpen(false);
+      setEditingApp(null);
+      setAppCombinedText("");
+      router.refresh();
+    } catch (err: unknown) {
+      showNotification(err instanceof Error ? err.message : "Network error while saving project", "error");
+    } finally {
+      setIsSaving(false);
     }
-    setAppModalOpen(false);
-    setEditingApp(null);
-    setAppCombinedText("");
   };
 
   // -------------------------
@@ -640,7 +671,7 @@ export function AdminManager({
 
   const handleSaveIdea = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!editingIdea?.title) return;
+    if (!editingIdea?.title || isSaving) return;
 
     const payload = {
       ...editingIdea,
@@ -652,31 +683,35 @@ export function AdminManager({
       tags: editingIdea.tags || [],
     };
 
-    if (editingIdea.id) {
-      const res = await fetch(`/api/entries/${editingIdea.id}`, {
-        method: "PUT",
+    setIsSaving(true);
+    try {
+      const isEdit = Boolean(editingIdea.id);
+      const res = await fetch(isEdit ? `/api/entries/${editingIdea.id}` : "/api/entries", {
+        method: isEdit ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      const data = await res.json();
-      if (data.success) {
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success || !data.data) {
+        showNotification(data.error || `Failed to save idea (HTTP ${res.status})`, "error");
+        return;
+      }
+
+      if (isEdit) {
         setEntries((prev) => prev.map((item) => (item.id === editingIdea.id ? data.data : item)));
         showNotification(`Updated idea "${data.data.title}"`);
-      }
-    } else {
-      const res = await fetch("/api/entries", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const data = await res.json();
-      if (data.success) {
+      } else {
         setEntries((prev) => [data.data, ...prev]);
         showNotification(`Created idea "${data.data.title}"`);
       }
+      setIdeaModalOpen(false);
+      setEditingIdea(null);
+      router.refresh();
+    } catch (err: unknown) {
+      showNotification(err instanceof Error ? err.message : "Network error while saving idea", "error");
+    } finally {
+      setIsSaving(false);
     }
-    setIdeaModalOpen(false);
-    setEditingIdea(null);
   };
 
   // -------------------------
@@ -715,14 +750,15 @@ export function AdminManager({
 
   const handleSaveResource = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSaving) return;
     const parsed = parseResourceSingleBox(resourceCombinedText);
     const finalTitle = parsed.title || editingResource?.title || "";
     if (!finalTitle) {
-      showNotification("Please enter at least a title or search keyword.");
+      showNotification("Please enter at least a title or search keyword.", "error");
       return;
     }
     if (!editingResource?.external_url) {
-      showNotification("Please provide a destination URL.");
+      showNotification("Please provide a destination URL.", "error");
       return;
     }
 
@@ -742,32 +778,36 @@ export function AdminManager({
       tags: parsed.tags.length > 0 ? parsed.tags : editingResource?.tags || [],
     };
 
-    if (editingResource?.id) {
-      const res = await fetch(`/api/entries/${editingResource.id}`, {
-        method: "PUT",
+    setIsSaving(true);
+    try {
+      const isEdit = Boolean(editingResource?.id);
+      const res = await fetch(isEdit ? `/api/entries/${editingResource!.id}` : "/api/entries", {
+        method: isEdit ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      const data = await res.json();
-      if (data.success) {
-        setEntries((prev) => prev.map((item) => (item.id === editingResource.id ? data.data : item)));
-        showNotification(`Updated resource "${data.data.title}"`);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success || !data.data) {
+        showNotification(data.error || `Failed to save link (HTTP ${res.status})`, "error");
+        return;
       }
-    } else {
-      const res = await fetch("/api/entries", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const data = await res.json();
-      if (data.success) {
+
+      if (isEdit) {
+        setEntries((prev) => prev.map((item) => (item.id === editingResource!.id ? data.data : item)));
+        showNotification(`Updated resource "${data.data.title}"`);
+      } else {
         setEntries((prev) => [data.data, ...prev]);
         showNotification(`Added resource "${data.data.title}"`);
       }
+      setResourceModalOpen(false);
+      setEditingResource(null);
+      setResourceCombinedText("");
+      router.refresh();
+    } catch (err: unknown) {
+      showNotification(err instanceof Error ? err.message : "Network error while saving link", "error");
+    } finally {
+      setIsSaving(false);
     }
-    setResourceModalOpen(false);
-    setEditingResource(null);
-    setResourceCombinedText("");
   };
 
   // -------------------------
@@ -810,7 +850,7 @@ export function AdminManager({
 
   const handleSaveCourse = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!editingCourse?.title) return;
+    if (!editingCourse?.title || isSaving) return;
 
     const payload = {
       ...editingCourse,
@@ -827,31 +867,35 @@ export function AdminManager({
       attached_files: editingCourse.attached_files || [],
     };
 
-    if (editingCourse.id) {
-      const res = await fetch(`/api/entries/${editingCourse.id}`, {
-        method: "PUT",
+    setIsSaving(true);
+    try {
+      const isEdit = Boolean(editingCourse.id);
+      const res = await fetch(isEdit ? `/api/entries/${editingCourse.id}` : "/api/entries", {
+        method: isEdit ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      const data = await res.json();
-      if (data.success) {
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success || !data.data) {
+        showNotification(data.error || `Failed to save course (HTTP ${res.status})`, "error");
+        return;
+      }
+
+      if (isEdit) {
         setEntries((prev) => prev.map((item) => (item.id === editingCourse.id ? data.data : item)));
         showNotification(`Updated course "${data.data.title}"`);
-      }
-    } else {
-      const res = await fetch("/api/entries", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const data = await res.json();
-      if (data.success) {
+      } else {
         setEntries((prev) => [data.data, ...prev]);
         showNotification(`Added course "${data.data.title}"`);
       }
+      setCourseModalOpen(false);
+      setEditingCourse(null);
+      router.refresh();
+    } catch (err: unknown) {
+      showNotification(err instanceof Error ? err.message : "Network error while saving course", "error");
+    } finally {
+      setIsSaving(false);
     }
-    setCourseModalOpen(false);
-    setEditingCourse(null);
   };
 
   // -------------------------
@@ -881,8 +925,9 @@ export function AdminManager({
         if (res.ok && data.success) {
           setEntries((prev) => prev.filter((item) => item.id !== id));
           showNotification(`Deleted "${title}"`);
+          router.refresh();
         } else {
-          showNotification(data.error || `Failed to delete "${title}".`);
+          showNotification(data.error || `Failed to delete "${title}".`, "error");
         }
       } else if (type === "app") {
         const res = await fetch(`/api/apps/${id}`, { method: "DELETE" });
@@ -890,8 +935,9 @@ export function AdminManager({
         if (res.ok && data.success) {
           setApps((prev) => prev.filter((item) => item.id !== id));
           showNotification(`Deleted project "${title}"`);
+          router.refresh();
         } else {
-          showNotification(data.error || `Failed to delete project "${title}".`);
+          showNotification(data.error || `Failed to delete project "${title}".`, "error");
         }
       } else if (type === "changelog") {
         const res = await fetch(`/api/changelog/${id}`, { method: "DELETE" });
@@ -903,12 +949,13 @@ export function AdminManager({
           try {
             localStorage.setItem("changelog_last_updated", String(Date.now()));
           } catch {}
+          router.refresh();
         } else {
-          showNotification(data.error || `Failed to delete changelog entry "${title}".`);
+          showNotification(data.error || `Failed to delete changelog entry "${title}".`, "error");
         }
       }
-    } catch (err: any) {
-      showNotification(`Network error: ${err.message || "Failed to delete"}`);
+    } catch (err: unknown) {
+      showNotification(`Network error: ${err instanceof Error ? err.message : "Failed to delete"}`, "error");
     } finally {
       setIsDeleting(false);
       setDeleteTarget(null);
@@ -946,7 +993,7 @@ export function AdminManager({
 
   const handleSaveChangelog = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!changelogForm.title.trim()) return;
+    if (!changelogForm.title.trim() || isSaving) return;
 
     const payload = {
       title: changelogForm.title.trim(),
@@ -957,42 +1004,48 @@ export function AdminManager({
       href: changelogForm.href.trim() || "/home/docs",
     };
 
-    if (editingChangelog?.id) {
-      const res = await fetch(`/api/changelog/${editingChangelog.id}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const data = await res.json();
-      if (data.success) {
+    setIsSaving(true);
+    try {
+      const isEdit = Boolean(editingChangelog?.id);
+      const res = await fetch(
+        isEdit ? `/api/changelog/${editingChangelog!.id}` : "/api/changelog",
+        {
+          method: isEdit ? "PUT" : "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        }
+      );
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success || !data.data) {
+        showNotification(data.error || `Failed to save changelog (HTTP ${res.status})`, "error");
+        return;
+      }
+
+      if (isEdit) {
         setChangelog((prev) =>
-          prev.map((item) => (item.id === editingChangelog.id ? data.data : item))
+          prev.map((item) => (item.id === editingChangelog!.id ? data.data : item))
         );
         showNotification(`Updated changelog "${data.data.title}"`);
-        window.dispatchEvent(new CustomEvent("changelog_updated"));
-        try {
-          localStorage.setItem("changelog_last_updated", String(Date.now()));
-        } catch {}
-      }
-    } else {
-      const res = await fetch("/api/changelog", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const data = await res.json();
-      if (data.success) {
+      } else {
         setChangelog((prev) => [data.data, ...prev]);
         showNotification(`Added changelog "${data.data.title}"`);
-        window.dispatchEvent(new CustomEvent("changelog_updated"));
-        try {
-          localStorage.setItem("changelog_last_updated", String(Date.now()));
-        } catch {}
       }
-    }
+      window.dispatchEvent(new CustomEvent("changelog_updated"));
+      try {
+        localStorage.setItem("changelog_last_updated", String(Date.now()));
+      } catch {}
 
-    setChangelogModalOpen(false);
-    setEditingChangelog(null);
+      setChangelogModalOpen(false);
+      setEditingChangelog(null);
+      router.refresh();
+    } catch (err: unknown) {
+      showNotification(
+        err instanceof Error ? err.message : "Network error while saving changelog",
+        "error"
+      );
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   // -------------------------
@@ -1008,15 +1061,15 @@ export function AdminManager({
         method: "POST",
         body: formData,
       });
-      const data = await res.json();
-      if (data.success && data.url) {
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success && data.url) {
         setBanner((prev) => ({ ...prev, image_url: data.url }));
         showNotification("Banner image uploaded successfully");
       } else {
-        showNotification(data.error || "Failed to upload banner image");
+        showNotification(data.error || "Failed to upload banner image", "error");
       }
     } catch {
-      showNotification("Upload failed");
+      showNotification("Upload failed", "error");
     } finally {
       setBannerUploading(false);
     }
@@ -1031,19 +1084,20 @@ export function AdminManager({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(banner),
       });
-      const data = await res.json();
-      if (data.success) {
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success) {
         setBanner(data.data);
         showNotification("Saved changelog banner settings");
         window.dispatchEvent(new CustomEvent("changelog_banner_updated"));
         try {
           localStorage.setItem("changelog_banner_last_updated", String(Date.now()));
         } catch {}
+        router.refresh();
       } else {
-        showNotification(data.error || "Failed to save banner settings");
+        showNotification(data.error || "Failed to save banner settings", "error");
       }
     } catch {
-      showNotification("Failed to save banner settings");
+      showNotification("Failed to save banner settings", "error");
     } finally {
       setBannerSaving(false);
     }
@@ -1136,27 +1190,37 @@ export function AdminManager({
     <div className="space-y-6">
       {/* Toast Notification */}
       {message && (
-        <div className="fixed bottom-5 right-5 z-50 bg-black text-white px-4 py-2.5 text-xs font-mono rounded-[6px] shadow-2xl flex items-center space-x-2 animate-in fade-in slide-in-from-bottom-2">
-          <Check className="w-4 h-4 text-emerald-400" />
-          <span>{message}</span>
+        <div
+          className={`fixed bottom-5 right-5 z-[100] px-4 py-2.5 text-xs font-mono rounded-[6px] shadow-2xl flex items-center space-x-2 max-w-md animate-in fade-in slide-in-from-bottom-2 ${
+            message.type === "error"
+              ? "bg-red-700 text-white border border-red-500"
+              : "bg-black text-white"
+          }`}
+        >
+          {message.type === "error" ? (
+            <AlertCircle className="w-4 h-4 text-red-200 shrink-0" />
+          ) : (
+            <Check className="w-4 h-4 text-emerald-400 shrink-0" />
+          )}
+          <span>{message.text}</span>
         </div>
       )}
 
       {/* ── Content Studio Category Switcher ── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-3">
-        <div className="flex items-center space-x-1 p-1 bg-bg-subtle border border-border rounded-[6px] shrink-0 overflow-x-auto max-w-full">
+        <div className="flex flex-wrap items-center gap-1 p-1 bg-bg-subtle border border-border rounded-[6px] max-w-full">
           <button
             onClick={() => {
               setActiveTab("docs");
               setSearchQuery("");
             }}
-            className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-[4px] text-xs font-mono transition-all cursor-pointer ${
+            className={`flex items-center space-x-1.5 px-2.5 sm:px-3 py-1.5 rounded-[4px] text-xs font-mono transition-all cursor-pointer whitespace-nowrap shrink-0 ${
               activeTab === "docs"
                 ? "bg-bg-raised text-fg font-semibold shadow-xs border border-border"
                 : "text-fg-subtle hover:text-fg"
             }`}
           >
-            <BookOpen className="w-3.5 h-3.5" />
+            <BookOpen className="w-3.5 h-3.5 shrink-0" />
             <span>Notes & Docs</span>
             <span className="text-[10px] opacity-75 font-mono ml-0.5">
               ({docsEntries.length})
@@ -1168,13 +1232,13 @@ export function AdminManager({
               setActiveTab("apps");
               setSearchQuery("");
             }}
-            className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-[4px] text-xs font-mono transition-all cursor-pointer ${
+            className={`flex items-center space-x-1.5 px-2.5 sm:px-3 py-1.5 rounded-[4px] text-xs font-mono transition-all cursor-pointer whitespace-nowrap shrink-0 ${
               activeTab === "apps"
                 ? "bg-bg-raised text-fg font-semibold shadow-xs border border-border"
                 : "text-fg-subtle hover:text-fg"
             }`}
           >
-            <Box className="w-3.5 h-3.5" />
+            <Box className="w-3.5 h-3.5 shrink-0" />
             <span>Projects</span>
             <span className="text-[10px] opacity-75 font-mono ml-0.5">
               ({apps.length})
@@ -1186,13 +1250,13 @@ export function AdminManager({
               setActiveTab("ideas");
               setSearchQuery("");
             }}
-            className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-[4px] text-xs font-mono transition-all cursor-pointer ${
+            className={`flex items-center space-x-1.5 px-2.5 sm:px-3 py-1.5 rounded-[4px] text-xs font-mono transition-all cursor-pointer whitespace-nowrap shrink-0 ${
               activeTab === "ideas"
                 ? "bg-bg-raised text-fg font-semibold shadow-xs border border-border"
                 : "text-fg-subtle hover:text-fg"
             }`}
           >
-            <Lightbulb className="w-3.5 h-3.5" />
+            <Lightbulb className="w-3.5 h-3.5 shrink-0" />
             <span>Ideas & Logs</span>
             <span className="text-[10px] opacity-75 font-mono ml-0.5">
               ({ideasEntries.length})
@@ -1204,13 +1268,13 @@ export function AdminManager({
               setActiveTab("resources");
               setSearchQuery("");
             }}
-            className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-[4px] text-xs font-mono transition-all cursor-pointer ${
+            className={`flex items-center space-x-1.5 px-2.5 sm:px-3 py-1.5 rounded-[4px] text-xs font-mono transition-all cursor-pointer whitespace-nowrap shrink-0 ${
               activeTab === "resources"
                 ? "bg-bg-raised text-fg font-semibold shadow-xs border border-border"
                 : "text-fg-subtle hover:text-fg"
             }`}
           >
-            <Link2 className="w-3.5 h-3.5" />
+            <Link2 className="w-3.5 h-3.5 shrink-0" />
             <span>Helpful Links</span>
             <span className="text-[10px] opacity-75 font-mono ml-0.5">
               ({resourcesEntries.length})
@@ -1222,13 +1286,13 @@ export function AdminManager({
               setActiveTab("courses");
               setSearchQuery("");
             }}
-            className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-[4px] text-xs font-mono transition-all cursor-pointer ${
+            className={`flex items-center space-x-1.5 px-2.5 sm:px-3 py-1.5 rounded-[4px] text-xs font-mono transition-all cursor-pointer whitespace-nowrap shrink-0 ${
               activeTab === "courses"
                 ? "bg-bg-raised text-fg font-semibold shadow-xs border border-border"
                 : "text-fg-subtle hover:text-fg"
             }`}
           >
-            <GraduationCap className="w-3.5 h-3.5" />
+            <GraduationCap className="w-3.5 h-3.5 shrink-0" />
             <span>Courses</span>
             <span className="text-[10px] opacity-75 font-mono ml-0.5">
               ({coursesEntries.length})
@@ -1240,13 +1304,13 @@ export function AdminManager({
               setActiveTab("changelog");
               setSearchQuery("");
             }}
-            className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-[4px] text-xs font-mono transition-all cursor-pointer ${
+            className={`flex items-center space-x-1.5 px-2.5 sm:px-3 py-1.5 rounded-[4px] text-xs font-mono transition-all cursor-pointer whitespace-nowrap shrink-0 ${
               activeTab === "changelog"
                 ? "bg-bg-raised text-fg font-semibold shadow-xs border border-border"
                 : "text-fg-subtle hover:text-fg"
             }`}
           >
-            <GitCommit className="w-3.5 h-3.5 text-sky-500" />
+            <GitCommit className="w-3.5 h-3.5 text-sky-500 shrink-0" />
             <span>Changelog</span>
             <span className="text-[10px] opacity-75 font-mono ml-0.5">
               ({changelog.length})
@@ -1351,10 +1415,9 @@ export function AdminManager({
             </div>
           )}
         </div>
-        <div className="text-xs font-mono text-fg-subtle">
-          Showing{" "}
-          <span className="font-semibold text-fg">
-            {activeTab === "docs"
+        {(() => {
+          const count =
+            activeTab === "docs"
               ? filteredDocs.length
               : activeTab === "apps"
               ? filteredApps.length
@@ -1364,10 +1427,14 @@ export function AdminManager({
               ? filteredResources.length
               : activeTab === "courses"
               ? filteredCourses.length
-              : filteredChangelog.length}
-          </span>{" "}
-          items
-        </div>
+              : filteredChangelog.length;
+          return (
+            <div className="text-xs font-mono text-fg-subtle shrink-0">
+              <span className="font-semibold text-fg">{count}</span>{" "}
+              {count === 1 ? "item" : "items"}
+            </div>
+          );
+        })()}
       </div>
 
       {/* ══════════════════════════════════════════════════════════════ */}
@@ -1445,7 +1512,7 @@ export function AdminManager({
                     className="flex items-center space-x-1 px-2.5 py-1 text-xs font-mono text-fg-subtle hover:text-fg border border-border hover:border-black/30 rounded-[6px] transition-colors"
                   >
                     <ExternalLink className="w-3 h-3" />
-                    <span>View Feed ↗</span>
+                    <span>View</span>
                   </Link>
                   <button
                     onClick={() => handleOpenEditDoc(item)}
@@ -1518,7 +1585,7 @@ export function AdminManager({
                     className="flex items-center space-x-1 px-2.5 py-1 text-xs font-mono text-fg-subtle hover:text-fg border border-border hover:border-black/30 rounded-[6px] transition-colors"
                   >
                     <ExternalLink className="w-3 h-3" />
-                    <span>View Showcase</span>
+                    <span>View</span>
                   </Link>
                   <button
                     onClick={() => handleOpenEditApp(app)}
@@ -1584,7 +1651,7 @@ export function AdminManager({
                     className="flex items-center space-x-1 px-2.5 py-1 text-xs font-mono text-fg-subtle hover:text-fg border border-border hover:border-black/30 rounded-[6px] transition-colors"
                   >
                     <ExternalLink className="w-3 h-3" />
-                    <span>View Page</span>
+                    <span>View</span>
                   </Link>
                   <button
                     onClick={() => handleOpenEditIdea(idea)}
@@ -1662,7 +1729,7 @@ export function AdminManager({
                       className="flex items-center space-x-1 px-2.5 py-1 text-xs font-mono text-fg-subtle hover:text-fg border border-border hover:border-black/30 rounded-[6px] transition-colors"
                     >
                       <ExternalLink className="w-3 h-3" />
-                      <span>Open Link</span>
+                      <span>Open</span>
                     </a>
                   ) : (
                     <Link
@@ -1671,7 +1738,7 @@ export function AdminManager({
                       className="flex items-center space-x-1 px-2.5 py-1 text-xs font-mono text-fg-subtle hover:text-fg border border-border hover:border-black/30 rounded-[6px] transition-colors"
                     >
                       <ExternalLink className="w-3 h-3" />
-                      <span>View Page</span>
+                      <span>View</span>
                     </Link>
                   )}
                   <button
@@ -1764,7 +1831,7 @@ export function AdminManager({
                     className="flex items-center space-x-1 px-2.5 py-1 text-xs font-mono text-fg-subtle hover:text-fg border border-border hover:border-black/30 rounded-[6px] transition-colors"
                   >
                     <ExternalLink className="w-3 h-3" />
-                    <span>View Page</span>
+                    <span>View</span>
                   </Link>
                   <button
                     onClick={() => handleOpenEditCourse(course)}
@@ -1791,45 +1858,31 @@ export function AdminManager({
       {/* TAB 6: CHANGELOG (Right Floating Panel Entries) */}
       {/* ══════════════════════════════════════════════════════════════ */}
       {activeTab === "changelog" && (
-        <div className="space-y-3">
-          <div className="p-3.5 rounded-[8px] bg-[#041a24] text-white border border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
-            <div className="flex items-center space-x-2.5">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span className="font-mono text-[11px] text-white/80">
-                These entries power the formal right-side changelog rail on /home, /home/docs, /home/courses, /home/ideas, and /home/resources.
-              </span>
-            </div>
-            <Link
-              href="/home"
-              target="_blank"
-              className="inline-flex items-center space-x-1 font-mono text-[10px] text-sky-300 hover:text-white transition-colors shrink-0"
-            >
-              <span>Preview Live Rail</span>
-              <ExternalLink className="w-3 h-3" />
-            </Link>
-          </div>
-
-          {/* ── Banner Card Editor (GitHub Universe Style) ── */}
+        <div className="space-y-4">
+          {/* ── Banner Card Editor ── */}
           <div className="border border-border bg-bg-raised rounded-[10px] p-5 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-border gap-2">
               <div>
-                <div className="flex items-center space-x-2">
-                  <h3 className="font-semibold text-sm text-fg tracking-tight">
-                    Promotional Banner Card
-                  </h3>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-neutral-200 text-neutral-700 font-semibold">
-                    GitHub Style
-                  </span>
-                </div>
+                <h3 className="font-semibold text-sm text-fg tracking-tight">
+                  Sidebar Banner
+                </h3>
                 <p className="text-xs text-fg-muted mt-0.5">
-                  Customizable event/announcement card displayed above the changelog stream.
+                  Shown above the changelog on public pages.
                 </p>
               </div>
 
-              {/* Active Toggle Switch */}
-              <div className="flex items-center space-x-2 self-start sm:self-auto">
+              {/* Active Toggle & Live Link */}
+              <div className="flex items-center space-x-3 self-start sm:self-auto">
+                <Link
+                  href="/home"
+                  target="_blank"
+                  className="inline-flex items-center space-x-1 font-mono text-[11px] text-fg-subtle hover:text-fg transition-colors"
+                >
+                  <span>Preview</span>
+                  <ExternalLink className="w-3 h-3" />
+                </Link>
                 <span className="text-xs font-mono text-fg-subtle">
-                  {banner.is_active ? "Banner Active" : "Banner Hidden"}
+                  {banner.is_active ? "Visible" : "Hidden"}
                 </span>
                 <button
                   type="button"
@@ -1837,7 +1890,7 @@ export function AdminManager({
                   className={`w-11 h-6 flex items-center rounded-full p-1 cursor-pointer transition-colors duration-200 ease-in-out ${
                     banner.is_active ? "bg-emerald-500" : "bg-neutral-300"
                   }`}
-                  title="Toggle banner display"
+                  title="Toggle banner visibility"
                 >
                   <div
                     className={`bg-white w-4 h-4 rounded-full shadow-md transform transition-transform duration-200 ease-in-out ${
@@ -1854,7 +1907,7 @@ export function AdminManager({
                 {/* Image Upload / Input */}
                 <div>
                   <label className="block text-xs font-mono font-semibold text-fg mb-1">
-                    Banner Image (Upload or Paste URL)
+                    Image URL
                   </label>
                   <div className="flex items-center gap-2">
                     <input
@@ -1893,7 +1946,7 @@ export function AdminManager({
 
                 <div>
                   <label className="block text-xs font-mono font-semibold text-fg mb-1">
-                    CTA Button Text
+                    Button Text
                   </label>
                   <input
                     type="text"
@@ -1906,20 +1959,20 @@ export function AdminManager({
 
                 <div>
                   <label className="block text-xs font-mono font-semibold text-fg mb-1">
-                    Subtitle / Description Text
+                    Caption
                   </label>
                   <textarea
                     rows={2}
                     value={banner.subtitle}
                     onChange={(e) => setBanner((prev) => ({ ...prev, subtitle: e.target.value }))}
-                    placeholder="Short event announcement or callout..."
+                    placeholder="Short announcement or callout..."
                     className="w-full px-3 py-1.5 text-xs border border-border rounded-[6px] bg-bg focus:outline-none focus:border-black font-sans resize-none"
                   />
                 </div>
 
                 <div>
                   <label className="block text-xs font-mono font-semibold text-fg mb-1">
-                    Click-through Destination URL
+                    Link URL
                   </label>
                   <input
                     type="text"
@@ -1940,12 +1993,12 @@ export function AdminManager({
                     {bannerSaving ? (
                       <>
                         <Loader2 className="w-3.5 h-3.5 animate-spin mr-1.5" />
-                        <span>Saving Changes...</span>
+                        <span>Saving...</span>
                       </>
                     ) : (
                       <>
                         <Check className="w-3.5 h-3.5 mr-1.5" />
-                        <span>Save Banner Settings</span>
+                        <span>Save Banner</span>
                       </>
                     )}
                   </Button>
@@ -1954,9 +2007,8 @@ export function AdminManager({
 
               {/* Live Preview Card (5 cols on lg) */}
               <div className="lg:col-span-5 space-y-2">
-                <div className="text-[11px] font-mono font-semibold text-fg-subtle flex items-center justify-between">
-                  <span>Live Rail Preview</span>
-                  <span className="text-[10px] text-neutral-400">#041a24 Card</span>
+                <div className="text-[11px] font-mono font-semibold text-fg-subtle">
+                  Preview
                 </div>
 
                 {/* The preview card styled in #041a24 */}
@@ -1998,10 +2050,10 @@ export function AdminManager({
             </div>
           </div>
 
-          {/* Section Divider & Milestones Header */}
+          {/* Section Divider & Entries Header */}
           <div className="pt-2 flex items-center justify-between">
             <h4 className="text-xs font-mono uppercase text-fg-subtle font-semibold tracking-wider">
-              Changelog Milestone Entries ({filteredChangelog.length})
+              Entries ({filteredChangelog.length})
             </h4>
           </div>
 
@@ -2462,19 +2514,20 @@ export function AdminManager({
                   type="submit"
                   disabled={
                     uploading ||
+                    isSaving ||
                     (!editingDoc.content && !editingDoc.title && !editingDoc.media_items?.length)
                   }
                   className="w-full py-2.5 rounded-[8px] bg-black text-white text-sm font-medium hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-sm cursor-pointer flex items-center justify-center space-x-2"
                 >
-                  {uploading ? (
+                  {uploading || isSaving ? (
                     <>
                       <Loader2 className="w-4 h-4 animate-spin mr-1.5" />
-                      <span>Publishing to Database & Storage...</span>
+                      <span>{isSaving ? "Saving..." : "Uploading..."}</span>
                     </>
                   ) : (
                     <>
                       <Database className="w-4 h-4 mr-1.5 text-emerald-400" />
-                      <span>{editingDoc.id ? "Save & Publish to Database" : "Publish to Database & Public Feed"}</span>
+                      <span>{editingDoc.id ? "Save Note" : "Publish Note"}</span>
                     </>
                   )}
                 </button>
@@ -2490,20 +2543,15 @@ export function AdminManager({
       <Modal open={appModalOpen} onOpenChange={setAppModalOpen}>
         <ModalContent
           className="max-w-2xl p-0 overflow-hidden rounded-[14px] bg-white border border-neutral-300 shadow-2xl"
-          title={editingApp?.id ? "Edit Project Showcase" : "Add Project Showcase"}
+          title={editingApp?.id ? "Edit Project" : "Add Project"}
         >
           {editingApp && (
             <form onSubmit={handleSaveApp} className="space-y-4 p-5 max-h-[85vh] overflow-y-auto">
-              {/* 1 Single Box: Title, Category, and Description with Guidelines */}
+              {/* Structured Details Box */}
               <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <label className="font-mono text-[11px] uppercase text-fg font-medium">
-                    Project Details (Single Box) *
-                  </label>
-                  <span className="text-[10px] font-mono text-fg-subtle">
-                    Title • Category • Description
-                  </span>
-                </div>
+                <label className="block font-mono text-[11px] uppercase text-fg font-medium">
+                  Project Details *
+                </label>
                 <textarea
                   rows={7}
                   required
@@ -2523,60 +2571,32 @@ export function AdminManager({
                         : null
                     );
                   }}
-                  placeholder={"Title: VibeAlarm\nCategory: Desktop App\nDescription:\nA lightweight desktop productivity application that launches on computer startup to keep you on schedule with custom alarms, calendar planning, and task reminders."}
+                  placeholder={"Title: VibeAlarm\nCategory: Desktop App\nDescription:\nA lightweight desktop app for reminders and calendar alerts."}
                   className="w-full bg-bg border border-border px-3 py-2.5 text-xs text-fg rounded-[6px] focus:outline-none focus:border-black/50 font-sans leading-relaxed resize-y min-h-[140px]"
                 />
-                <div className="text-[11px] text-fg-subtle font-sans leading-tight space-y-0.5">
-                  <p>
-                    <span className="font-semibold text-fg">Guideline Format:</span> Use prefixes like{" "}
-                    <code className="font-mono text-[10px] bg-neutral-100 px-1 py-0.5 rounded">Title:</code>,{" "}
-                    <code className="font-mono text-[10px] bg-neutral-100 px-1 py-0.5 rounded">Category:</code>, and{" "}
-                    <code className="font-mono text-[10px] bg-neutral-100 px-1 py-0.5 rounded">Description:</code> (or enter Title on Line 1, Category on Line 2, and Purpose on Line 3+).
-                  </p>
-                </div>
+                <p className="text-[11px] text-fg-subtle font-sans">
+                  Format: <code className="font-mono text-[10px] bg-neutral-100 px-1 py-0.5 rounded">Title:</code>,{" "}
+                  <code className="font-mono text-[10px] bg-neutral-100 px-1 py-0.5 rounded">Category:</code>,{" "}
+                  <code className="font-mono text-[10px] bg-neutral-100 px-1 py-0.5 rounded">Description:</code> (or one section per line).
+                </p>
               </div>
 
-              {/* Real-time Project Breakdown Live Pill */}
+              {/* Compact Parsed Confirmation */}
               {appCombinedText.trim() && (
-                <div className="rounded-[8px] border border-border bg-neutral-50/80 p-3 space-y-2 text-xs">
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-[10px] uppercase text-fg font-medium tracking-wider flex items-center gap-1.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block" />
-                      Detected Project Breakdown
-                    </span>
-                    <span className="text-[10px] font-mono text-fg-subtle">live preview</span>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
-                    <div className="bg-white border border-border px-2 py-0.5 rounded-[4px]">
-                      <span className="text-fg-subtle text-[10px]">Title: </span>
-                      <span className="font-semibold text-fg">
-                        {parseAppSingleBox(appCombinedText).title || "(Enter title...)"}
-                      </span>
-                    </div>
-                    <div className="bg-white border border-border px-2 py-0.5 rounded-[4px]">
-                      <span className="text-fg-subtle text-[10px]">Category: </span>
-                      <span className="font-semibold text-fg">
-                        {parseAppSingleBox(appCombinedText).category}
-                      </span>
-                    </div>
-                  </div>
-                  {parseAppSingleBox(appCombinedText).description && (
-                    <div className="pt-2 border-t border-neutral-200/60">
-                      <span className="font-mono text-[10px] text-fg-subtle block mb-0.5">
-                        Purpose &amp; Details:
-                      </span>
-                      <p className="text-fg-muted text-[11px] leading-relaxed line-clamp-3">
-                        {parseAppSingleBox(appCombinedText).description}
-                      </p>
-                    </div>
-                  )}
+                <div className="flex flex-wrap items-center gap-2 text-xs font-mono px-3 py-2 rounded-[6px] border border-border bg-neutral-50">
+                  <span className="text-fg-subtle text-[10px]">Parsed:</span>
+                  <span className="font-semibold text-fg">
+                    {parseAppSingleBox(appCombinedText).title || "Untitled"}
+                  </span>
+                  <span className="text-fg-subtle">·</span>
+                  <span className="text-fg-muted">{parseAppSingleBox(appCombinedText).category}</span>
                 </div>
               )}
 
-              {/* Links (GitHub & GDrive) placed below the single box */}
+              {/* Links (GitHub & GDrive) */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="font-mono text-[11px] uppercase text-fg font-medium">GitHub Repository URL</label>
+                  <label className="font-mono text-[11px] uppercase text-fg font-medium">GitHub URL</label>
                   <input
                     type="url"
                     value={editingApp.repo_url || ""}
@@ -2586,7 +2606,7 @@ export function AdminManager({
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="font-mono text-[11px] uppercase text-fg font-medium">Google Drive Download URL</label>
+                  <label className="font-mono text-[11px] uppercase text-fg font-medium">Download URL (Google Drive)</label>
                   <input
                     type="url"
                     value={editingApp.gdrive_url || ""}
@@ -2597,10 +2617,10 @@ export function AdminManager({
                 </div>
               </div>
 
-              {/* Tech Stack (optional) placed below repo and gdrive */}
+              {/* Tech Stack (optional) */}
               <div className="space-y-1">
                 <label className="font-mono text-[11px] uppercase text-fg font-medium">
-                  Tech Stack (comma separated, optional)
+                  Tech Stack
                 </label>
                 <input
                   type="text"
@@ -2611,27 +2631,22 @@ export function AdminManager({
                       tech_stack: e.target.value.split(",").map((s) => s.trim()).filter(Boolean),
                     })
                   }
-                  placeholder="e.g. React, Rust, SQLite, TypeScript"
+                  placeholder="Comma separated, e.g. React, Rust, SQLite"
                   className="w-full bg-bg border border-border px-3 py-2 text-xs font-mono text-fg rounded-[6px]"
                 />
               </div>
 
-              {/* Slight Thicker Screenshot Upload Zone */}
-              <div className="space-y-3 p-5 bg-neutral-50/80 border-2 border-dashed border-neutral-300 hover:border-black/40 rounded-[10px] transition-all">
+              {/* Screenshot Upload Zone */}
+              <div className="space-y-3 p-4 bg-neutral-50/80 border border-dashed border-neutral-300 hover:border-black/40 rounded-[10px] transition-all">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="space-y-0.5">
-                    <div className="flex items-center space-x-2">
-                      <ImageIcon className="w-4 h-4 text-black" />
-                      <span className="font-mono text-xs uppercase text-fg font-semibold tracking-wider">
-                        Carousel Screenshots ({editingApp.carousel_images?.length || 0})
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-neutral-500 font-sans">
-                      High-resolution interface captures for the interactive showcase carousel.
-                    </p>
+                  <div className="flex items-center space-x-2">
+                    <ImageIcon className="w-4 h-4 text-black" />
+                    <span className="font-mono text-xs uppercase text-fg font-semibold tracking-wider">
+                      Screenshots ({editingApp.carousel_images?.length || 0})
+                    </span>
                   </div>
 
-                  <label className="inline-flex items-center justify-center space-x-2 px-4 py-2 text-xs font-mono font-medium bg-black text-white hover:opacity-90 rounded-[6px] cursor-pointer transition-opacity shadow-2xs shrink-0">
+                  <label className="inline-flex items-center justify-center space-x-2 px-3.5 py-1.5 text-xs font-mono font-medium bg-black text-white hover:opacity-90 rounded-[6px] cursor-pointer transition-opacity shadow-2xs shrink-0">
                     {uploading ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
                     ) : (
@@ -2653,8 +2668,8 @@ export function AdminManager({
                               const formData = new FormData();
                               formData.append("file", file);
                               const res = await fetch("/api/upload", { method: "POST", body: formData });
-                              const data = await res.json();
-                              if (data.success && data.url) {
+                              const data = await res.json().catch(() => ({}));
+                              if (res.ok && data.success && data.url) {
                                 setEditingApp((prev) => ({
                                   ...prev,
                                   carousel_images: [
@@ -2665,8 +2680,18 @@ export function AdminManager({
                                     },
                                   ],
                                 }));
+                              } else {
+                                showNotification(
+                                  data.error || `Failed to upload "${file.name}"`,
+                                  "error"
+                                );
                               }
                             }
+                          } catch (uploadErr: unknown) {
+                            showNotification(
+                              uploadErr instanceof Error ? uploadErr.message : "Upload failed",
+                              "error"
+                            );
                           } finally {
                             setUploading(false);
                           }
@@ -2720,9 +2745,9 @@ export function AdminManager({
                 >
                   Cancel
                 </Button>
-                <Button type="submit" size="sm" className="rounded-[6px] cursor-pointer flex items-center space-x-1.5">
-                  <Database className="w-3.5 h-3.5 mr-1 text-emerald-400" />
-                  <span>{editingApp.id ? "Save & Publish to Database" : "Publish Project to Database"}</span>
+                <Button type="submit" size="sm" disabled={isSaving} className="rounded-[6px] cursor-pointer flex items-center space-x-1.5">
+                  {isSaving ? <Loader2 className="w-3.5 h-3.5 mr-1 animate-spin" /> : <Database className="w-3.5 h-3.5 mr-1 text-emerald-400" />}
+                  <span>{isSaving ? "Saving..." : editingApp.id ? "Save Project" : "Publish Project"}</span>
                 </Button>
               </div>
             </form>
@@ -2736,7 +2761,7 @@ export function AdminManager({
       <Modal open={ideaModalOpen} onOpenChange={setIdeaModalOpen}>
         <ModalContent
           className="max-w-lg p-0 overflow-hidden rounded-[14px] bg-white border border-neutral-300 shadow-2xl"
-          title={editingIdea?.id ? "Edit Idea / Log" : "New Idea or Dev Log"}
+          title={editingIdea?.id ? "Edit Idea" : "New Idea"}
         >
           {editingIdea && (
             <form onSubmit={handleSaveIdea} className="space-y-4 p-5 max-h-[80vh] overflow-y-auto">
@@ -2754,21 +2779,21 @@ export function AdminManager({
 
               <div className="space-y-1">
                 <label className="font-mono text-[11px] uppercase text-fg font-medium">
-                  Brainstorm Thoughts / Journal *
+                  Notes *
                 </label>
                 <textarea
                   rows={6}
                   required
                   value={editingIdea.content || ""}
                   onChange={(e) => setEditingIdea({ ...editingIdea, content: e.target.value })}
-                  placeholder="Describe your raw idea, the problem it solves, and next steps..."
+                  placeholder="Outline the idea, problem, or next steps..."
                   className="w-full bg-bg border border-border px-3 py-2 text-sm text-fg rounded-[6px] font-sans"
                 />
               </div>
 
               <div className="space-y-1">
                 <label className="font-mono text-[11px] uppercase text-fg font-medium">
-                  Tags (comma separated)
+                  Tags
                 </label>
                 <input
                   type="text"
@@ -2779,7 +2804,7 @@ export function AdminManager({
                       tags: e.target.value.split(",").map((s) => s.trim()).filter(Boolean),
                     })
                   }
-                  placeholder="e.g. P2P, OpenSource, Idea"
+                  placeholder="Comma separated, e.g. P2P, OpenSource, Idea"
                   className="w-full bg-bg border border-border px-3 py-1.5 text-xs font-mono text-fg rounded-[6px]"
                 />
               </div>
@@ -2794,9 +2819,9 @@ export function AdminManager({
                 >
                   Cancel
                 </Button>
-                <Button type="submit" size="sm" className="rounded-[6px] cursor-pointer flex items-center space-x-1.5">
-                  <Database className="w-3.5 h-3.5 mr-1 text-emerald-400" />
-                  <span>{editingIdea.id ? "Save & Publish to Database" : "Publish Idea to Database"}</span>
+                <Button type="submit" size="sm" disabled={isSaving} className="rounded-[6px] cursor-pointer flex items-center space-x-1.5">
+                  {isSaving ? <Loader2 className="w-3.5 h-3.5 mr-1 animate-spin" /> : <Database className="w-3.5 h-3.5 mr-1 text-emerald-400" />}
+                  <span>{isSaving ? "Saving..." : editingIdea.id ? "Save Idea" : "Publish Idea"}</span>
                 </Button>
               </div>
             </form>
@@ -2810,14 +2835,13 @@ export function AdminManager({
       <Modal open={resourceModalOpen} onOpenChange={setResourceModalOpen}>
         <ModalContent
           className="max-w-lg p-0 overflow-hidden rounded-[14px] bg-white border border-neutral-300 shadow-2xl"
-          title={editingResource?.id ? "Edit Helpful Link" : "Add Helpful Link / Bookmark"}
+          title={editingResource?.id ? "Edit Link" : "Add Link"}
         >
           {editingResource && (
             <form onSubmit={handleSaveResource} className="space-y-4 p-5 max-h-[85vh] overflow-y-auto">
               <div className="space-y-1">
-                <label className="font-mono text-[11px] uppercase text-fg font-medium flex items-center justify-between">
-                  <span>Destination URL *</span>
-                  <span className="text-[10px] text-fg-subtle lowercase">https://...</span>
+                <label className="font-mono text-[11px] uppercase text-fg font-medium block">
+                  URL *
                 </label>
                 <input
                   type="url"
@@ -2831,16 +2855,11 @@ export function AdminManager({
                 />
               </div>
 
-              {/* 1 Single Box: Title (comma-separated keywords) and Description */}
+              {/* Combined Title & Description */}
               <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <label className="font-mono text-[11px] uppercase text-fg font-medium">
-                    Title &amp; Description (Single Box) *
-                  </label>
-                  <span className="text-[10px] font-mono text-fg-subtle">
-                    1 Box • Comma-separated title
-                  </span>
-                </div>
+                <label className="block font-mono text-[11px] uppercase text-fg font-medium">
+                  Title &amp; Summary *
+                </label>
                 <textarea
                   rows={5}
                   required
@@ -2861,53 +2880,32 @@ export function AdminManager({
                         : null
                     );
                   }}
-                  placeholder={"React 19, Documentation, Web Development, UI Library\nOfficial documentation and interactive guides for building modern web applications."}
+                  placeholder={"React 19, Documentation, Web Dev\nOfficial documentation and interactive guides."}
                   className="w-full bg-bg border border-border px-3 py-2.5 text-xs text-fg rounded-[6px] focus:outline-none focus:border-black/50 font-sans leading-relaxed resize-y min-h-[120px]"
                 />
-                <p className="text-[11px] text-fg-subtle font-sans leading-tight">
-                  <span className="font-semibold text-fg">First line:</span> Title terms separated by commas (e.g. <code className="font-mono text-[10px] bg-neutral-100 px-1 py-0.5 rounded">React, Web Dev, UI</code>) so every keyword is searchable. <br />
-                  <span className="font-semibold text-fg">Next lines:</span> Description or summary notes for the bookmark.
+                <p className="text-[11px] text-fg-subtle font-sans">
+                  Line 1: comma-separated title keywords. Next lines: summary.
                 </p>
               </div>
 
-              {/* Live Search Index & Preview Pill */}
+              {/* Compact Parsed Tags Strip */}
               {resourceCombinedText.trim() && (
-                <div className="rounded-[8px] border border-border bg-neutral-50/80 p-3 space-y-2 text-xs">
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-[10px] uppercase text-fg font-medium tracking-wider flex items-center gap-1.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block" />
-                      Searchable Keywords ({parseResourceSingleBox(resourceCombinedText).tags.length})
+                <div className="flex flex-wrap items-center gap-1.5 px-3 py-2 rounded-[6px] border border-border bg-neutral-50 text-xs">
+                  <span className="font-mono text-[10px] text-fg-subtle">
+                    Tags ({parseResourceSingleBox(resourceCombinedText).tags.length}):
+                  </span>
+                  {parseResourceSingleBox(resourceCombinedText).tags.map((tag, i) => (
+                    <span
+                      key={i}
+                      className="inline-flex items-center px-1.5 py-0.5 rounded-[4px] text-[10px] font-mono bg-white border border-border text-fg"
+                    >
+                      #{tag}
                     </span>
-                    <span className="text-[10px] font-mono text-fg-subtle">live index</span>
-                  </div>
-                  <div className="flex flex-wrap gap-1">
-                    {parseResourceSingleBox(resourceCombinedText).tags.map((tag, i) => (
-                      <span
-                        key={i}
-                        className="inline-flex items-center px-2 py-0.5 rounded-[4px] text-[10px] font-mono bg-white border border-border text-fg shadow-2xs"
-                      >
-                        #{tag}
-                      </span>
-                    ))}
-                  </div>
-                  {parseResourceSingleBox(resourceCombinedText).summary ? (
-                    <div className="pt-2 border-t border-neutral-200/60">
-                      <span className="font-mono text-[10px] text-fg-subtle block mb-0.5">
-                        Description Preview:
-                      </span>
-                      <p className="text-fg-muted text-[11px] leading-relaxed line-clamp-3">
-                        {parseResourceSingleBox(resourceCombinedText).summary}
-                      </p>
-                    </div>
-                  ) : (
-                    <div className="pt-1 text-[10px] text-fg-subtle italic">
-                      Tip: Press Enter or type &quot;:&quot; to add a description on the next line.
-                    </div>
-                  )}
+                  ))}
                 </div>
               )}
 
-              {/* Pin this link toggle */}
+              {/* Pin link toggle */}
               <div className="flex items-center justify-between p-2.5 bg-neutral-50 border border-neutral-200 rounded-[6px] text-xs font-mono">
                 <label className="flex items-center space-x-2 cursor-pointer select-none">
                   <input
@@ -2918,7 +2916,7 @@ export function AdminManager({
                     }
                     className="rounded accent-black cursor-pointer"
                   />
-                  <span className="text-fg font-medium">Pin link to top (noticeable shining gray)</span>
+                  <span className="text-fg font-medium">Pin link to top</span>
                 </label>
                 {editingResource.is_pinned && (
                   <span className="inline-flex items-center space-x-1 text-[10px] font-mono text-white bg-[#041a24] px-1.5 py-0.5 rounded-[4px]">
@@ -2938,9 +2936,9 @@ export function AdminManager({
                 >
                   Cancel
                 </Button>
-                <Button type="submit" size="sm" className="rounded-[6px] cursor-pointer flex items-center space-x-1.5">
-                  <Database className="w-3.5 h-3.5 mr-1 text-emerald-400" />
-                  <span>{editingResource.id ? "Save & Publish to Database" : "Publish Link to Database"}</span>
+                <Button type="submit" size="sm" disabled={isSaving} className="rounded-[6px] cursor-pointer flex items-center space-x-1.5">
+                  {isSaving ? <Loader2 className="w-3.5 h-3.5 mr-1 animate-spin" /> : <Database className="w-3.5 h-3.5 mr-1 text-emerald-400" />}
+                  <span>{isSaving ? "Saving..." : editingResource.id ? "Save Link" : "Publish Link"}</span>
                 </Button>
               </div>
             </form>
@@ -2954,7 +2952,7 @@ export function AdminManager({
       <Modal open={courseModalOpen} onOpenChange={setCourseModalOpen}>
         <ModalContent
           className="max-w-xl p-0 overflow-hidden rounded-[14px] bg-white border border-neutral-300 shadow-2xl"
-          title={editingCourse?.id ? "Edit Course Guide" : "Create Course Guide"}
+          title={editingCourse?.id ? "Edit Course" : "Add Course"}
           headerActions={
             <div className="relative flex items-center space-x-1">
               <button
@@ -3325,18 +3323,18 @@ export function AdminManager({
               <div className="p-4 bg-white border-t border-neutral-100">
                 <button
                   type="submit"
-                  disabled={uploading || (!editingCourse.title && !editingCourse.content)}
+                  disabled={uploading || isSaving || (!editingCourse.title && !editingCourse.content)}
                   className="w-full py-2.5 rounded-[8px] bg-black text-white text-sm font-medium hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-sm cursor-pointer flex items-center justify-center space-x-2"
                 >
-                  {uploading ? (
+                  {uploading || isSaving ? (
                     <>
                       <Loader2 className="w-4 h-4 animate-spin mr-1.5" />
-                      <span>Publishing Course to Database...</span>
+                      <span>{isSaving ? "Saving..." : "Uploading..."}</span>
                     </>
                   ) : (
                     <>
                       <Database className="w-4 h-4 mr-1.5 text-emerald-400" />
-                      <span>{editingCourse.id ? "Save & Publish to Database" : "Publish Course Guide to Database"}</span>
+                      <span>{editingCourse.id ? "Save Course" : "Publish Course"}</span>
                     </>
                   )}
                 </button>
@@ -3352,7 +3350,7 @@ export function AdminManager({
       <Modal open={changelogModalOpen} onOpenChange={setChangelogModalOpen}>
         <ModalContent
           className="max-w-lg p-0 overflow-hidden rounded-[14px] bg-white border border-neutral-300 shadow-2xl"
-          title={editingChangelog?.id ? "Edit Changelog Entry" : "New Changelog Entry"}
+          title={editingChangelog?.id ? "Edit Entry" : "New Entry"}
         >
           <form onSubmit={handleSaveChangelog} className="p-5 space-y-4">
             <div>
@@ -3413,7 +3411,7 @@ export function AdminManager({
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-mono font-semibold text-neutral-700 mb-1">
-                  Timestamp / Date Display
+                  Date Label
                 </label>
                 <input
                   type="text"
@@ -3428,7 +3426,7 @@ export function AdminManager({
 
               <div>
                 <label className="block text-xs font-mono font-semibold text-neutral-700 mb-1">
-                  Target Link (Optional)
+                  Link (Optional)
                 </label>
                 <input
                   type="text"
@@ -3444,7 +3442,7 @@ export function AdminManager({
 
             <div>
               <label className="block text-xs font-mono font-semibold text-neutral-700 mb-1">
-                Summary / Description
+                Summary
               </label>
               <textarea
                 rows={3}
@@ -3452,7 +3450,7 @@ export function AdminManager({
                 onChange={(e) =>
                   setChangelogForm((prev) => ({ ...prev, description: e.target.value }))
                 }
-                placeholder="Briefly explain what was added, updated, or improved..."
+                placeholder="Briefly describe what changed..."
                 className="w-full px-3 py-2 text-xs border border-neutral-300 rounded-[6px] focus:outline-none focus:border-black font-sans resize-none"
               />
             </div>
@@ -3467,10 +3465,11 @@ export function AdminManager({
               </button>
               <button
                 type="submit"
-                className="px-4 py-2 text-xs font-semibold rounded-[6px] bg-[#041a24] text-white hover:bg-[#062432] transition-colors cursor-pointer shadow-xs flex items-center space-x-1.5"
+                disabled={isSaving}
+                className="px-4 py-2 text-xs font-semibold rounded-[6px] bg-[#041a24] text-white hover:bg-[#062432] transition-colors cursor-pointer shadow-xs flex items-center space-x-1.5 disabled:opacity-40"
               >
-                <Database className="w-3.5 h-3.5 mr-1 text-emerald-400" />
-                <span>{editingChangelog?.id ? "Save & Publish to Database" : "Publish to Changelog & Database"}</span>
+                {isSaving ? <Loader2 className="w-3.5 h-3.5 mr-1 animate-spin" /> : <Database className="w-3.5 h-3.5 mr-1 text-emerald-400" />}
+                <span>{isSaving ? "Saving..." : editingChangelog?.id ? "Save Entry" : "Publish Entry"}</span>
               </button>
             </div>
           </form>
@@ -3481,21 +3480,19 @@ export function AdminManager({
       <Modal open={Boolean(deleteTarget)} onOpenChange={(open) => !open && !isDeleting && setDeleteTarget(null)}>
         <ModalContent className="max-w-md p-6 bg-bg-raised border border-border rounded-[8px] shadow-2xl">
           <div className="space-y-4">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-red-50 border border-red-200 flex items-center justify-center shrink-0">
-                <Trash2 className="w-5 h-5 text-red-600" />
+            <div className="flex items-start gap-3">
+              <div className="w-9 h-9 rounded-full bg-red-50 border border-red-200 flex items-center justify-center shrink-0 mt-0.5">
+                <Trash2 className="w-4 h-4 text-red-600" />
               </div>
-              <div>
+              <div className="space-y-1">
                 <h3 className="text-base font-bold text-fg font-sans">
                   Delete {deleteTarget?.type === "app" ? "Project" : deleteTarget?.type === "changelog" ? "Changelog Entry" : "Item"}?
                 </h3>
-                <p className="text-xs text-fg-muted font-mono">This action permanently deletes this record.</p>
+                <p className="text-xs text-fg-muted">
+                  Delete <span className="font-semibold text-fg">&ldquo;{deleteTarget?.title}&rdquo;</span>? This cannot be undone.
+                </p>
               </div>
             </div>
-
-            <p className="text-xs text-fg-muted">
-              Are you sure you want to delete <span className="font-semibold text-fg">"{deleteTarget?.title}"</span>?
-            </p>
 
             <div className="pt-3 flex items-center justify-end space-x-2 border-t border-border">
               <button
@@ -3520,7 +3517,7 @@ export function AdminManager({
                 ) : (
                   <>
                     <Trash2 className="w-3.5 h-3.5" />
-                    <span>Yes, Delete</span>
+                    <span>Delete</span>
                   </>
                 )}
               </button>

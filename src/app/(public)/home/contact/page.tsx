@@ -1,6 +1,6 @@
 import React from "react";
 import { Github, Twitter, Linkedin, HardDrive, Mail } from "lucide-react";
-import { getSiteSettings } from "@/db/data-provider";
+import { getPublicSiteSettings } from "@/db/data-provider";
 import { Button } from "@/components/ui/button";
 import { ContactForm } from "@/components/contact/contact-form";
 import type { Metadata } from "next";
@@ -11,10 +11,11 @@ export const metadata: Metadata = {
     "Connect with Jeptah for research collaboration, engineering inquiries, and systems development.",
 };
 
-export const revalidate = 3600; // Revalidate every hour (ISR)
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export default async function ContactPage() {
-  const settings = await getSiteSettings();
+  const settings = await getPublicSiteSettings();
 
   return (
     <div className="w-full space-y-8">

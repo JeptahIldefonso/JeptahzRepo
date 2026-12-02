@@ -1,11 +1,14 @@
 import React from "react";
 import {
-  getApps,
-  getEntries,
-  getChangelogItems,
-  getChangelogBanner,
+  getPublicApps,
+  getPublicEntries,
+  getPublicChangelogItems,
+  getPublicChangelogBanner,
 } from "@/db/data-provider";
 import { HubLayoutClient } from "./hub-layout-client";
+
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export default async function HubLayout({
   children,
@@ -13,10 +16,10 @@ export default async function HubLayout({
   children: React.ReactNode;
 }) {
   const [apps, entries, changelog, banner] = await Promise.all([
-    getApps(),
-    getEntries(),
-    getChangelogItems(),
-    getChangelogBanner(),
+    getPublicApps(),
+    getPublicEntries(),
+    getPublicChangelogItems(),
+    getPublicChangelogBanner(),
   ]);
 
   const searchItems = [

@@ -34,8 +34,13 @@ export function DocsFeed({ initialEntries }: DocsFeedProps) {
       });
       if (res.ok) {
         const data = await res.json();
-        if (Array.isArray(data.entries)) {
-          setEntries(data.entries);
+        const synced = Array.isArray(data.data)
+          ? data.data
+          : Array.isArray(data.entries)
+          ? data.entries
+          : null;
+        if (synced) {
+          setEntries(synced);
         }
       }
     } catch (err) {
@@ -93,7 +98,7 @@ export function DocsFeed({ initialEntries }: DocsFeedProps) {
       const dateB = new Date(b.created_at).getTime();
       return dateB - dateA;
     });
-  }, [initialEntries, deferredQuery, selectedTag]);
+  }, [entries, deferredQuery, selectedTag]);
 
   return (
     <div className="w-full space-y-6">

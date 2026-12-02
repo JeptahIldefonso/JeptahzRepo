@@ -26,10 +26,10 @@ export async function writeAudit(params: {
   const entry: AuditLogEntry = {
     userId: params.userId || "admin-master",
     action: params.action,
-    entity: params.entity,
-    entityId: params.entityId,
-    meta: params.meta,
     createdAt: timestamp,
+    ...(params.entity !== undefined ? { entity: params.entity } : {}),
+    ...(params.entityId !== undefined ? { entityId: params.entityId } : {}),
+    ...(params.meta !== undefined ? { meta: params.meta } : {}),
   };
 
   try {

@@ -62,8 +62,8 @@ export function FeedPostCard({ entry, onTagClick, activeTag }: FeedPostCardProps
     }
   }
 
-  // Determine media items
-  const mediaItems = entry.media_items || [];
+  // Determine media items without mutating props
+  const mediaItems = [...(entry.media_items || [])];
   if (mediaItems.length === 0 && entry.cover_image_url) {
     mediaItems.push({
       id: "cover-img",

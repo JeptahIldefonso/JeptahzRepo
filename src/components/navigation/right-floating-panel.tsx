@@ -29,7 +29,11 @@ function formatTimelineTimestamp(item: ChangelogItem): string {
     try {
       const d = new Date(item.created_at);
       if (!isNaN(d.getTime())) {
-        return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+        return d.toLocaleDateString("en-US", {
+          month: "short",
+          day: "numeric",
+          timeZone: "UTC",
+        });
       }
     } catch {}
   }
@@ -49,6 +53,14 @@ export function RightFloatingPanel({
     initialBanner || INITIAL_CHANGELOG_BANNER
   );
   const [bannerDismissed, setBannerDismissed] = useState(false);
+  const [bannerImageFailed, setBannerImageFailed] = useState(false);
+
+  // Normalize banner image source and handle fallback
+  const resolvedBannerImage = bannerImageFailed
+    ? "/banner.webp"
+    : banner.image_url === "/uploads/1792751363403-illustrado_portrait.jpg"
+    ? "/banner-portrait.jpg"
+    : banner.image_url;
 
   // Sync with /api/changelog and /api/changelog-banner on mount
   useEffect(() => {
@@ -123,14 +135,15 @@ export function RightFloatingPanel({
       {banner && banner.is_active && !bannerDismissed && (
         <div className="relative rounded-[10px] border border-white/10 bg-[#041a24] text-white overflow-hidden shadow-lg transition-all hover:border-white/25 group">
           {/* Banner Image */}
-          {banner.image_url ? (
+          {resolvedBannerImage ? (
             <div className="relative w-full h-[135px] bg-[#062432] overflow-hidden">
               <Image
-                src={banner.image_url}
+                src={resolvedBannerImage}
                 alt="Changelog Announcement"
                 fill
                 sizes="270px"
                 className="object-cover group-hover:scale-105 transition-transform duration-500"
+                onError={() => setBannerImageFailed(true)}
               />
               {/* Dismiss Button Overlay on top-right of image */}
               <button

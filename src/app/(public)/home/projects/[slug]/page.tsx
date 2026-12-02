@@ -4,20 +4,14 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, Code2, ExternalLink, Download } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { getEntryBySlug, getEntries } from "@/db/data-provider";
+import { getPublicEntryBySlug } from "@/db/data-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatBytes } from "@/lib/utils";
 import type { Metadata } from "next";
 
-export const revalidate = 3600; // Revalidate every hour (ISR)
-
-export async function generateStaticParams() {
-  const entries = await getEntries();
-  return entries
-    .filter((e) => e.topic_slug === "projects")
-    .map((e) => ({ slug: e.slug }));
-}
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 interface ProjectDetailPageProps {
   params: Promise<{ slug: string }>;
@@ -27,7 +21,7 @@ export async function generateMetadata({
   params,
 }: ProjectDetailPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const entry = await getEntryBySlug(slug);
+  const entry = await getPublicEntryBySlug(slug);
   if (!entry) return { title: "Project Not Found" };
 
   return {
@@ -49,7 +43,7 @@ export async function generateMetadata({
 
 export default async function ProjectDetailPage({ params }: ProjectDetailPageProps) {
   const { slug } = await params;
-  const entry = await getEntryBySlug(slug);
+  const entry = await getPublicEntryBySlug(slug);
 
   if (!entry) {
     notFound();

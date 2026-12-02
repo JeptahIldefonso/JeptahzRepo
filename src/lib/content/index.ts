@@ -53,16 +53,16 @@ function readLocalSnapshot(): SiteContent {
  * - live: Cached direct database queries
  */
 export async function getContent(): Promise<SiteContent> {
-  const mode = (process.env.CONTENT_MODE || "static").toLowerCase();
+  const mode = (process.env.CONTENT_MODE || "live").toLowerCase();
 
   switch (mode) {
-    case "live":
-      return getLive();
+    case "static":
+      return readLocalSnapshot();
     case "staged":
       return getLive();
-    case "static":
+    case "live":
     default:
-      return readLocalSnapshot();
+      return getLive();
   }
 }
 

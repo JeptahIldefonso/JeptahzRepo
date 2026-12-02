@@ -1,6 +1,6 @@
 import React from "react";
 import { Lightbulb } from "lucide-react";
-import { getEntries } from "@/db/data-provider";
+import { getPublicEntries } from "@/db/data-provider";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Badge } from "@/components/ui/badge";
 import { formatDate } from "@/lib/utils";
@@ -16,7 +16,7 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0; // Fresh real-time data from database on every visit
 
 export default async function IdeasPage() {
-  const entries = await getEntries({ topicSlug: "ideas" });
+  const entries = await getPublicEntries({ topicSlug: "ideas" });
 
   return (
     <div className="space-y-8">

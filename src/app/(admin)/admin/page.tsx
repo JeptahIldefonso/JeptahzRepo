@@ -16,6 +16,9 @@ export const metadata: Metadata = {
   },
 };
 
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
 export default async function AdminPage() {
   const [apps, entries, changelog, banner] = await Promise.all([
     getApps(),

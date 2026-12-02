@@ -1,16 +1,37 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
-import { getEntries, createEntry } from "@/db/data-provider";
+import {
+  getEntries,
+  createEntry,
+  DatabaseUnavailableError,
+} from "@/db/data-provider";
+import { writeAudit } from "@/lib/audit";
+
+export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
-  const { searchParams } = new URL(request.url);
-  const type = searchParams.get("type") || undefined;
-  const topicSlug = searchParams.get("topic") || undefined;
-  const query = searchParams.get("q") || undefined;
-  const includeUnpublished = searchParams.get("all") === "true";
+  try {
+    const { searchParams } = new URL(request.url);
+    const type = searchParams.get("type") || undefined;
+    const topicSlug = searchParams.get("topic") || undefined;
+    const query = searchParams.get("q") || undefined;
+    const includeUnpublished = searchParams.get("all") === "true";
 
-  const entries = await getEntries({ type, topicSlug, query, includeUnpublished });
-  return NextResponse.json({ success: true, count: entries.length, data: entries });
+    const entries = await getEntries({
+      type,
+      topicSlug,
+      query,
+      includeUnpublished,
+    });
+    return NextResponse.json({
+      success: true,
+      count: entries.length,
+      data: entries,
+    });
+  } catch (error: unknown) {
+    const msg = error instanceof Error ? error.message : "Failed to fetch entries";
+    return NextResponse.json({ success: false, error: msg }, { status: 500 });
+  }
 }
 
 export async function POST(request: Request) {
@@ -25,7 +46,14 @@ export async function POST(request: Request) {
 
     const newEntry = await createEntry({
       title: body.title,
-      slug: body.slug || body.title.toLowerCase().replace(/\s+/g, "-"),
+      slug:
+        body.slug ||
+        body.title
+          .toLowerCase()
+          .trim()
+          .replace(/\s+/g, "-")
+          .replace(/[^\w-]+/g, "")
+          .replace(/--+/g, "-"),
       type: body.type,
       topic_slug: body.topic_slug || "docs",
       summary: body.summary || "",
@@ -45,7 +73,14 @@ export async function POST(request: Request) {
       is_published: body.is_published !== false,
     });
 
-    // Revalidate public caches immediately across pages and layouts
+    await writeAudit({
+      action: "entry.create",
+      entity: newEntry.topic_slug || newEntry.type,
+      entityId: newEntry.id,
+      meta: { title: newEntry.title, slug: newEntry.slug },
+    });
+
+    revalidatePath("/admin", "page");
     revalidatePath("/home", "layout");
     revalidatePath("/home/docs", "page");
     revalidatePath("/home/courses", "page");
@@ -59,10 +94,9 @@ export async function POST(request: Request) {
     }
 
     return NextResponse.json({ success: true, data: newEntry }, { status: 201 });
-  } catch (error: any) {
-    return NextResponse.json(
-      { success: false, error: error.message || "Failed to create entry" },
-      { status: 500 }
-    );
+  } catch (error: unknown) {
+    const status = error instanceof DatabaseUnavailableError ? 503 : 500;
+    const msg = error instanceof Error ? error.message : "Failed to create entry";
+    return NextResponse.json({ success: false, error: msg }, { status });
   }
 }

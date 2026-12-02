@@ -1,13 +1,14 @@
 import type { MetadataRoute } from "next";
-import { getApps, getEntries } from "@/db/data-provider";
+import { getPublicApps, getPublicEntries } from "@/db/data-provider";
 
-export const revalidate = 86400; // Cache sitemap for 24 hours
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const siteUrl =
-    process.env.NEXT_PUBLIC_SITE_URL || "https://jeptahz-repo.vercel.app";
+    process.env.NEXT_PUBLIC_SITE_URL || "https://jeptahzrepo.vercel.app";
 
-  const [apps, entries] = await Promise.all([getApps(), getEntries()]);
+  const [apps, entries] = await Promise.all([getPublicApps(), getPublicEntries()]);
 
   // Static routes
   const staticRoutes: MetadataRoute.Sitemap = [

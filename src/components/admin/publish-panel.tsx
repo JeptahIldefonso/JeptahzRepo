@@ -37,7 +37,16 @@ interface PublishStatus {
   isConfigured: {
     github: boolean;
     vercel: boolean;
+    firebase?: boolean;
   };
+  firebase?: {
+    configured: boolean;
+    connected: boolean;
+    projectId: string | null;
+    storageBucket: string | null;
+    error: string | null;
+  };
+  contentMode?: "live" | "static";
   statusMessage: string;
 }
 
@@ -220,35 +229,9 @@ export function PublishPanel() {
           </div>
         )}
 
-        {/* Top Header Row */}
-        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-          <div>
-            <div className="flex items-center space-x-3">
-              <h2 className="font-sans text-2xl sm:text-3xl font-bold tracking-tight text-fg">
-                Publish
-              </h2>
-              <button
-                onClick={() => fetchStatus()}
-                disabled={isLoading}
-                title="Refresh deployment status"
-                className="text-fg-muted hover:text-fg transition-colors p-1 rounded hover:bg-bg-hover cursor-pointer"
-              >
-                <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin" : ""}`} />
-              </button>
-            </div>
-            <p className="text-xs sm:text-sm text-fg-muted mt-1 leading-relaxed">
-              {status?.state === "publishing"
-                ? "Publishing to Vercel... This may take up to a minute."
-                : status?.state === "error"
-                ? "The last publish attempt failed. Check error details below."
-                : isUpToDate
-                ? "The live site matches your saved content."
-                : "You have unpublished changes ready to be deployed."}
-            </p>
-          </div>
-
-          {/* Status Badge */}
-          <div className="shrink-0">
+        {/* Top Status Row */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center flex-wrap gap-2.5">
             {status?.state === "publishing" ? (
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-medium bg-blue-500/10 text-blue-800 border border-blue-500/20 animate-pulse">
                 <Loader2 className="w-3 h-3 animate-spin" />
@@ -262,7 +245,7 @@ export function PublishPanel() {
             ) : isUpToDate ? (
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-medium bg-emerald-500/10 text-emerald-800 border border-emerald-500/20">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
-                Live and up to date
+                Up to date
               </span>
             ) : (
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-semibold bg-amber-500/10 text-amber-900 border border-amber-500/30">
@@ -270,15 +253,33 @@ export function PublishPanel() {
                 Unpublished changes
               </span>
             )}
+            <span className="text-xs text-fg-muted">
+              {status?.state === "publishing"
+                ? "Building on Vercel…"
+                : status?.state === "error"
+                ? "Check the error below."
+                : isUpToDate
+                ? "Live site matches saved content."
+                : "Saved edits are ready to publish."}
+            </span>
           </div>
+
+          <button
+            onClick={() => fetchStatus()}
+            disabled={isLoading}
+            title="Refresh status"
+            className="text-fg-muted hover:text-fg transition-colors p-1.5 rounded hover:bg-bg-hover cursor-pointer self-start sm:self-auto"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin" : ""}`} />
+          </button>
         </div>
 
         {/* Action Buttons Row */}
-        <div className="flex items-center flex-wrap gap-3 mt-5">
+        <div className="flex items-center flex-wrap gap-3 mt-4">
           <Button
             onClick={() => setShowPublishModal(true)}
             disabled={!canPublish}
-            className="h-10 px-6 font-mono text-xs font-bold uppercase tracking-[0.14em] shadow-sm bg-fg text-bg-raised hover:bg-fg/90 disabled:bg-bg-subtle disabled:text-fg-subtle disabled:border disabled:border-border disabled:shadow-none disabled:cursor-not-allowed cursor-pointer"
+            className="h-9 px-5 font-mono text-xs font-semibold tracking-wide shadow-sm bg-fg text-bg-raised hover:bg-fg/90 disabled:bg-bg-subtle disabled:text-fg-subtle disabled:border disabled:border-border disabled:shadow-none disabled:cursor-not-allowed cursor-pointer"
           >
             {isPublishingAction ? (
               <>
@@ -286,7 +287,7 @@ export function PublishPanel() {
                 Publishing…
               </>
             ) : (
-              "PUBLISH"
+              "Publish"
             )}
           </Button>
 
@@ -294,7 +295,7 @@ export function PublishPanel() {
             variant="outline"
             onClick={() => setShowRevertModal(true)}
             disabled={!canRevert}
-            className="h-10 px-5 font-mono text-xs font-bold uppercase tracking-[0.14em] border border-border text-fg hover:bg-bg-hover disabled:border-border/40 disabled:text-fg-subtle/50 disabled:bg-transparent disabled:cursor-not-allowed cursor-pointer"
+            className="h-9 px-4 font-mono text-xs font-medium border border-border text-fg hover:bg-bg-hover disabled:border-border/40 disabled:text-fg-subtle/50 disabled:bg-transparent disabled:cursor-not-allowed cursor-pointer"
           >
             {isRevertingAction ? (
               <>
@@ -302,7 +303,7 @@ export function PublishPanel() {
                 Reverting…
               </>
             ) : (
-              "REVERT TO PREVIOUS"
+              "Revert to Previous"
             )}
           </Button>
 
@@ -328,18 +329,36 @@ export function PublishPanel() {
           </div>
         )}
 
-        {/* Missing token configuration hint for development */}
-        {status && (!status.isConfigured.github || !status.isConfigured.vercel) && (
-          <div className="mt-4 p-3 rounded-[6px] bg-bg-hover/80 border border-border/70 text-[11px] text-fg-muted font-mono leading-relaxed">
-            <span className="font-semibold text-fg">Tip: </span>
-            {!status.isConfigured.github && (
-              <span>Add <code className="bg-bg px-1 py-0.5 rounded border border-border">GITHUB_TOKEN</code> in your environment variables to commit and deploy directly to GitHub main. </span>
-            )}
-            {!status.isConfigured.vercel && (
-              <span>Add <code className="bg-bg px-1 py-0.5 rounded border border-border">VERCEL_TOKEN</code> and <code className="bg-bg px-1 py-0.5 rounded border border-border">VERCEL_PROJECT_ID</code> to track live build status.</span>
-            )}
-          </div>
-        )}
+        {/* Missing token or Firebase configuration hint */}
+        {status &&
+          (!status.isConfigured.github ||
+            !status.isConfigured.vercel ||
+            status.firebase?.connected === false) && (
+            <div className="mt-4 p-3 rounded-[6px] bg-bg-hover/80 border border-border/70 text-[11px] text-fg-muted font-mono leading-relaxed space-y-1">
+              {status.firebase?.connected === false && (
+                <div className="text-red-700 font-semibold">
+                  Firebase Offline: {status.firebase.error || "Missing FIREBASE_* env vars."}
+                </div>
+              )}
+              <div>
+                <span className="font-semibold text-fg">
+                  Mode: {status.contentMode || "live"}
+                </span>
+                {(!status.isConfigured.github || !status.isConfigured.vercel) && (
+                  <span>
+                    {" · "}Set{" "}
+                    {[
+                      !status.isConfigured.github && "GITHUB_TOKEN",
+                      !status.isConfigured.vercel && "VERCEL_TOKEN + VERCEL_PROJECT_ID",
+                    ]
+                      .filter(Boolean)
+                      .join(" & ")}{" "}
+                    to enable Git deploy tracking.
+                  </span>
+                )}
+              </div>
+            </div>
+          )}
 
         {/* Divider */}
         <div className="border-t border-border my-5" />
@@ -421,23 +440,17 @@ export function PublishPanel() {
       {/* Publish Confirmation Modal */}
       <Modal open={showPublishModal} onOpenChange={setShowPublishModal}>
         <ModalContent
-          title="Publish Saved Content to Live Website"
-          description="Are you sure you want to deploy the latest saved content?"
+          title="Publish Changes"
+          description="Commits a database snapshot to main and triggers a Vercel deployment."
         >
           <div className="p-5 space-y-4 text-xs font-sans text-fg">
-            <p className="text-fg-muted leading-relaxed">
-              This action will snapshot your current saved database content and commit it to the
-              <code className="mx-1 px-1.5 py-0.5 rounded bg-bg font-mono border border-border">main</code>
-              branch on GitHub. Vercel will automatically build and deploy the update to:
-            </p>
-
             <div className="p-3 rounded-[6px] bg-bg border border-border font-mono text-xs space-y-1.5">
               <div className="flex justify-between">
-                <span className="text-fg-muted">Target URL:</span>
+                <span className="text-fg-muted">Target:</span>
                 <span className="text-fg font-semibold">https://jeptahzrepo.vercel.app</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-fg-muted">Content SHA-256:</span>
+                <span className="text-fg-muted">Snapshot SHA:</span>
                 <span className="text-fg font-semibold">{savedHash}</span>
               </div>
             </div>
@@ -463,7 +476,7 @@ export function PublishPanel() {
                     Publishing…
                   </>
                 ) : (
-                  "Confirm & Publish"
+                  "Publish"
                 )}
               </Button>
             </div>
@@ -474,23 +487,18 @@ export function PublishPanel() {
       {/* Revert Confirmation Modal */}
       <Modal open={showRevertModal} onOpenChange={setShowRevertModal}>
         <ModalContent
-          title="Revert to Previous Published Snapshot"
-          description="Restore the live site to the previously published version."
+          title="Revert to Previous Snapshot"
+          description="Restores the previous published version in a new commit (Git history stays intact)."
         >
           <div className="p-5 space-y-4 text-xs font-sans text-fg">
-            <p className="text-fg-muted leading-relaxed">
-              This action creates a new forward commit that restores the archive file to the snapshot from
-              the previous publish. Git history is preserved.
-            </p>
-
             {previousSnapshot && (
               <div className="p-3 rounded-[6px] bg-bg border border-border font-mono text-xs space-y-1.5">
                 <div className="flex justify-between">
-                  <span className="text-fg-muted">Target Commit:</span>
+                  <span className="text-fg-muted">Commit:</span>
                   <span className="text-fg font-semibold">{previousSnapshot.shortSha}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-fg-muted">Commit Message:</span>
+                  <span className="text-fg-muted">Message:</span>
                   <span className="text-fg truncate max-w-[200px]">{previousSnapshot.message}</span>
                 </div>
                 <div className="flex justify-between">
@@ -521,7 +529,7 @@ export function PublishPanel() {
                     Reverting…
                   </>
                 ) : (
-                  "Confirm Revert"
+                  "Revert"
                 )}
               </Button>
             </div>

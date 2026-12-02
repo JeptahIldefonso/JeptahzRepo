@@ -2,20 +2,14 @@ import React from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Calendar, Clock, Eye, FileText, FileCode, Paperclip, Download } from "lucide-react";
-import { getEntryBySlug, getEntries } from "@/db/data-provider";
+import { getPublicEntryBySlug } from "@/db/data-provider";
 import { Badge } from "@/components/ui/badge";
 import { formatDate } from "@/lib/utils";
 import { DocContent } from "@/components/docs/doc-content";
 import type { Metadata } from "next";
 
-export const revalidate = 3600; // Revalidate every hour (ISR)
-
-export async function generateStaticParams() {
-  const entries = await getEntries();
-  return entries
-    .filter((e) => e.topic_slug === "docs" || !e.topic_slug)
-    .map((e) => ({ slug: e.slug }));
-}
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 interface DocDetailPageProps {
   params: Promise<{ slug: string }>;
@@ -25,7 +19,7 @@ export async function generateMetadata({
   params,
 }: DocDetailPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const entry = await getEntryBySlug(slug);
+  const entry = await getPublicEntryBySlug(slug);
   if (!entry) return { title: "Document Not Found" };
 
   return {
@@ -47,7 +41,7 @@ export async function generateMetadata({
 
 export default async function DocDetailPage({ params }: DocDetailPageProps) {
   const { slug } = await params;
-  const entry = await getEntryBySlug(slug);
+  const entry = await getPublicEntryBySlug(slug);
 
   if (!entry) {
     notFound();

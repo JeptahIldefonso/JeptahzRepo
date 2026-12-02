@@ -31,6 +31,7 @@ export function formatDate(dateInput: string | Date | null | undefined): string 
     month: "short",
     day: "numeric",
     year: "numeric",
+    timeZone: "UTC",
   }).format(date);
 }
 

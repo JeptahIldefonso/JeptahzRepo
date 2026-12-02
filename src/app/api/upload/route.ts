@@ -1,9 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createClient } from "@supabase/supabase-js";
 import fs from "fs";
 import path from "path";
 import crypto from "crypto";
 import { verifySessionToken, ADMIN_COOKIE_NAME } from "@/lib/auth";
+import { getFirebaseAdmin } from "@/lib/firebase/admin";
+
+export const dynamic = "force-dynamic";
 
 // Dangerous executable formats blocked for security
 const BLOCKED_EXTENSIONS = new Set([
@@ -23,7 +25,6 @@ const MAX_FILE_SIZE_BYTES = Math.floor(4.5 * 1024 * 1024); // 4.5 MB
 
 export async function POST(request: NextRequest) {
   try {
-    // Secondary in-handler authentication check
     const token = request.cookies.get(ADMIN_COOKIE_NAME)?.value;
     const isAuthed = await verifySessionToken(token);
     if (!isAuthed) {
@@ -43,18 +44,13 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // 1. File size validation
     if (file.size > MAX_FILE_SIZE_BYTES) {
       return NextResponse.json(
-        {
-          success: false,
-          error: "File size exceeds 4.5MB limit",
-        },
+        { success: false, error: "File size exceeds 4.5MB limit" },
         { status: 400 }
       );
     }
 
-    // 2. Extension validation (Allows MD, CSV, PDF, TXT, DOCX, Code, Images, Audio/Video, etc.)
     const originalName = file.name || "upload";
     const rawExt = path.extname(originalName).toLowerCase();
     if (BLOCKED_EXTENSIONS.has(rawExt)) {
@@ -74,10 +70,10 @@ export async function POST(request: NextRequest) {
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
 
-    // 2.5 Try Firebase Storage if configured
+    // 1. Primary: Firebase Storage
+    let firebaseStorageError: string | null = null;
     try {
-      const { getFirebaseAdmin } = await import("@/lib/firebase/admin");
-      const { bucket } = getFirebaseAdmin();
+      const { bucket, error } = getFirebaseAdmin();
       if (bucket) {
         const fileRef = bucket.file(`uploads/${secureFileName}`);
         await fileRef.save(buffer, {
@@ -95,71 +91,55 @@ export async function POST(request: NextRequest) {
           mimeType: file.type || "application/octet-stream",
           storage: "firebase",
         });
+      } else {
+        firebaseStorageError = error || "FIREBASE_STORAGE_BUCKET is not configured.";
       }
-    } catch (fbErr) {
-      console.warn("[upload_firebase_fallback]", fbErr);
+    } catch (fbErr: unknown) {
+      firebaseStorageError = fbErr instanceof Error ? fbErr.message : String(fbErr);
+      console.warn("[upload_firebase_fallback]", firebaseStorageError);
     }
 
-    // 3. Try Supabase Storage if configured
-    const supabaseUrl =
-      process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
-    const supabaseKey =
-      process.env.SUPABASE_SERVICE_ROLE_KEY ||
-      process.env.SUPABASE_SECRET_KEY ||
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
-      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
-      process.env.SUPABASE_PUBLISHABLE_KEY;
+    // 2. Local development fallback only (Vercel filesystem is read-only)
+    if (!process.env.VERCEL) {
+      try {
+        const uploadDir = path.join(process.cwd(), "public", "uploads");
+        if (!fs.existsSync(uploadDir)) {
+          fs.mkdirSync(uploadDir, { recursive: true });
+        }
+        const filePath = path.join(uploadDir, secureFileName);
+        fs.writeFileSync(filePath, buffer);
 
-    if (supabaseUrl && supabaseKey && !supabaseUrl.includes("your-project")) {
-      const supabase = createClient(supabaseUrl, supabaseKey);
-
-      const { data, error } = await supabase.storage
-        .from("archive-assets")
-        .upload(`uploads/${secureFileName}`, buffer, {
-          contentType: file.type || "application/octet-stream",
-          upsert: false,
-        });
-
-      if (!error && data) {
-        const {
-          data: { publicUrl },
-        } = supabase.storage.from("archive-assets").getPublicUrl(data.path);
-
+        const localUrl = `/uploads/${secureFileName}`;
         return NextResponse.json({
           success: true,
-          url: publicUrl,
+          url: localUrl,
           filename: secureFileName,
           originalName: file.name,
           size: file.size,
           mimeType: file.type || "application/octet-stream",
-          storage: "supabase",
+          storage: "local",
         });
+      } catch (fsErr: unknown) {
+        console.warn("[upload_local_fs_error]", fsErr);
       }
     }
 
-    // 4. Local fallback storage (public/uploads/)
-    const uploadDir = path.join(process.cwd(), "public", "uploads");
-    if (!fs.existsSync(uploadDir)) {
-      fs.mkdirSync(uploadDir, { recursive: true });
-    }
-
-    const filePath = path.join(uploadDir, secureFileName);
-    fs.writeFileSync(filePath, buffer);
-
-    const localUrl = `/uploads/${secureFileName}`;
-    return NextResponse.json({
-      success: true,
-      url: localUrl,
-      filename: secureFileName,
-      originalName: file.name,
-      size: file.size,
-      mimeType: file.type || "application/octet-stream",
-      storage: "local",
-    });
-  } catch (error: any) {
+    return NextResponse.json(
+      {
+        success: false,
+        error: firebaseStorageError
+          ? `Firebase Storage upload failed (${firebaseStorageError}). Ensure Storage is enabled in Firebase Console, or paste a direct image URL.`
+          : "Storage backend unavailable in this environment.",
+      },
+      { status: 503 }
+    );
+  } catch (error: unknown) {
     console.error("Upload error:", error);
     return NextResponse.json(
-      { success: false, error: error.message || "Failed to process upload" },
+      {
+        success: false,
+        error: error instanceof Error ? error.message : "Failed to process upload",
+      },
       { status: 500 }
     );
   }

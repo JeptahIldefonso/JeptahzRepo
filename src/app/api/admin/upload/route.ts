@@ -97,26 +97,37 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // 2. Local disk fallback
-    const uploadDir = path.join(process.cwd(), "public", "uploads");
-    if (!fs.existsSync(uploadDir)) {
-      fs.mkdirSync(uploadDir, { recursive: true });
+    // 2. Local disk fallback (development only)
+    if (!process.env.VERCEL) {
+      const uploadDir = path.join(process.cwd(), "public", "uploads");
+      if (!fs.existsSync(uploadDir)) {
+        fs.mkdirSync(uploadDir, { recursive: true });
+      }
+
+      const filePath = path.join(uploadDir, secureFileName);
+      fs.writeFileSync(filePath, buffer);
+
+      const localUrl = `/uploads/${secureFileName}`;
+      return NextResponse.json({
+        success: true,
+        url: localUrl,
+        filename: secureFileName,
+        originalName: file.name,
+        size: file.size,
+        mimeType: file.type || "application/octet-stream",
+        alt: altText,
+        storage: "local",
+      });
     }
 
-    const filePath = path.join(uploadDir, secureFileName);
-    fs.writeFileSync(filePath, buffer);
-
-    const localUrl = `/uploads/${secureFileName}`;
-    return NextResponse.json({
-      success: true,
-      url: localUrl,
-      filename: secureFileName,
-      originalName: file.name,
-      size: file.size,
-      mimeType: file.type || "application/octet-stream",
-      alt: altText,
-      storage: "local",
-    });
+    return NextResponse.json(
+      {
+        success: false,
+        error:
+          "Firebase Storage is unavailable or not enabled on this project, and local disk writes are disabled in production.",
+      },
+      { status: 503 }
+    );
   } catch (error: unknown) {
     console.error("[admin_upload_error]", error);
     return NextResponse.json(
