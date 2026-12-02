@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import {
   FileText,
   GitCommit,
@@ -33,6 +34,7 @@ interface AdminStudioShellProps {
   initialEntries: EntryType[];
   initialChangelog: ChangelogItem[];
   initialBanner?: ChangelogBannerType;
+  initialDbConnected?: boolean;
 }
 
 export function AdminStudioShell({
@@ -40,7 +42,9 @@ export function AdminStudioShell({
   initialEntries,
   initialChangelog,
   initialBanner,
+  initialDbConnected = true,
 }: AdminStudioShellProps) {
+  const router = useRouter();
   const [currentView, setCurrentView] = useState<StudioView>("content");
   const [unreadInquiriesCount, setUnreadInquiriesCount] = useState<number>(0);
   const [dbHealth, setDbHealth] = useState<FirebaseStatusBanner | null>(null);
@@ -82,12 +86,16 @@ export function AdminStudioShell({
         if (pubRes.ok) {
           const pub = await pubRes.json();
           if (isMounted && pub.firebase) {
+            const connected = Boolean(pub.firebase.connected);
             setDbHealth({
-              connected: Boolean(pub.firebase.connected),
+              connected,
               projectId: pub.firebase.projectId || null,
               error: pub.firebase.error || null,
               contentMode: pub.contentMode === "static" ? "static" : "live",
             });
+            if (!initialDbConnected && connected) {
+              router.refresh();
+            }
           }
         }
       } catch {
@@ -98,7 +106,7 @@ export function AdminStudioShell({
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [initialDbConnected, router]);
 
   const handleSelectView = (view: StudioView) => {
     setCurrentView(view);

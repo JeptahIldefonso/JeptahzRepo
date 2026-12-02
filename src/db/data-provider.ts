@@ -399,9 +399,13 @@ export async function getTopics(): Promise<TopicType[]> {
     .filter((t) => t.is_visible !== false);
 }
 
-export async function getApps(options?: { featuredOnly?: boolean }): Promise<AppType[]> {
+export async function getApps(options?: {
+  featuredOnly?: boolean;
+  liveOnly?: boolean;
+}): Promise<AppType[]> {
   const { db } = getFirestoreOrNull();
   if (!db) {
+    if (options?.liveOnly) return [];
     let list = [...readStaticSnapshot().apps];
     if (options?.featuredOnly) {
       list = list.filter((a) => a.is_featured);
@@ -411,7 +415,7 @@ export async function getApps(options?: { featuredOnly?: boolean }): Promise<App
 
   await ensureFirestoreInitialized(db);
   const snap = await db.collection("apps").get();
-  let apps = snap.docs.map((doc) => ({ id: doc.id, ...doc.data() } as AppType));
+  let apps = snap.docs.map((doc) => ({ ...doc.data(), id: doc.id } as AppType));
   if (options?.featuredOnly) {
     apps = apps.filter((a) => a.is_featured);
   }
@@ -429,7 +433,7 @@ export async function getAppBySlug(slug: string): Promise<AppType | null> {
   const snap = await db.collection("apps").where("slug", "==", slug).limit(1).get();
   if (snap.empty) return null;
   const doc = snap.docs[0];
-  return { id: doc.id, ...doc.data() } as AppType;
+  return { ...doc.data(), id: doc.id } as AppType;
 }
 
 export async function getEntries(options?: {
@@ -438,18 +442,20 @@ export async function getEntries(options?: {
   query?: string;
   includeUnpublished?: boolean;
   limit?: number;
+  liveOnly?: boolean;
 }): Promise<EntryType[]> {
   const { db } = getFirestoreOrNull();
   let list: EntryType[];
 
   if (!db) {
+    if (options?.liveOnly) return [];
     list = [...readStaticSnapshot().entries];
   } else {
     await ensureFirestoreInitialized(db);
     const snap = await db.collection("entries").get();
     list = snap.docs.map((doc) => ({
-      id: doc.id,
       ...doc.data(),
+      id: doc.id,
     })) as EntryType[];
   }
 
@@ -499,7 +505,7 @@ export async function getEntryBySlug(slug: string): Promise<EntryType | null> {
   const snap = await db.collection("entries").where("slug", "==", slug).limit(1).get();
   if (snap.empty) return null;
   const doc = snap.docs[0];
-  const entry = { id: doc.id, ...doc.data() } as EntryType;
+  const entry = { ...doc.data(), id: doc.id } as EntryType;
   if (entry.is_published === false) return null;
   return entry;
 }
@@ -513,7 +519,7 @@ export async function getEntryById(id: string): Promise<EntryType | null> {
   await ensureFirestoreInitialized(db);
   const snap = await db.collection("entries").doc(id).get();
   if (!snap.exists) return null;
-  return { id: snap.id, ...snap.data() } as EntryType;
+  return { ...snap.data(), id: snap.id } as EntryType;
 }
 
 export async function getAppById(id: string): Promise<AppType | null> {
@@ -525,20 +531,23 @@ export async function getAppById(id: string): Promise<AppType | null> {
   await ensureFirestoreInitialized(db);
   const snap = await db.collection("apps").doc(id).get();
   if (!snap.exists) return null;
-  return { id: snap.id, ...snap.data() } as AppType;
+  return { ...snap.data(), id: snap.id } as AppType;
 }
 
-export async function getChangelogItems(): Promise<ChangelogItem[]> {
+export async function getChangelogItems(options?: {
+  liveOnly?: boolean;
+}): Promise<ChangelogItem[]> {
   const { db } = getFirestoreOrNull();
   let items: ChangelogItem[];
 
   if (!db) {
+    if (options?.liveOnly) return [];
     items = [...readStaticSnapshot().changelog_items];
   } else {
     await ensureFirestoreInitialized(db);
     const snap = await db.collection("changelog_items").get();
     items = snap.docs.map(
-      (doc) => ({ id: doc.id, ...doc.data() } as ChangelogItem)
+      (doc) => ({ ...doc.data(), id: doc.id } as ChangelogItem)
     );
   }
 
