@@ -6,7 +6,6 @@ import {
   appPublicSchema,
   entryPublicSchema,
 } from "./schema";
-import { inquiryInputSchema } from "@/lib/validators/inquiry";
 
 test("Universal Content Contract - schema validation", async (t) => {
   await t.test("validates emptyContent correctly", () => {
@@ -56,48 +55,5 @@ test("Universal Content Contract - schema validation", async (t) => {
     assert.equal(parsed.type, "doc");
     assert.equal(parsed.slug, "algorithms-complexity");
     assert.equal(parsed.is_published, true);
-  });
-});
-
-test("Inquiry Validation Contract (Blueprint Section 14)", async (t) => {
-  await t.test("accepts valid contact form submission", () => {
-    const input = {
-      name: "Ada Lovelace",
-      email: "ada@analytical-engine.org",
-      company: "Independent Research",
-      message: "I would like to collaborate on the theoretical computing notes.",
-    };
-
-    const result = inquiryInputSchema.safeParse(input);
-    assert.equal(result.success, true);
-  });
-
-  await t.test("detects honeypot field submission from automated bots", () => {
-    const botInput = {
-      name: "Spam Bot",
-      email: "bot@spam-network.ru",
-      message: "Buy cheap backlinks now!",
-      website: "http://spam-link.biz",
-    };
-
-    const result = inquiryInputSchema.safeParse(botInput);
-    assert.equal(result.success, true);
-    assert.equal(result.data?.website, "http://spam-link.biz");
-  });
-
-  await t.test("rejects invalid email address and empty message", () => {
-    const invalidInput = {
-      name: "User",
-      email: "not-an-email",
-      message: "",
-    };
-
-    const result = inquiryInputSchema.safeParse(invalidInput);
-    assert.equal(result.success, false);
-    if (!result.success) {
-      const errors = result.error.flatten().fieldErrors;
-      assert.ok(errors.email);
-      assert.ok(errors.message);
-    }
   });
 });

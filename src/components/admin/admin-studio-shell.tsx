@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import {
   FileText,
   GitCommit,
-  Mail,
   ShieldCheck,
   AlertTriangle,
 } from "lucide-react";
@@ -17,10 +16,9 @@ import {
 } from "@/db/data-provider";
 import { AdminManager } from "@/app/(admin)/admin/admin-manager";
 import { PublishPanel } from "@/components/admin/publish-panel";
-import { InquiriesPanel } from "@/components/admin/inquiries-panel";
 import { AuditPanel } from "@/components/admin/audit-panel";
 
-export type StudioView = "content" | "publish" | "inquiries" | "audit";
+export type StudioView = "content" | "publish" | "audit";
 
 interface FirebaseStatusBanner {
   connected: boolean;
@@ -46,42 +44,25 @@ export function AdminStudioShell({
 }: AdminStudioShellProps) {
   const router = useRouter();
   const [currentView, setCurrentView] = useState<StudioView>("content");
-  const [unreadInquiriesCount, setUnreadInquiriesCount] = useState<number>(0);
   const [dbHealth, setDbHealth] = useState<FirebaseStatusBanner | null>(null);
 
-  // Sync initial view from URL query param (?view=publish|inquiries|audit|content)
+  // Sync initial view from URL query param (?view=publish|audit|content)
   useEffect(() => {
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
       const viewParam = params.get("view") as StudioView | null;
-      if (
-        viewParam &&
-        ["content", "publish", "inquiries", "audit"].includes(viewParam)
-      ) {
+      if (viewParam && ["content", "publish", "audit"].includes(viewParam)) {
         setCurrentView(viewParam);
       }
     }
   }, []);
 
-  // Poll unread inquiries count + verify live Firebase DB connectivity
+  // Verify live Firebase DB connectivity
   useEffect(() => {
     let isMounted = true;
     async function checkStatus() {
       try {
-        const [inqRes, pubRes] = await Promise.all([
-          fetch("/api/admin/inquiries", { cache: "no-store" }),
-          fetch("/api/admin/publish/status", { cache: "no-store" }),
-        ]);
-
-        if (inqRes.ok) {
-          const data = await inqRes.json();
-          if (isMounted && Array.isArray(data.inquiries)) {
-            const unread = data.inquiries.filter(
-              (i: { status?: string }) => !i.status || i.status === "new"
-            ).length;
-            setUnreadInquiriesCount(unread);
-          }
-        }
+        const pubRes = await fetch("/api/admin/publish/status", { cache: "no-store" });
 
         if (pubRes.ok) {
           const pub = await pubRes.json();
@@ -133,17 +114,11 @@ export function AdminStudioShell({
             <h1 className="font-editorial italic text-2xl sm:text-3xl font-normal text-fg tracking-tight">
               {currentView === "content" && "Content"}
               {currentView === "publish" && "Publish"}
-              {currentView === "inquiries" && "Inquiries"}
               {currentView === "audit" && "Activity Log"}
             </h1>
             {currentView === "content" && (
               <span className="font-mono text-[10px] text-fg-subtle border border-border px-2 py-0.5 rounded-[4px] bg-bg-raised">
                 {totalContentCount} {totalContentCount === 1 ? "item" : "items"}
-              </span>
-            )}
-            {currentView === "inquiries" && unreadInquiriesCount > 0 && (
-              <span className="font-mono text-[10px] text-fg-subtle border border-border px-2 py-0.5 rounded-[4px] bg-bg-raised">
-                {unreadInquiriesCount} new
               </span>
             )}
             {dbHealth && (
@@ -166,7 +141,6 @@ export function AdminStudioShell({
           <p className="text-xs text-fg-muted mt-1">
             {currentView === "content" && "Manage entries, projects, links, courses, and changelog."}
             {currentView === "publish" && "Push saved changes to the live site."}
-            {currentView === "inquiries" && "Messages sent through the contact form."}
             {currentView === "audit" && "Recent edits, publishes, and system events."}
           </p>
         </div>
@@ -174,11 +148,11 @@ export function AdminStudioShell({
         {/* Primary View Switcher Navigation */}
         <nav
           aria-label="Admin Studio Views"
-          className="grid grid-cols-4 sm:flex items-center p-1 bg-bg-subtle border border-border rounded-[6px] text-[11px] sm:text-xs font-mono shrink-0 w-full sm:w-auto gap-0.5"
+          className="grid grid-cols-3 sm:flex items-center p-1 bg-bg-subtle border border-border rounded-[6px] text-[11px] sm:text-xs font-mono shrink-0 w-full sm:w-auto gap-0.5"
         >
           <button
             onClick={() => handleSelectView("content")}
-            className={`flex items-center justify-center space-x-1 sm:space-x-1.5 px-1.5 sm:px-3 py-1.5 rounded-[4px] transition-all cursor-pointer whitespace-nowrap ${
+            className={`flex items-center justify-center space-x-1 sm:space-x-1.5 px-2 sm:px-3 py-1.5 rounded-[4px] transition-all cursor-pointer whitespace-nowrap ${
               currentView === "content"
                 ? "bg-bg-raised text-fg font-semibold shadow-xs border border-border"
                 : "text-fg-subtle hover:text-fg"
@@ -190,7 +164,7 @@ export function AdminStudioShell({
 
           <button
             onClick={() => handleSelectView("publish")}
-            className={`flex items-center justify-center space-x-1 sm:space-x-1.5 px-1.5 sm:px-3 py-1.5 rounded-[4px] transition-all cursor-pointer whitespace-nowrap ${
+            className={`flex items-center justify-center space-x-1 sm:space-x-1.5 px-2 sm:px-3 py-1.5 rounded-[4px] transition-all cursor-pointer whitespace-nowrap ${
               currentView === "publish"
                 ? "bg-bg-raised text-fg font-semibold shadow-xs border border-border"
                 : "text-fg-subtle hover:text-fg"
@@ -201,25 +175,8 @@ export function AdminStudioShell({
           </button>
 
           <button
-            onClick={() => handleSelectView("inquiries")}
-            className={`flex items-center justify-center space-x-1 sm:space-x-1.5 px-1.5 sm:px-3 py-1.5 rounded-[4px] transition-all cursor-pointer relative whitespace-nowrap ${
-              currentView === "inquiries"
-                ? "bg-bg-raised text-fg font-semibold shadow-xs border border-border"
-                : "text-fg-subtle hover:text-fg"
-            }`}
-          >
-            <Mail className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
-            <span>Inquiries</span>
-            {unreadInquiriesCount > 0 && (
-              <span className="ml-0.5 px-1.5 py-0.2 rounded-full bg-fg text-bg text-[9px] font-bold">
-                {unreadInquiriesCount}
-              </span>
-            )}
-          </button>
-
-          <button
             onClick={() => handleSelectView("audit")}
-            className={`flex items-center justify-center space-x-1 sm:space-x-1.5 px-1.5 sm:px-3 py-1.5 rounded-[4px] transition-all cursor-pointer whitespace-nowrap ${
+            className={`flex items-center justify-center space-x-1 sm:space-x-1.5 px-2 sm:px-3 py-1.5 rounded-[4px] transition-all cursor-pointer whitespace-nowrap ${
               currentView === "audit"
                 ? "bg-bg-raised text-fg font-semibold shadow-xs border border-border"
                 : "text-fg-subtle hover:text-fg"
@@ -261,12 +218,6 @@ export function AdminStudioShell({
         {currentView === "publish" && (
           <div className="space-y-4">
             <PublishPanel />
-          </div>
-        )}
-
-        {currentView === "inquiries" && (
-          <div className="space-y-4">
-            <InquiriesPanel />
           </div>
         )}
 

@@ -24,7 +24,7 @@ export async function middleware(request: NextRequest) {
     );
 
     // Skip auth check only for public entry points:
-    const isPublicRoute = pathname === "/api/auth/login" || pathname === "/api/contact";
+    const isPublicRoute = pathname === "/api/auth/login";
 
     if (isMutatingMethod && !isPublicRoute) {
       // CSRF Protection: Check Origin header for browser requests
