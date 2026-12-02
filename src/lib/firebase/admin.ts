@@ -10,7 +10,17 @@ let lastInitError: string | null = null;
 function stripWrappingQuotes(value: string | undefined): string {
   if (!value) return "";
   let trimmed = value.trim();
-  if (
+  // Strip trailing comma if copied verbatim from a JSON line ("private_key": "...",)
+  if (trimmed.endsWith(",")) {
+    const withoutComma = trimmed.slice(0, -1).trim();
+    if (
+      (withoutComma.startsWith('"') && withoutComma.endsWith('"')) ||
+      (withoutComma.startsWith("'") && withoutComma.endsWith("'"))
+    ) {
+      trimmed = withoutComma;
+    }
+  }
+  while (
     (trimmed.startsWith('"') && trimmed.endsWith('"')) ||
     (trimmed.startsWith("'") && trimmed.endsWith("'"))
   ) {
@@ -19,12 +29,66 @@ function stripWrappingQuotes(value: string | undefined): string {
   return trimmed;
 }
 
-function normalizePrivateKey(rawKey: string | undefined): string {
-  let cleaned = stripWrappingQuotes(rawKey);
+export function normalizePrivateKey(rawKey: string | undefined): string {
+  if (!rawKey) return "";
+  let input = rawKey.trim();
+
+  // Handle copying a whole JSON field line like `"private_key": "-----BEGIN ...",`
+  if (/^"?private_key"?\s*:/i.test(input)) {
+    input = input.replace(/^"?private_key"?\s*:\s*/i, "");
+  }
+
+  let cleaned = stripWrappingQuotes(input);
   if (!cleaned) return "";
+
+  // Support pasting the entire Firebase Service Account JSON into FIREBASE_PRIVATE_KEY
+  if (cleaned.startsWith("{")) {
+    try {
+      const parsed = JSON.parse(cleaned) as { private_key?: unknown };
+      if (typeof parsed.private_key === "string") {
+        cleaned = stripWrappingQuotes(parsed.private_key);
+      }
+    } catch {
+      // Ignore invalid JSON and continue PEM checks
+    }
+  }
+
+  // Support Base64-encoded PEM strings (common in Vercel env vars)
+  if (!cleaned.includes("BEGIN") && /^[A-Za-z0-9+/=\s]+$/.test(cleaned) && cleaned.length > 64) {
+    try {
+      const decoded = Buffer.from(cleaned.replace(/\s+/g, ""), "base64").toString("utf8");
+      if (decoded.includes("-----BEGIN") && decoded.includes("PRIVATE KEY")) {
+        cleaned = stripWrappingQuotes(decoded);
+      }
+    } catch {
+      // Fall through to normal error reporting
+    }
+  }
+
   // Support double-escaped newlines (`\\n`) and single-escaped (`\n`) from Vercel UI
   cleaned = cleaned.replace(/\\\\n/g, "\n").replace(/\\n/g, "\n").replace(/\r\n/g, "\n");
+
+  // Support unwrapped PKCS#8 base64 bodies (missing BEGIN/END headers)
+  const compact = cleaned.replace(/\s+/g, "");
+  if (!cleaned.includes("BEGIN") && compact.startsWith("MII") && /^[A-Za-z0-9+/=]+$/.test(compact) && compact.length > 800) {
+    const lines = compact.match(/.{1,64}/g) || [compact];
+    cleaned = `-----BEGIN PRIVATE KEY-----\n${lines.join("\n")}\n-----END PRIVATE KEY-----\n`;
+  }
+
   return cleaned;
+}
+
+function getInvalidPemMessage(cleanedKey: string): string {
+  if (cleanedKey.startsWith("AIza")) {
+    return "FIREBASE_PRIVATE_KEY looks like a Firebase Web API Key (AIza...), not a Service Account private_key. Paste the private_key from Firebase Console > Project Settings > Service accounts > Generate new private key.";
+  }
+  if (/^[a-f0-9]{40}$/i.test(cleanedKey)) {
+    return "FIREBASE_PRIVATE_KEY looks like a 40-char private_key_id rather than the private_key PEM block.";
+  }
+  if (cleanedKey.toLowerCase().includes("your") || cleanedKey.includes("...")) {
+    return "FIREBASE_PRIVATE_KEY still contains a placeholder value in Vercel Environment Variables. Paste the real private_key from your Firebase Service Account JSON and redeploy.";
+  }
+  return `FIREBASE_PRIVATE_KEY is not a valid PEM private key (length=${cleanedKey.length}). In Vercel > Settings > Environment Variables, set it to the exact private_key string (starting with -----BEGIN PRIVATE KEY-----) from your local .env.local and Redeploy.`;
 }
 
 export interface FirebaseHealthStatus {
@@ -51,8 +115,8 @@ export function getFirebaseAdmin() {
     return { app: null, db: null, storage: null, bucket: null, error: lastInitError };
   }
 
-  if (!privateKey.includes("BEGIN PRIVATE KEY")) {
-    lastInitError = "FIREBASE_PRIVATE_KEY does not appear to be a valid PEM private key.";
+  if (!privateKey.includes("-----BEGIN") || !privateKey.includes("PRIVATE KEY")) {
+    lastInitError = getInvalidPemMessage(privateKey);
     return { app: null, db: null, storage: null, bucket: null, error: lastInitError };
   }
 
