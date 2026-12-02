@@ -48,7 +48,7 @@ export function AuditPanel() {
       {/* Filter Chips & Refresh */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-4">
         <div className="flex flex-wrap items-center gap-1.5">
-          {["all", "entry", "app", "changelog", "publish", "revert"].map((filter) => (
+          {["all", "entry", "app", "changelog"].map((filter) => (
             <button
               key={filter}
               onClick={() => setFilterAction(filter)}

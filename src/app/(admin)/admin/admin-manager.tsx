@@ -30,6 +30,8 @@ import {
   GitCommit,
   Database,
   AlertCircle,
+  Undo2,
+  Redo2,
 } from "lucide-react";
 import {
   AppType,
@@ -52,6 +54,44 @@ interface AdminManagerProps {
 }
 
 type TabType = "docs" | "apps" | "ideas" | "resources" | "courses" | "changelog";
+
+type HistoryAction =
+  | {
+      kind: "entry";
+      op: "create" | "update" | "delete";
+      itemId: string;
+      before?: EntryType;
+      after?: EntryType;
+      label: string;
+    }
+  | {
+      kind: "app";
+      op: "create" | "update" | "delete";
+      itemId: string;
+      before?: AppType;
+      after?: AppType;
+      label: string;
+    }
+  | {
+      kind: "changelog";
+      op: "create" | "update" | "delete";
+      itemId: string;
+      before?: ChangelogItem;
+      after?: ChangelogItem;
+      label: string;
+    }
+  | {
+      kind: "banner";
+      op: "update";
+      before: ChangelogBannerType;
+      after: ChangelogBannerType;
+      label: string;
+    };
+
+function stripHistoryMeta<T extends { id?: string; created_at?: string }>(obj: T) {
+  const { id: _ignoreId, created_at: _ignoreCreated, ...rest } = obj;
+  return rest;
+}
 
 function parseResourceSingleBox(text: string) {
   const trimmed = text.trim();
@@ -195,6 +235,10 @@ export function AdminManager({
   const deferredSearch = useDeferredValue(searchQuery);
   const isSearching = searchQuery !== deferredSearch;
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const savedBannerRef = useRef<ChangelogBannerType>(banner);
+  const [undoStack, setUndoStack] = useState<HistoryAction[]>([]);
+  const [redoStack, setRedoStack] = useState<HistoryAction[]>([]);
+  const [isHistoryBusy, setIsHistoryBusy] = useState(false);
 
   // Sync local state when Next.js router refreshes server props from Firebase
   useEffect(() => {
@@ -212,19 +256,36 @@ export function AdminManager({
   useEffect(() => {
     if (initialBanner) {
       setBanner(initialBanner);
+      savedBannerRef.current = initialBanner;
     }
   }, [initialBanner]);
 
-  // Shortcut: '/' to focus search input
+  const handleUndoRef = useRef<(() => void) | null>(null);
+  const handleRedoRef = useRef<(() => void) | null>(null);
+
+  // Shortcuts: '/' to focus search; Ctrl/Cmd+Z to Undo; Ctrl/Cmd+Shift+Z or Ctrl+Y to Redo
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
-      if (
-        e.key === "/" &&
-        document.activeElement?.tagName !== "INPUT" &&
-        document.activeElement?.tagName !== "TEXTAREA"
-      ) {
+      const tag = document.activeElement?.tagName;
+      const inInput = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+      if (inInput) return;
+
+      if (e.key === "/") {
         e.preventDefault();
         searchInputRef.current?.focus();
+        return;
+      }
+
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
+        e.preventDefault();
+        if (e.shiftKey) {
+          handleRedoRef.current?.();
+        } else {
+          handleUndoRef.current?.();
+        }
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y") {
+        e.preventDefault();
+        handleRedoRef.current?.();
       }
     }
     window.addEventListener("keydown", handleKeyDown);
@@ -292,6 +353,168 @@ export function AdminManager({
     setMessage({ text, type });
     setTimeout(() => setMessage(null), type === "error" ? 5000 : 3000);
   };
+
+  const recordUndo = (action: HistoryAction) => {
+    setUndoStack((prev) => [...prev.slice(-24), action]);
+    setRedoStack([]);
+  };
+
+  const notifyChangelogSync = () => {
+    window.dispatchEvent(new CustomEvent("changelog_updated"));
+    try {
+      localStorage.setItem("changelog_last_updated", String(Date.now()));
+    } catch {}
+  };
+
+  const notifyBannerSync = () => {
+    window.dispatchEvent(new CustomEvent("changelog_banner_updated"));
+    try {
+      localStorage.setItem("changelog_banner_last_updated", String(Date.now()));
+    } catch {}
+  };
+
+  const executeHistoryStep = async (
+    action: HistoryAction,
+    direction: "undo" | "redo"
+  ): Promise<HistoryAction | null> => {
+    if (action.kind === "banner") {
+      const targetBanner = direction === "undo" ? action.before : action.after;
+      const res = await fetch("/api/changelog-banner", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(targetBanner),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success || !data.data) {
+        throw new Error(data.error || `Failed to ${direction} banner update`);
+      }
+      setBanner(data.data);
+      savedBannerRef.current = data.data;
+      notifyBannerSync();
+      return action;
+    }
+
+    const baseUrl =
+      action.kind === "entry"
+        ? "/api/entries"
+        : action.kind === "app"
+        ? "/api/apps"
+        : "/api/changelog";
+
+    const isReverseCreate =
+      (direction === "undo" && action.op === "create") ||
+      (direction === "redo" && action.op === "delete");
+    const isRestoreCreate =
+      (direction === "undo" && action.op === "delete") ||
+      (direction === "redo" && action.op === "create");
+
+    if (isReverseCreate) {
+      const res = await fetch(`${baseUrl}/${action.itemId}`, { method: "DELETE" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || `Failed to ${direction} "${action.label}"`);
+      }
+      if (action.kind === "entry") {
+        setEntries((prev) => prev.filter((item) => item.id !== action.itemId));
+      } else if (action.kind === "app") {
+        setApps((prev) => prev.filter((item) => item.id !== action.itemId));
+      } else {
+        setChangelog((prev) => prev.filter((item) => item.id !== action.itemId));
+        notifyChangelogSync();
+      }
+      return action;
+    }
+
+    if (isRestoreCreate) {
+      const sourceRecord = action.op === "delete" ? action.before : action.after;
+      if (!sourceRecord) return null;
+      const res = await fetch(baseUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(stripHistoryMeta(sourceRecord)),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success || !data.data) {
+        throw new Error(data.error || `Failed to ${direction} "${action.label}"`);
+      }
+      const created = data.data;
+      if (action.kind === "entry") {
+        setEntries((prev) => [created as EntryType, ...prev]);
+        return { ...action, itemId: created.id, [action.op === "delete" ? "before" : "after"]: created };
+      } else if (action.kind === "app") {
+        setApps((prev) => [...prev, created as AppType]);
+        return { ...action, itemId: created.id, [action.op === "delete" ? "before" : "after"]: created };
+      } else {
+        setChangelog((prev) => [created as ChangelogItem, ...prev]);
+        notifyChangelogSync();
+        return { ...action, itemId: created.id, [action.op === "delete" ? "before" : "after"]: created };
+      }
+    }
+
+    // Update revert/reapply
+    const targetRecord = direction === "undo" ? action.before : action.after;
+    if (!targetRecord) return null;
+    const res = await fetch(`${baseUrl}/${action.itemId}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(stripHistoryMeta(targetRecord)),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.success || !data.data) {
+      throw new Error(data.error || `Failed to ${direction} "${action.label}"`);
+    }
+    const updated = data.data;
+    if (action.kind === "entry") {
+      setEntries((prev) => prev.map((item) => (item.id === action.itemId ? (updated as EntryType) : item)));
+    } else if (action.kind === "app") {
+      setApps((prev) => prev.map((item) => (item.id === action.itemId ? (updated as AppType) : item)));
+    } else {
+      setChangelog((prev) => prev.map((item) => (item.id === action.itemId ? (updated as ChangelogItem) : item)));
+      notifyChangelogSync();
+    }
+    return action;
+  };
+
+  const handleUndo = async () => {
+    if (isHistoryBusy || undoStack.length === 0) return;
+    const target = undoStack[undoStack.length - 1];
+    setIsHistoryBusy(true);
+    try {
+      const nextAction = await executeHistoryStep(target, "undo");
+      setUndoStack((prev) => prev.slice(0, -1));
+      if (nextAction) {
+        setRedoStack((prev) => [...prev.slice(-24), nextAction]);
+      }
+      showNotification(`Undid: ${target.label}`);
+      router.refresh();
+    } catch (err: unknown) {
+      showNotification(err instanceof Error ? err.message : "Undo failed", "error");
+    } finally {
+      setIsHistoryBusy(false);
+    }
+  };
+
+  const handleRedo = async () => {
+    if (isHistoryBusy || redoStack.length === 0) return;
+    const target = redoStack[redoStack.length - 1];
+    setIsHistoryBusy(true);
+    try {
+      const nextAction = await executeHistoryStep(target, "redo");
+      setRedoStack((prev) => prev.slice(0, -1));
+      if (nextAction) {
+        setUndoStack((prev) => [...prev.slice(-24), nextAction]);
+      }
+      showNotification(`Redid: ${target.label}`);
+      router.refresh();
+    } catch (err: unknown) {
+      showNotification(err instanceof Error ? err.message : "Redo failed", "error");
+    } finally {
+      setIsHistoryBusy(false);
+    }
+  };
+
+  handleUndoRef.current = handleUndo;
+  handleRedoRef.current = handleRedo;
 
   // In-app Delete Confirmation Dialog State (replaces window.confirm to avoid browser extension malware false-positives)
   const [deleteTarget, setDeleteTarget] = useState<{
@@ -538,6 +761,7 @@ export function AdminManager({
     setIsSaving(true);
     try {
       const isEdit = Boolean(editingDoc.id);
+      const prevDoc = isEdit ? entries.find((item) => item.id === editingDoc.id) : undefined;
       const res = await fetch(isEdit ? `/api/entries/${editingDoc.id}` : "/api/entries", {
         method: isEdit ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
@@ -551,10 +775,27 @@ export function AdminManager({
 
       if (isEdit) {
         setEntries((prev) => prev.map((item) => (item.id === editingDoc.id ? data.data : item)));
-        showNotification(`Updated post "${data.data.title}"`);
+        if (prevDoc) {
+          recordUndo({
+            kind: "entry",
+            op: "update",
+            itemId: data.data.id,
+            before: prevDoc,
+            after: data.data,
+            label: `Edit "${data.data.title}"`,
+          });
+        }
+        showNotification(`Saved note "${data.data.title}"`);
       } else {
         setEntries((prev) => [data.data, ...prev]);
-        showNotification(`Published post "${data.data.title}"`);
+        recordUndo({
+          kind: "entry",
+          op: "create",
+          itemId: data.data.id,
+          after: data.data,
+          label: `Create "${data.data.title}"`,
+        });
+        showNotification(`Created note "${data.data.title}"`);
       }
       setDocModalOpen(false);
       setEditingDoc(null);
@@ -618,6 +859,7 @@ export function AdminManager({
     setIsSaving(true);
     try {
       const isEdit = Boolean(editingApp?.id);
+      const prevApp = isEdit ? apps.find((item) => item.id === editingApp!.id) : undefined;
       const res = await fetch(isEdit ? `/api/apps/${editingApp!.id}` : "/api/apps", {
         method: isEdit ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
@@ -631,9 +873,26 @@ export function AdminManager({
 
       if (isEdit) {
         setApps((prev) => prev.map((item) => (item.id === editingApp!.id ? data.data : item)));
+        if (prevApp) {
+          recordUndo({
+            kind: "app",
+            op: "update",
+            itemId: data.data.id,
+            before: prevApp,
+            after: data.data,
+            label: `Edit "${data.data.title}"`,
+          });
+        }
         showNotification(`Updated project "${data.data.title}"`);
       } else {
         setApps((prev) => [...prev, data.data]);
+        recordUndo({
+          kind: "app",
+          op: "create",
+          itemId: data.data.id,
+          after: data.data,
+          label: `Create "${data.data.title}"`,
+        });
         showNotification(`Created project "${data.data.title}"`);
       }
       setAppModalOpen(false);
@@ -686,6 +945,7 @@ export function AdminManager({
     setIsSaving(true);
     try {
       const isEdit = Boolean(editingIdea.id);
+      const prevIdea = isEdit ? entries.find((item) => item.id === editingIdea.id) : undefined;
       const res = await fetch(isEdit ? `/api/entries/${editingIdea.id}` : "/api/entries", {
         method: isEdit ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
@@ -699,9 +959,26 @@ export function AdminManager({
 
       if (isEdit) {
         setEntries((prev) => prev.map((item) => (item.id === editingIdea.id ? data.data : item)));
+        if (prevIdea) {
+          recordUndo({
+            kind: "entry",
+            op: "update",
+            itemId: data.data.id,
+            before: prevIdea,
+            after: data.data,
+            label: `Edit "${data.data.title}"`,
+          });
+        }
         showNotification(`Updated idea "${data.data.title}"`);
       } else {
         setEntries((prev) => [data.data, ...prev]);
+        recordUndo({
+          kind: "entry",
+          op: "create",
+          itemId: data.data.id,
+          after: data.data,
+          label: `Create "${data.data.title}"`,
+        });
         showNotification(`Created idea "${data.data.title}"`);
       }
       setIdeaModalOpen(false);
@@ -781,6 +1058,7 @@ export function AdminManager({
     setIsSaving(true);
     try {
       const isEdit = Boolean(editingResource?.id);
+      const prevResource = isEdit ? entries.find((item) => item.id === editingResource!.id) : undefined;
       const res = await fetch(isEdit ? `/api/entries/${editingResource!.id}` : "/api/entries", {
         method: isEdit ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
@@ -794,10 +1072,27 @@ export function AdminManager({
 
       if (isEdit) {
         setEntries((prev) => prev.map((item) => (item.id === editingResource!.id ? data.data : item)));
-        showNotification(`Updated resource "${data.data.title}"`);
+        if (prevResource) {
+          recordUndo({
+            kind: "entry",
+            op: "update",
+            itemId: data.data.id,
+            before: prevResource,
+            after: data.data,
+            label: `Edit "${data.data.title}"`,
+          });
+        }
+        showNotification(`Updated link "${data.data.title}"`);
       } else {
         setEntries((prev) => [data.data, ...prev]);
-        showNotification(`Added resource "${data.data.title}"`);
+        recordUndo({
+          kind: "entry",
+          op: "create",
+          itemId: data.data.id,
+          after: data.data,
+          label: `Add "${data.data.title}"`,
+        });
+        showNotification(`Added link "${data.data.title}"`);
       }
       setResourceModalOpen(false);
       setEditingResource(null);
@@ -870,6 +1165,7 @@ export function AdminManager({
     setIsSaving(true);
     try {
       const isEdit = Boolean(editingCourse.id);
+      const prevCourse = isEdit ? entries.find((item) => item.id === editingCourse.id) : undefined;
       const res = await fetch(isEdit ? `/api/entries/${editingCourse.id}` : "/api/entries", {
         method: isEdit ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
@@ -883,9 +1179,26 @@ export function AdminManager({
 
       if (isEdit) {
         setEntries((prev) => prev.map((item) => (item.id === editingCourse.id ? data.data : item)));
+        if (prevCourse) {
+          recordUndo({
+            kind: "entry",
+            op: "update",
+            itemId: data.data.id,
+            before: prevCourse,
+            after: data.data,
+            label: `Edit "${data.data.title}"`,
+          });
+        }
         showNotification(`Updated course "${data.data.title}"`);
       } else {
         setEntries((prev) => [data.data, ...prev]);
+        recordUndo({
+          kind: "entry",
+          op: "create",
+          itemId: data.data.id,
+          after: data.data,
+          label: `Add "${data.data.title}"`,
+        });
         showNotification(`Added course "${data.data.title}"`);
       }
       setCourseModalOpen(false);
@@ -920,35 +1233,62 @@ export function AdminManager({
 
     try {
       if (type === "entry") {
+        const snapshot = entries.find((item) => item.id === id);
         const res = await fetch(`/api/entries/${id}`, { method: "DELETE" });
         const data = await res.json().catch(() => ({}));
         if (res.ok && data.success) {
           setEntries((prev) => prev.filter((item) => item.id !== id));
+          if (snapshot) {
+            recordUndo({
+              kind: "entry",
+              op: "delete",
+              itemId: id,
+              before: snapshot,
+              label: `Delete "${title}"`,
+            });
+          }
           showNotification(`Deleted "${title}"`);
           router.refresh();
         } else {
           showNotification(data.error || `Failed to delete "${title}".`, "error");
         }
       } else if (type === "app") {
+        const snapshot = apps.find((item) => item.id === id);
         const res = await fetch(`/api/apps/${id}`, { method: "DELETE" });
         const data = await res.json().catch(() => ({}));
         if (res.ok && data.success) {
           setApps((prev) => prev.filter((item) => item.id !== id));
+          if (snapshot) {
+            recordUndo({
+              kind: "app",
+              op: "delete",
+              itemId: id,
+              before: snapshot,
+              label: `Delete "${title}"`,
+            });
+          }
           showNotification(`Deleted project "${title}"`);
           router.refresh();
         } else {
           showNotification(data.error || `Failed to delete project "${title}".`, "error");
         }
       } else if (type === "changelog") {
+        const snapshot = changelog.find((item) => item.id === id);
         const res = await fetch(`/api/changelog/${id}`, { method: "DELETE" });
         const data = await res.json().catch(() => ({}));
         if (res.ok && data.success) {
           setChangelog((prev) => prev.filter((item) => item.id !== id));
+          if (snapshot) {
+            recordUndo({
+              kind: "changelog",
+              op: "delete",
+              itemId: id,
+              before: snapshot,
+              label: `Delete "${title}"`,
+            });
+          }
           showNotification(`Deleted "${title}"`);
-          window.dispatchEvent(new CustomEvent("changelog_updated"));
-          try {
-            localStorage.setItem("changelog_last_updated", String(Date.now()));
-          } catch {}
+          notifyChangelogSync();
           router.refresh();
         } else {
           showNotification(data.error || `Failed to delete changelog entry "${title}".`, "error");
@@ -1007,6 +1347,9 @@ export function AdminManager({
     setIsSaving(true);
     try {
       const isEdit = Boolean(editingChangelog?.id);
+      const prevChangelog = isEdit
+        ? changelog.find((item) => item.id === editingChangelog!.id)
+        : undefined;
       const res = await fetch(
         isEdit ? `/api/changelog/${editingChangelog!.id}` : "/api/changelog",
         {
@@ -1025,15 +1368,29 @@ export function AdminManager({
         setChangelog((prev) =>
           prev.map((item) => (item.id === editingChangelog!.id ? data.data : item))
         );
+        if (prevChangelog) {
+          recordUndo({
+            kind: "changelog",
+            op: "update",
+            itemId: data.data.id,
+            before: prevChangelog,
+            after: data.data,
+            label: `Edit "${data.data.title}"`,
+          });
+        }
         showNotification(`Updated changelog "${data.data.title}"`);
       } else {
         setChangelog((prev) => [data.data, ...prev]);
+        recordUndo({
+          kind: "changelog",
+          op: "create",
+          itemId: data.data.id,
+          after: data.data,
+          label: `Add "${data.data.title}"`,
+        });
         showNotification(`Added changelog "${data.data.title}"`);
       }
-      window.dispatchEvent(new CustomEvent("changelog_updated"));
-      try {
-        localStorage.setItem("changelog_last_updated", String(Date.now()));
-      } catch {}
+      notifyChangelogSync();
 
       setChangelogModalOpen(false);
       setEditingChangelog(null);
@@ -1086,12 +1443,18 @@ export function AdminManager({
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.success) {
+        const prevBanner = savedBannerRef.current;
         setBanner(data.data);
-        showNotification("Saved changelog banner settings");
-        window.dispatchEvent(new CustomEvent("changelog_banner_updated"));
-        try {
-          localStorage.setItem("changelog_banner_last_updated", String(Date.now()));
-        } catch {}
+        savedBannerRef.current = data.data;
+        recordUndo({
+          kind: "banner",
+          op: "update",
+          before: prevBanner,
+          after: data.data,
+          label: "Update Sidebar Banner",
+        });
+        showNotification("Saved sidebar banner");
+        notifyBannerSync();
         router.refresh();
       } else {
         showNotification(data.error || "Failed to save banner settings", "error");
@@ -1415,26 +1778,58 @@ export function AdminManager({
             </div>
           )}
         </div>
-        {(() => {
-          const count =
-            activeTab === "docs"
-              ? filteredDocs.length
-              : activeTab === "apps"
-              ? filteredApps.length
-              : activeTab === "ideas"
-              ? filteredIdeas.length
-              : activeTab === "resources"
-              ? filteredResources.length
-              : activeTab === "courses"
-              ? filteredCourses.length
-              : filteredChangelog.length;
-          return (
-            <div className="text-xs font-mono text-fg-subtle shrink-0">
-              <span className="font-semibold text-fg">{count}</span>{" "}
-              {count === 1 ? "item" : "items"}
-            </div>
-          );
-        })()}
+        <div className="flex items-center space-x-2 shrink-0">
+          <div className="flex items-center space-x-1">
+            <button
+              type="button"
+              onClick={handleUndo}
+              disabled={isHistoryBusy || undoStack.length === 0}
+              title={
+                undoStack.length > 0
+                  ? `Undo: ${undoStack[undoStack.length - 1].label} (Ctrl+Z)`
+                  : "Nothing to undo"
+              }
+              className="inline-flex items-center space-x-1 px-2.5 py-1.5 text-xs font-mono border border-border rounded-[6px] bg-bg-raised text-fg hover:bg-bg-hover disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+            >
+              <Undo2 className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Undo</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleRedo}
+              disabled={isHistoryBusy || redoStack.length === 0}
+              title={
+                redoStack.length > 0
+                  ? `Redo: ${redoStack[redoStack.length - 1].label} (Ctrl+Shift+Z)`
+                  : "Nothing to redo"
+              }
+              className="inline-flex items-center space-x-1 px-2.5 py-1.5 text-xs font-mono border border-border rounded-[6px] bg-bg-raised text-fg hover:bg-bg-hover disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+            >
+              <Redo2 className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Redo</span>
+            </button>
+          </div>
+          {(() => {
+            const count =
+              activeTab === "docs"
+                ? filteredDocs.length
+                : activeTab === "apps"
+                ? filteredApps.length
+                : activeTab === "ideas"
+                ? filteredIdeas.length
+                : activeTab === "resources"
+                ? filteredResources.length
+                : activeTab === "courses"
+                ? filteredCourses.length
+                : filteredChangelog.length;
+            return (
+              <div className="text-xs font-mono text-fg-subtle shrink-0">
+                <span className="font-semibold text-fg">{count}</span>{" "}
+                {count === 1 ? "item" : "items"}
+              </div>
+            );
+          })()}
+        </div>
       </div>
 
       {/* ══════════════════════════════════════════════════════════════ */}
@@ -2527,7 +2922,7 @@ export function AdminManager({
                   ) : (
                     <>
                       <Database className="w-4 h-4 mr-1.5 text-emerald-400" />
-                      <span>{editingDoc.id ? "Save Note" : "Publish Note"}</span>
+                      <span>{editingDoc.id ? "Save Note" : "Create Note"}</span>
                     </>
                   )}
                 </button>
@@ -2747,7 +3142,7 @@ export function AdminManager({
                 </Button>
                 <Button type="submit" size="sm" disabled={isSaving} className="rounded-[6px] cursor-pointer flex items-center space-x-1.5">
                   {isSaving ? <Loader2 className="w-3.5 h-3.5 mr-1 animate-spin" /> : <Database className="w-3.5 h-3.5 mr-1 text-emerald-400" />}
-                  <span>{isSaving ? "Saving..." : editingApp.id ? "Save Project" : "Publish Project"}</span>
+                  <span>{isSaving ? "Saving..." : editingApp.id ? "Save Project" : "Add Project"}</span>
                 </Button>
               </div>
             </form>
@@ -2821,7 +3216,7 @@ export function AdminManager({
                 </Button>
                 <Button type="submit" size="sm" disabled={isSaving} className="rounded-[6px] cursor-pointer flex items-center space-x-1.5">
                   {isSaving ? <Loader2 className="w-3.5 h-3.5 mr-1 animate-spin" /> : <Database className="w-3.5 h-3.5 mr-1 text-emerald-400" />}
-                  <span>{isSaving ? "Saving..." : editingIdea.id ? "Save Idea" : "Publish Idea"}</span>
+                  <span>{isSaving ? "Saving..." : editingIdea.id ? "Save Idea" : "Create Idea"}</span>
                 </Button>
               </div>
             </form>
@@ -2938,7 +3333,7 @@ export function AdminManager({
                 </Button>
                 <Button type="submit" size="sm" disabled={isSaving} className="rounded-[6px] cursor-pointer flex items-center space-x-1.5">
                   {isSaving ? <Loader2 className="w-3.5 h-3.5 mr-1 animate-spin" /> : <Database className="w-3.5 h-3.5 mr-1 text-emerald-400" />}
-                  <span>{isSaving ? "Saving..." : editingResource.id ? "Save Link" : "Publish Link"}</span>
+                  <span>{isSaving ? "Saving..." : editingResource.id ? "Save Link" : "Add Link"}</span>
                 </Button>
               </div>
             </form>
@@ -3334,7 +3729,7 @@ export function AdminManager({
                   ) : (
                     <>
                       <Database className="w-4 h-4 mr-1.5 text-emerald-400" />
-                      <span>{editingCourse.id ? "Save Course" : "Publish Course"}</span>
+                      <span>{editingCourse.id ? "Save Course" : "Add Course"}</span>
                     </>
                   )}
                 </button>
@@ -3469,7 +3864,7 @@ export function AdminManager({
                 className="px-4 py-2 text-xs font-semibold rounded-[6px] bg-[#041a24] text-white hover:bg-[#062432] transition-colors cursor-pointer shadow-xs flex items-center space-x-1.5 disabled:opacity-40"
               >
                 {isSaving ? <Loader2 className="w-3.5 h-3.5 mr-1 animate-spin" /> : <Database className="w-3.5 h-3.5 mr-1 text-emerald-400" />}
-                <span>{isSaving ? "Saving..." : editingChangelog?.id ? "Save Entry" : "Publish Entry"}</span>
+                <span>{isSaving ? "Saving..." : editingChangelog?.id ? "Save Entry" : "Add Entry"}</span>
               </button>
             </div>
           </form>

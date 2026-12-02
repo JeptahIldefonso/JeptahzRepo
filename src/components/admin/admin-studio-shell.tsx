@@ -4,7 +4,6 @@ import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import {
   FileText,
-  GitCommit,
   ShieldCheck,
   AlertTriangle,
 } from "lucide-react";
@@ -15,10 +14,9 @@ import {
   ChangelogBannerType,
 } from "@/db/data-provider";
 import { AdminManager } from "@/app/(admin)/admin/admin-manager";
-import { PublishPanel } from "@/components/admin/publish-panel";
 import { AuditPanel } from "@/components/admin/audit-panel";
 
-export type StudioView = "content" | "publish" | "audit";
+export type StudioView = "content" | "audit";
 
 interface FirebaseStatusBanner {
   connected: boolean;
@@ -46,12 +44,12 @@ export function AdminStudioShell({
   const [currentView, setCurrentView] = useState<StudioView>("content");
   const [dbHealth, setDbHealth] = useState<FirebaseStatusBanner | null>(null);
 
-  // Sync initial view from URL query param (?view=publish|audit|content)
+  // Sync initial view from URL query param (?view=audit|content)
   useEffect(() => {
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
       const viewParam = params.get("view") as StudioView | null;
-      if (viewParam && ["content", "publish", "audit"].includes(viewParam)) {
+      if (viewParam && ["content", "audit"].includes(viewParam)) {
         setCurrentView(viewParam);
       }
     }
@@ -62,17 +60,17 @@ export function AdminStudioShell({
     let isMounted = true;
     async function checkStatus() {
       try {
-        const pubRes = await fetch("/api/admin/publish/status", { cache: "no-store" });
+        const res = await fetch("/api/admin/health", { cache: "no-store" });
 
-        if (pubRes.ok) {
-          const pub = await pubRes.json();
-          if (isMounted && pub.firebase) {
-            const connected = Boolean(pub.firebase.connected);
+        if (res.ok) {
+          const data = await res.json();
+          if (isMounted && data.firebase) {
+            const connected = Boolean(data.firebase.connected);
             setDbHealth({
               connected,
-              projectId: pub.firebase.projectId || null,
-              error: pub.firebase.error || null,
-              contentMode: pub.contentMode === "static" ? "static" : "live",
+              projectId: data.firebase.projectId || null,
+              error: data.firebase.error || null,
+              contentMode: data.contentMode === "static" ? "static" : "live",
             });
             if (!initialDbConnected && connected) {
               router.refresh();
@@ -113,7 +111,6 @@ export function AdminStudioShell({
           <div className="flex flex-wrap items-center gap-2.5">
             <h1 className="font-editorial italic text-2xl sm:text-3xl font-normal text-fg tracking-tight">
               {currentView === "content" && "Content"}
-              {currentView === "publish" && "Publish"}
               {currentView === "audit" && "Activity Log"}
             </h1>
             {currentView === "content" && (
@@ -139,50 +136,37 @@ export function AdminStudioShell({
             )}
           </div>
           <p className="text-xs text-fg-muted mt-1">
-            {currentView === "content" && "Manage entries, projects, links, courses, and changelog."}
-            {currentView === "publish" && "Push saved changes to the live site."}
-            {currentView === "audit" && "Recent edits, publishes, and system events."}
+            {currentView === "content" && "Changes save directly to Firebase and update the live site automatically."}
+            {currentView === "audit" && "Recent edits, uploads, and system events."}
           </p>
         </div>
 
         {/* Primary View Switcher Navigation */}
         <nav
           aria-label="Admin Studio Views"
-          className="grid grid-cols-3 sm:flex items-center p-1 bg-bg-subtle border border-border rounded-[6px] text-[11px] sm:text-xs font-mono shrink-0 w-full sm:w-auto gap-0.5"
+          className="grid grid-cols-2 sm:flex items-center p-1 bg-bg-subtle border border-border rounded-[6px] text-[11px] sm:text-xs font-mono shrink-0 w-full sm:w-auto gap-0.5"
         >
           <button
             onClick={() => handleSelectView("content")}
-            className={`flex items-center justify-center space-x-1 sm:space-x-1.5 px-2 sm:px-3 py-1.5 rounded-[4px] transition-all cursor-pointer whitespace-nowrap ${
+            className={`flex items-center justify-center space-x-1.5 px-3 py-1.5 rounded-[4px] transition-all cursor-pointer whitespace-nowrap ${
               currentView === "content"
                 ? "bg-bg-raised text-fg font-semibold shadow-xs border border-border"
                 : "text-fg-subtle hover:text-fg"
             }`}
           >
-            <FileText className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
+            <FileText className="w-3.5 h-3.5 shrink-0" />
             <span>Content</span>
           </button>
 
           <button
-            onClick={() => handleSelectView("publish")}
-            className={`flex items-center justify-center space-x-1 sm:space-x-1.5 px-2 sm:px-3 py-1.5 rounded-[4px] transition-all cursor-pointer whitespace-nowrap ${
-              currentView === "publish"
-                ? "bg-bg-raised text-fg font-semibold shadow-xs border border-border"
-                : "text-fg-subtle hover:text-fg"
-            }`}
-          >
-            <GitCommit className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
-            <span>Publish</span>
-          </button>
-
-          <button
             onClick={() => handleSelectView("audit")}
-            className={`flex items-center justify-center space-x-1 sm:space-x-1.5 px-2 sm:px-3 py-1.5 rounded-[4px] transition-all cursor-pointer whitespace-nowrap ${
+            className={`flex items-center justify-center space-x-1.5 px-3 py-1.5 rounded-[4px] transition-all cursor-pointer whitespace-nowrap ${
               currentView === "audit"
                 ? "bg-bg-raised text-fg font-semibold shadow-xs border border-border"
                 : "text-fg-subtle hover:text-fg"
             }`}
           >
-            <ShieldCheck className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
+            <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
             <span>Activity</span>
           </button>
         </nav>
@@ -213,12 +197,6 @@ export function AdminStudioShell({
             initialChangelog={initialChangelog}
             initialBanner={initialBanner}
           />
-        )}
-
-        {currentView === "publish" && (
-          <div className="space-y-4">
-            <PublishPanel />
-          </div>
         )}
 
         {currentView === "audit" && (
