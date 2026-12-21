@@ -16,14 +16,6 @@ interface RightFloatingPanelProps {
   initialBanner?: ChangelogBannerConfig;
 }
 
-const CATEGORY_COLORS: Record<string, string> = {
-  feature: "bg-sky-500/15 text-sky-300 border-sky-500/25",
-  release: "bg-emerald-500/15 text-emerald-300 border-emerald-500/25",
-  fix: "bg-amber-500/15 text-amber-300 border-amber-500/25",
-  doc: "bg-purple-500/15 text-purple-300 border-purple-500/25",
-  system: "bg-neutral-500/20 text-neutral-300 border-neutral-500/25",
-};
-
 function formatTimelineTimestamp(item: ChangelogItem): string {
   if (item.created_at) {
     try {
@@ -97,7 +89,6 @@ export function RightFloatingPanel({
       }
     }
 
-    // Only fetch over the wire on mount if server didn't supply initial data
     if (!initialItems || initialItems.length === 0 || !initialBanner) {
       fetchLatestData();
     }
@@ -127,54 +118,53 @@ export function RightFloatingPanel({
   }
 
   return (
-    <aside
+    <div
       aria-label="Announcements and Changelog"
-      className="w-full space-y-3.5 select-none animate-in fade-in duration-300"
+      className="w-full space-y-6 select-none"
     >
-      {/* ── 1. Top Customizable Promotional Banner Card (GitHub Universe Style) ── */}
+      {/* 1. Secondary Profile / Banner Frame */}
       {banner && banner.is_active && !bannerDismissed && (
-        <div className="relative rounded-[10px] border border-white/10 bg-[#041a24] text-white overflow-hidden shadow-lg transition-all hover:border-white/25 group">
-          {/* Banner Image */}
+        <div className="relative border border-[#6E6658]/35 bg-[#DFD9CC] text-[#1A1A18]">
           {resolvedBannerImage ? (
-            <div className="relative w-full h-[135px] bg-[#062432] overflow-hidden">
+            <div className="relative w-full h-[132px] bg-[#D6CFC0] overflow-hidden border-b border-[#6E6658]/30">
               <Image
                 src={resolvedBannerImage}
-                alt="Changelog Announcement"
+                alt="Archive Notice"
                 fill
-                sizes="270px"
-                className="object-cover group-hover:scale-105 transition-transform duration-500"
+                sizes="272px"
+                className="object-cover"
                 onError={() => setBannerImageFailed(true)}
               />
-              {/* Dismiss Button Overlay on top-right of image */}
               <button
+                type="button"
                 onClick={handleDismissBanner}
-                className="absolute top-2 right-2 p-1 rounded-full bg-black/60 text-white/70 hover:text-white hover:bg-black/90 transition-colors cursor-pointer z-10"
+                className="absolute top-2 right-2 p-1 bg-[#2A2F28]/90 text-[#E7E2D6] hover:bg-[#1A1A18] transition-colors cursor-pointer z-10 border border-[#B8B09F]/30"
                 title="Dismiss banner"
                 aria-label="Dismiss banner"
               >
-                <X className="w-3.5 h-3.5" />
+                <X className="w-3.5 h-3.5 stroke-[1.5]" />
               </button>
             </div>
           ) : (
-            <div className="relative w-full h-[60px] bg-gradient-to-tr from-[#021017] to-[#0a3547] flex items-center justify-between px-3">
-              <span className="font-mono text-[9px] uppercase tracking-wider text-white/50">
-                Featured Event
+            <div className="flex items-center justify-between px-4 py-2.5 border-b border-[#6E6658]/25">
+              <span className="tokonoma-caps text-[10px] text-[#5D5649]">
+                Featured Notice
               </span>
               <button
+                type="button"
                 onClick={handleDismissBanner}
-                className="p-1 rounded-full text-white/60 hover:text-white transition-colors cursor-pointer"
+                className="p-0.5 text-[#5D5649] hover:text-[#1A1A18] transition-colors cursor-pointer"
                 title="Dismiss banner"
                 aria-label="Dismiss banner"
               >
-                <X className="w-3.5 h-3.5" />
+                <X className="w-3.5 h-3.5 stroke-[1.5]" />
               </button>
             </div>
           )}
 
-          {/* Banner Body */}
-          <div className="p-3 space-y-2">
+          <div className="p-4 space-y-3">
             {banner.subtitle && (
-              <p className="text-xs text-white/75 font-sans leading-relaxed line-clamp-2">
+              <p className="text-xs text-[#4A443A] font-sans leading-relaxed line-clamp-2">
                 {banner.subtitle}
               </p>
             )}
@@ -182,110 +172,95 @@ export function RightFloatingPanel({
             {banner.cta_text && (
               <Link
                 href={banner.link_url || "/home/apps"}
-                className="block w-full text-center"
+                className="flex w-full items-center justify-center border border-[#6E6658]/60 bg-transparent px-3 py-2 tokonoma-caps text-[10px] text-[#1A1A18] hover:border-[#1A1A18] hover:bg-[#D6CFC0] transition-colors"
                 target={banner.link_url?.startsWith("http") ? "_blank" : undefined}
                 rel={banner.link_url?.startsWith("http") ? "noopener noreferrer" : undefined}
               >
-                <button className="w-full h-8 rounded-md bg-white text-[#041a24] font-semibold text-xs hover:bg-neutral-100 active:scale-[0.99] transition-all cursor-pointer flex items-center justify-center space-x-1 shadow-xs">
-                  <span>{banner.cta_text}</span>
-                </button>
+                <span>{banner.cta_text}</span>
               </Link>
             )}
           </div>
         </div>
       )}
 
-      {/* ── 2. Formal Repository Changelog Stream ── */}
-      <div className="rounded-[10px] border border-white/10 bg-[#041a24] text-white shadow-lg overflow-hidden transition-all hover:border-white/20">
-        {/* Masthead Header */}
-        <div className="p-4 border-b border-white/10 flex items-start justify-between bg-[#041a24]">
-          <div className="space-y-0.5">
-            <div className="flex items-center space-x-1.5">
-              <span className="font-editorial italic text-lg font-normal tracking-tight text-white leading-none">
-                Changelog
-              </span>
-            </div>
-            <div className="font-mono text-[9px] tracking-widest text-white/50 uppercase">
+      {/* 2. Secondary Changelog Stem */}
+      <div className="border-t border-[#6E6658]/40 pt-5 space-y-5">
+        <div className="flex items-baseline justify-between gap-2 pb-3 border-b border-[#B8B09F]/70">
+          <div className="space-y-1">
+            <h2 className="font-editorial text-[20px] font-normal tracking-tight text-[#1A1A18] leading-none">
+              Changelog
+            </h2>
+            <div className="tokonoma-caps text-[10px] text-[#5D5649]">
               Repository Stream
             </div>
           </div>
 
-          {/* Active Live Status Indicator */}
-          <div className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 font-mono text-[9px] font-semibold tracking-wider">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-            <span>ACTIVE</span>
-          </div>
+          <span className="tokonoma-caps text-[10px] text-[#5D5649]">
+            Live
+          </span>
         </div>
 
         {/* Timeline Stream */}
-        <div className="p-4 space-y-4 max-h-[500px] overflow-y-auto scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent">
-          <div className="relative pl-3 space-y-4 before:absolute before:left-1 before:top-2 before:bottom-2 before:w-[1px] before:bg-white/15">
-            {items.slice(0, 3).map((item) => {
-              const categoryBadge =
-                CATEGORY_COLORS[item.category] || CATEGORY_COLORS.feature;
+        <div className="max-h-[480px] overflow-y-auto pr-1">
+          <div className="relative pl-4 space-y-6 before:absolute before:left-[3px] before:top-2 before:bottom-2 before:w-[1px] before:bg-[#B8B09F]">
+            {items.slice(0, 3).map((item) => (
+              <div key={item.id} className="relative space-y-1.5 group">
+                <span
+                  aria-hidden="true"
+                  className="absolute -left-[16px] top-[7px] w-[7px] h-[7px] bg-[#6E6658] border border-[#E7E2D6]"
+                />
 
-              return (
-                <div key={item.id} className="relative pl-3.5 space-y-1.5 group">
-                  {/* Timeline Node Dot */}
-                  <span className="absolute -left-[9px] top-1.5 w-2 h-2 rounded-full bg-sky-400 ring-2 ring-[#041a24] group-hover:scale-125 transition-transform" />
-
-                  {/* Header Row: Version Tag & Timestamp */}
-                  <div className="flex items-center justify-between gap-1 text-[10px] font-mono leading-none">
-                    <div className="flex items-center space-x-1">
-                      {item.version_tag && (
-                        <span className="px-1.5 py-0.5 rounded-[3px] font-mono text-[9px] font-bold tracking-wide uppercase bg-white/10 text-white/90">
-                          {item.version_tag}
-                        </span>
-                      )}
-                      {item.category && (
-                        <span
-                          className={`px-1.5 py-0.5 rounded-[3px] font-mono text-[8.5px] font-semibold uppercase tracking-wider border ${categoryBadge}`}
-                        >
-                          {item.category}
-                        </span>
-                      )}
-                    </div>
-                    <span className="text-white/45 font-mono text-[10px] whitespace-nowrap">
-                      {formatTimelineTimestamp(item)}
-                    </span>
+                <div className="flex items-center justify-between gap-2 text-[10px] font-mono leading-none">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    {item.version_tag && (
+                      <span className="border border-[#6E6658]/40 px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-[#1A1A18]">
+                        {item.version_tag}
+                      </span>
+                    )}
+                    {item.category && (
+                      <span className="tokonoma-caps text-[9px] text-[#5D5649]">
+                        {item.category}
+                      </span>
+                    )}
                   </div>
-
-                  {/* Title / Headline */}
-                  <Link
-                    href={item.href || "/home/docs"}
-                    className="block text-xs font-sans font-medium text-white hover:text-sky-300 transition-colors leading-snug group-hover:underline"
-                  >
-                    {item.title}
-                  </Link>
-
-                  {/* Description preview */}
-                  {item.description && (
-                    <p className="text-[11px] font-sans text-white/65 leading-relaxed line-clamp-3">
-                      {item.description}
-                    </p>
-                  )}
+                  <time className="text-[#5D5649] font-mono text-[10px] whitespace-nowrap">
+                    {formatTimelineTimestamp(item)}
+                  </time>
                 </div>
-              );
-            })}
+
+                <Link
+                  href={item.href || "/home/docs"}
+                  className="block text-[13px] font-sans font-medium text-[#1A1A18] hover:text-[#2E6A8C] transition-colors leading-snug"
+                >
+                  {item.title}
+                </Link>
+
+                {item.description && (
+                  <p className="text-xs font-sans text-[#4A443A] leading-relaxed line-clamp-3">
+                    {item.description}
+                  </p>
+                )}
+              </div>
+            ))}
           </div>
         </div>
 
-        {/* Card Footer */}
-        <div className="px-4 py-3 bg-[#03141c] border-t border-white/10 flex items-center justify-between font-mono text-[10px]">
-          <span className="text-white/40 flex items-center space-x-1">
-            <GitCommit className="w-3 h-3 text-sky-400" />
+        {/* Footer */}
+        <div className="pt-3 border-t border-[#B8B09F]/70 flex items-center justify-between font-mono text-[11px]">
+          <span className="text-[#5D5649] flex items-center gap-1.5">
+            <GitCommit className="w-3 h-3 text-[#6E6658] stroke-[1.5]" />
             <span>{items.length} Milestones</span>
           </span>
 
           <Link
             href="/home/docs"
-            className="text-white/60 hover:text-white transition-colors inline-flex items-center space-x-0.5"
+            className="text-[#1A1A18] hover:text-[#2E6A8C] transition-colors inline-flex items-center gap-0.5"
           >
             <span>All Docs</span>
-            <ArrowUpRight className="w-3 h-3 ml-0.5 opacity-70" />
+            <ArrowUpRight className="w-3 h-3 opacity-75" />
           </Link>
         </div>
       </div>
-    </aside>
+    </div>
   );
 }

@@ -73,8 +73,8 @@ export function HubLayoutClient({
   }
 
   return (
-    <div className="min-h-screen bg-bg relative">
-      {/* Floating Desktop & Mobile Sidebar */}
+    <div className="tokonoma-shell min-h-screen bg-[#E7E2D6] text-[#1A1A18] relative">
+      {/* Bronze Vessel Desktop & Mobile Sidebar */}
       <Sidebar
         onSearchOpen={() => setSearchOpen(true)}
         isCollapsed={sidebarCollapsed}
@@ -92,13 +92,13 @@ export function HubLayoutClient({
 
       {/* Main Content Area */}
       <main
-        className={`flex flex-col min-h-screen w-full transition-all duration-300 relative ${
+        className={`flex flex-col min-h-screen w-full transition-[padding] duration-300 relative ${
           sidebarCollapsed ? "pl-0" : "lg:pl-56"
         }`}
       >
-        <div className="w-full flex-1 flex justify-center py-6 sm:py-8 md:py-10 px-4 sm:px-6 lg:px-8">
-          <div className="w-full max-w-6xl flex gap-8 xl:gap-10 items-start justify-center">
-            {/* Primary Content Stream */}
+        <div className="w-full flex-1 flex justify-center pt-12 sm:pt-16 lg:pt-20 pb-16 px-5 sm:px-8 lg:px-12">
+          <div className="w-full max-w-6xl flex flex-col xl:flex-row gap-14 xl:gap-16 items-start justify-center">
+            {/* Primary Branch Content Stream */}
             <div
               className={`w-full min-w-0 ${
                 isExcluded ? "max-w-5xl mx-auto" : "flex-1 max-w-3xl"
@@ -107,9 +107,9 @@ export function HubLayoutClient({
               {children}
             </div>
 
-            {/* In-Page Right Side Changelog Rail */}
+            {/* Secondary Stem Right Rail (Collapses below center content on mobile/tablet) */}
             {!isExcluded && (
-              <aside className="hidden xl:block w-[280px] shrink-0 sticky top-8">
+              <aside className="w-full xl:w-[272px] shrink-0 xl:sticky xl:top-16 border-t xl:border-t-0 border-[#6E6658]/30 pt-10 xl:pt-0">
                 <RightFloatingPanel
                   initialItems={initialChangelog}
                   initialBanner={initialBanner}
@@ -119,20 +119,22 @@ export function HubLayoutClient({
           </div>
         </div>
 
-        {/* Global Hub Footer (Styled in requested #041a24 color) */}
-        <footer className="w-full mt-auto bg-[#041a24] text-white/80 border-t border-[#041a24]">
-          <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-mono">
-            <div className="flex items-center space-x-2.5">
-              <span className="font-editorial italic text-base text-white font-normal">
+        {/* Quiet Plaster Footer */}
+        <footer className="w-full mt-auto bg-[#E7E2D6] text-[#5D5649] border-t border-[#6E6658]/30">
+          <div className="w-full max-w-6xl mx-auto px-5 sm:px-8 lg:px-12 py-8 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div className="flex items-center space-x-3">
+              <span className="font-editorial text-base text-[#1A1A18] font-normal">
                 JeptahzRepo
               </span>
-              <span className="text-white/30">&bull;</span>
-              <span className="text-[10px] uppercase tracking-wider text-white/70 font-sans font-medium">
+              <span className="text-[#B8B09F]" aria-hidden="true">
+                /
+              </span>
+              <span className="tokonoma-caps text-[10px] text-[#5D5649]">
                 Blog Archive
               </span>
             </div>
-            <div className="text-[10px] text-white/50 tracking-wider">
-              EST. 2026 &bull; ALL RIGHTS RESERVED
+            <div className="tokonoma-caps text-[10px] text-[#5D5649]">
+              Est. 2026
             </div>
           </div>
         </footer>
