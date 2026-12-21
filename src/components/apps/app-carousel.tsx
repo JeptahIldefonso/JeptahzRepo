@@ -31,7 +31,6 @@ export function AppCarousel({ images, title }: AppCarouselProps) {
     [count]
   );
 
-  // Keyboard navigation for arrow keys and escape key
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
       if (event.key === "Escape") {
@@ -47,7 +46,6 @@ export function AppCarousel({ images, title }: AppCarouselProps) {
     return () => window.removeEventListener("keydown", onKey);
   }, [step]);
 
-  // Lock body scroll while zoomed
   useEffect(() => {
     if (zoomed) {
       document.body.style.overflow = "hidden";
@@ -61,7 +59,7 @@ export function AppCarousel({ images, title }: AppCarouselProps) {
 
   if (!images || count === 0) {
     return (
-      <div className="flex h-64 w-full items-center justify-center border border-black/15 bg-white/50 text-xs font-mono text-black/40 rounded-[2px]">
+      <div className="flex h-64 w-full items-center justify-center border border-[#6E6658]/35 bg-[#DFD9CC] text-xs font-mono text-[#5D5649]">
         No preview images available
       </div>
     );
@@ -85,119 +83,109 @@ export function AppCarousel({ images, title }: AppCarouselProps) {
 
   return (
     <div className="relative w-full select-none space-y-4">
-      {/* ── Main Carousel Stage ── */}
       <div
-        className="relative flex items-center justify-center w-full px-2 sm:px-12"
+        className="relative flex items-center justify-center w-full px-0 sm:px-14"
         onTouchStart={count > 1 ? onTouchStart : undefined}
         onTouchEnd={count > 1 ? onTouchEnd : undefined}
       >
-        {/* Left Arrow Button matching screenshot */}
         {count > 1 && (
           <button
             type="button"
             onClick={() => step(-1)}
             aria-label="Previous screenshot"
-            className="hidden sm:flex absolute left-0 top-1/2 -translate-y-1/2 z-20 h-10 w-10 items-center justify-center rounded-full text-black/60 hover:text-black hover:bg-black/5 transition-all text-xl cursor-pointer"
+            className="hidden sm:flex absolute left-0 top-1/2 -translate-y-1/2 z-20 h-10 w-10 items-center justify-center border border-[#6E6658]/40 bg-[#E7E2D6] text-[#1A1A18] hover:border-[#1A1A18] transition-colors text-base cursor-pointer"
           >
             ←
           </button>
         )}
 
-        {/* Framed Window Screen Plate matching screenshot */}
         <div
           onClick={() => setZoomed(true)}
-          className="group relative w-full max-w-5xl rounded-[6px] border border-black/15 bg-white/70 backdrop-blur-md p-3 sm:p-5 shadow-sm hover:border-black/40 transition-all duration-300 cursor-zoom-in"
+          className="group relative w-full max-w-5xl border border-[#6E6658]/40 bg-[#DFD9CC] p-3 sm:p-5 hover:border-[#6E6658] transition-colors cursor-zoom-in"
         >
-          <div className="relative flex items-center justify-center w-full min-h-[260px] sm:min-h-[440px] max-h-[620px] overflow-hidden rounded-[4px] bg-black/[0.02]">
+          <div className="relative flex items-center justify-center w-full min-h-[260px] sm:min-h-[440px] max-h-[620px] overflow-hidden bg-[#D6CFC0]">
             <div className="relative w-full h-[260px] sm:h-[440px] max-h-[580px]">
               <Image
                 src={currentImg.url}
                 alt={currentImg.caption || `${title} screenshot ${currentIndex + 1}`}
                 fill
                 sizes="(max-width: 1024px) 100vw, 1024px"
-                className="object-contain rounded-[2px] transition-transform duration-300 group-hover:scale-[1.008]"
+                className="object-contain"
                 priority={currentIndex === 0}
               />
             </div>
 
-            {/* Hover Zoom Pill Indicator */}
-            <div className="absolute bottom-3 right-3 bg-black/75 backdrop-blur-xs text-white px-2 py-1 rounded-[2px] font-mono text-[10px] tracking-wider flex items-center space-x-1 opacity-0 group-hover:opacity-100 transition-opacity">
-              <ZoomIn className="w-3 h-3" />
-              <span>CLICK FOR FULLSCREEN</span>
+            <div className="absolute bottom-3 right-3 bg-[#2A2F28]/90 text-[#E7E2D6] px-2.5 py-1 font-mono text-[10px] tracking-[0.14em] uppercase flex items-center space-x-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
+              <ZoomIn className="w-3 h-3 stroke-[1.5]" />
+              <span>Fullscreen</span>
             </div>
           </div>
         </div>
 
-        {/* Right Arrow Button matching screenshot */}
         {count > 1 && (
           <button
             type="button"
             onClick={() => step(1)}
             aria-label="Next screenshot"
-            className="hidden sm:flex absolute right-0 top-1/2 -translate-y-1/2 z-20 h-10 w-10 items-center justify-center rounded-full text-black/60 hover:text-black hover:bg-black/5 transition-all text-xl cursor-pointer"
+            className="hidden sm:flex absolute right-0 top-1/2 -translate-y-1/2 z-20 h-10 w-10 items-center justify-center border border-[#6E6658]/40 bg-[#E7E2D6] text-[#1A1A18] hover:border-[#1A1A18] transition-colors text-base cursor-pointer"
           >
             →
           </button>
         )}
       </div>
 
-      {/* Mobile touch arrows */}
       {count > 1 && (
-        <div className="flex sm:hidden items-center justify-center space-x-8 pt-1">
+        <div className="flex sm:hidden items-center justify-center space-x-6 pt-1">
           <button
+            type="button"
             onClick={() => step(-1)}
-            className="px-4 py-1 text-sm font-mono border border-black/15 rounded-[2px] bg-white/60"
+            className="px-4 py-1.5 text-xs font-mono border border-[#6E6658]/45 bg-[#DFD9CC] text-[#1A1A18]"
           >
             ← Prev
           </button>
           <button
+            type="button"
             onClick={() => step(1)}
-            className="px-4 py-1 text-sm font-mono border border-black/15 rounded-[2px] bg-white/60"
+            className="px-4 py-1.5 text-xs font-mono border border-[#6E6658]/45 bg-[#DFD9CC] text-[#1A1A18]"
           >
             Next →
           </button>
         </div>
       )}
 
-      {/* ── Bottom Counter Indicator (e.g. "01 / 06") ── */}
       {count > 1 && (
-        <div className="text-center font-mono text-xs text-black/70 tracking-[0.25em] pt-1">
+        <div className="text-center font-mono text-xs text-[#5D5649] tracking-[0.22em] pt-1">
           {String(currentIndex + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}
         </div>
       )}
 
-      {/* Optional Caption */}
       {currentImg.caption && (
-        <p className="text-center font-mono text-xs text-black/50 italic">
+        <p className="text-center font-mono text-xs text-[#5D5649]">
           {currentImg.caption}
         </p>
       )}
 
-      {/* ── Fullscreen Lightbox Zoom Modal ── */}
       {zoomed && (
         <div
           role="dialog"
           aria-modal="true"
           onClick={() => setZoomed(false)}
-          className="fixed inset-0 z-50 flex flex-col items-center justify-between bg-black/92 backdrop-blur-md p-4 sm:p-6 select-none cursor-zoom-out animate-in fade-in duration-150"
+          className="fixed inset-0 z-50 flex flex-col items-center justify-between bg-[#1A1A18]/95 p-4 sm:p-6 select-none cursor-zoom-out"
         >
-          {/* Top Header in Lightbox */}
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-6xl flex items-center justify-between text-white/80 font-mono text-xs pb-3 border-b border-white/10"
+            className="w-full max-w-6xl flex items-center justify-between text-[#E7E2D6] font-mono text-xs pb-3 border-b border-[#B8B09F]/25"
           >
             <div className="flex items-center space-x-3">
-              <span className="font-bold text-white tracking-wider">
-                {title}
-              </span>
-              <span className="text-white/40">&bull;</span>
-              <span className="text-white/70">
+              <span className="tracking-[0.14em] uppercase">{title}</span>
+              <span className="text-[#B8B09F]/60">/</span>
+              <span className="text-[#B8B09F]">
                 {String(currentIndex + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}
               </span>
               {currentImg.caption && (
                 <>
-                  <span className="text-white/40">&bull;</span>
-                  <span className="text-white/60 italic truncate max-w-md">
+                  <span className="text-[#B8B09F]/60">/</span>
+                  <span className="text-[#C5BEB0] truncate max-w-md">
                     {currentImg.caption}
                   </span>
                 </>
@@ -209,22 +197,23 @@ export function AppCarousel({ images, title }: AppCarouselProps) {
                 href={currentImg.url}
                 target="_blank"
                 rel="noreferrer"
-                className="p-1.5 text-white/70 hover:text-white hover:bg-white/10 rounded-[2px]"
+                className="p-1.5 text-[#C5BEB0] hover:text-[#E7E2D6] border border-[#B8B09F]/30"
                 title="Open original high-res image"
               >
-                <ExternalLink className="w-4 h-4" />
+                <ExternalLink className="w-4 h-4 stroke-[1.5]" />
               </a>
               <button
+                type="button"
                 onClick={() => setZoomed(false)}
-                className="p-1.5 text-white/70 hover:text-white hover:bg-white/10 rounded-[2px]"
+                className="p-1.5 text-[#C5BEB0] hover:text-[#E7E2D6] border border-[#B8B09F]/30 cursor-pointer"
                 title="Close (Esc)"
+                aria-label="Close"
               >
-                <X className="w-5 h-5" />
+                <X className="w-5 h-5 stroke-[1.5]" />
               </button>
             </div>
           </div>
 
-          {/* Centered Image with side arrows in Zoom mode */}
           <div
             onClick={(e) => e.stopPropagation()}
             className="relative flex-1 w-full max-w-6xl flex items-center justify-center p-2 cursor-default"
@@ -233,7 +222,7 @@ export function AppCarousel({ images, title }: AppCarouselProps) {
               <button
                 type="button"
                 onClick={() => step(-1)}
-                className="absolute left-2 sm:left-4 z-20 h-12 w-12 flex items-center justify-center rounded-full bg-black/50 text-white/80 hover:text-white hover:bg-black/80 transition-colors text-2xl"
+                className="absolute left-2 sm:left-4 z-20 h-11 w-11 flex items-center justify-center border border-[#B8B09F]/40 bg-[#2A2F28]/90 text-[#E7E2D6] hover:border-[#E7E2D6] transition-colors text-lg cursor-pointer"
                 aria-label="Previous"
               >
                 ←
@@ -243,14 +232,14 @@ export function AppCarousel({ images, title }: AppCarouselProps) {
             <img
               src={currentImg.url}
               alt={currentImg.caption || `${title} screenshot`}
-              className="max-h-[82vh] max-w-full object-contain rounded-[3px] shadow-2xl"
+              className="max-h-[82vh] max-w-full object-contain"
             />
 
             {count > 1 && (
               <button
                 type="button"
                 onClick={() => step(1)}
-                className="absolute right-2 sm:right-4 z-20 h-12 w-12 flex items-center justify-center rounded-full bg-black/50 text-white/80 hover:text-white hover:bg-black/80 transition-colors text-2xl"
+                className="absolute right-2 sm:right-4 z-20 h-11 w-11 flex items-center justify-center border border-[#B8B09F]/40 bg-[#2A2F28]/90 text-[#E7E2D6] hover:border-[#E7E2D6] transition-colors text-lg cursor-pointer"
                 aria-label="Next"
               >
                 →
@@ -258,9 +247,8 @@ export function AppCarousel({ images, title }: AppCarouselProps) {
             )}
           </div>
 
-          {/* Bottom Footer Tip */}
-          <div className="font-mono text-[10px] text-white/40 tracking-wider">
-            USE ← / → ARROWS TO NAVIGATE &bull; ESC TO CLOSE
+          <div className="font-mono text-[10px] text-[#B8B09F] tracking-[0.16em] uppercase">
+            ← / → Navigate &bull; ESC Close
           </div>
         </div>
       )}

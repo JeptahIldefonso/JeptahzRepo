@@ -12,7 +12,6 @@ interface ProjectsExplorerProps {
 
 export function ProjectsExplorer({ initialApps }: ProjectsExplorerProps) {
   const [searchQuery, setSearchQuery] = useState("");
-  // React 19 Concurrent rendering: Decouple typing latency from heavy list filtering
   const deferredQuery = useDeferredValue(searchQuery);
   const isPending = searchQuery !== deferredQuery;
 
@@ -20,7 +19,6 @@ export function ProjectsExplorer({ initialApps }: ProjectsExplorerProps) {
   const [selectedTech, setSelectedTech] = useState<string>("all");
   const searchInputRef = useRef<HTMLInputElement>(null);
 
-  // Global keyboard shortcut to focus search: '/' or 'Cmd+K' / 'Ctrl+K'
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
       if ((e.metaKey || e.ctrlKey) && e.key === "k") {
@@ -39,7 +37,6 @@ export function ProjectsExplorer({ initialApps }: ProjectsExplorerProps) {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
-  // Extract all unique categories and tech stacks
   const categories = useMemo(() => {
     const set = new Set<string>();
     initialApps.forEach((a) => {
@@ -53,24 +50,20 @@ export function ProjectsExplorer({ initialApps }: ProjectsExplorerProps) {
     initialApps.forEach((a) => {
       a.tech_stack?.forEach((t) => set.add(t));
     });
-    return Array.from(set).slice(0, 8); // Top tags
+    return Array.from(set).slice(0, 8);
   }, [initialApps]);
 
-  // Live real-time search filtering with multi-word & punctuation-insensitive matching
   const filteredApps = useMemo(() => {
     const q = deferredQuery.trim().toLowerCase();
     return initialApps.filter((app) => {
-      // Category filter
       if (selectedCategory !== "all" && app.category !== selectedCategory) {
         return false;
       }
 
-      // Tech stack filter
       if (selectedTech !== "all" && !app.tech_stack?.includes(selectedTech)) {
         return false;
       }
 
-      // Search query filter (matches title, slug, tagline, description, tech stack)
       if (!q) return true;
 
       const cleanQ = q.replace(/[^a-z0-9]/g, "");
@@ -95,39 +88,31 @@ export function ProjectsExplorer({ initialApps }: ProjectsExplorerProps) {
   };
 
   return (
-    <div className="space-y-8">
-      {/* ── Top Header with Watermark matching JeptahPortfolio ── */}
-      <div className="relative pt-2 pb-6 border-b border-black/10 overflow-hidden">
-        {/* Soft Background Watermark */}
-        <div className="absolute right-0 top-1/2 -translate-y-1/2 select-none pointer-events-none opacity-[0.06] font-cinzel text-7xl sm:text-9xl font-black uppercase text-black tracking-tighter">
-          PROJECTS
+    <div className="space-y-10">
+      {/* Header */}
+      <header className="pt-2 pb-8 border-b border-[#6E6658]/35 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div className="space-y-2.5">
+          <h1 className="font-editorial text-4xl sm:text-5xl font-normal tracking-tight text-[#1A1A18] leading-tight">
+            Projects
+          </h1>
+          <p className="text-sm text-[#4A443A] max-w-lg leading-relaxed">
+            Personal full-stack builds, software applications, mobile utilities, and developer tools.
+          </p>
         </div>
 
-        <div className="relative flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div className="space-y-1">
-            <h1 className="font-sans text-3xl sm:text-4xl font-bold tracking-tight text-black">
-              Projects
-            </h1>
-            <p className="text-xs sm:text-sm text-black/70 max-w-lg leading-relaxed">
-              Personal full-stack builds, software applications, mobile utilities, and developer tools.
-            </p>
-          </div>
-
-          <div className="font-mono text-xs text-black/60 shrink-0">
-            {filteredApps.length} {filteredApps.length === 1 ? "project" : "projects"}
-          </div>
+        <div className="font-mono text-xs text-[#5D5649] shrink-0">
+          {filteredApps.length} {filteredApps.length === 1 ? "project" : "projects"}
         </div>
-      </div>
+      </header>
 
-      {/* ── Modern Minimalist Toolbar: Search on Left, Filters & Tags on Right ── */}
-      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pt-1">
-        {/* Compact Minimal Search Input (Positioned on Left) */}
-        <div className="relative w-full sm:w-56 md:w-64 shrink-0">
-          <div className="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none text-black/40">
+      {/* Toolbar: Search + Hairline Filters */}
+      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+        <div className="relative w-full sm:w-64 shrink-0">
+          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#5D5649]">
             {isPending ? (
-              <Loader2 className="w-3.5 h-3.5 stroke-[2] animate-spin text-[#041a24]" />
+              <Loader2 className="w-3.5 h-3.5 stroke-[1.5] animate-spin text-[#2E6A8C]" />
             ) : (
-              <Search className="w-3.5 h-3.5 stroke-[2]" />
+              <Search className="w-3.5 h-3.5 stroke-[1.5]" />
             )}
           </div>
           <input
@@ -136,42 +121,41 @@ export function ProjectsExplorer({ initialApps }: ProjectsExplorerProps) {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search projects..."
-            className="w-full pl-8 pr-9 py-1 h-7.5 bg-white/80 border border-black/15 focus:border-[#041a24] focus:bg-white rounded-[3px] text-[11px] font-mono text-black placeholder:text-black/40 focus:outline-none transition-all shadow-2xs"
+            className="w-full pl-9 pr-9 py-2 bg-[#DFD9CC] border border-[#6E6658]/40 focus:border-[#2E6A8C] text-xs font-mono text-[#1A1A18] placeholder:text-[#5D5649] focus:outline-none transition-colors"
           />
           {searchQuery ? (
             <button
+              type="button"
               onClick={() => setSearchQuery("")}
-              className="absolute inset-y-0 right-0 pr-2.5 flex items-center text-black/40 hover:text-black transition-colors cursor-pointer"
+              className="absolute inset-y-0 right-0 pr-2.5 flex items-center text-[#5D5649] hover:text-[#1A1A18] transition-colors cursor-pointer"
               aria-label="Clear search"
             >
-              <X className="w-3 h-3" />
+              <X className="w-3.5 h-3.5" />
             </button>
           ) : (
-            <div className="absolute inset-y-0 right-0 pr-2 flex items-center pointer-events-none">
-              <kbd className="hidden sm:inline-block font-mono text-[9px] text-black/40 bg-black/5 px-1 py-0.5 rounded border border-black/10">
+            <div className="absolute inset-y-0 right-0 pr-2.5 flex items-center pointer-events-none">
+              <kbd className="hidden sm:inline-block font-mono text-[9px] text-[#5D5649] px-1.5 py-0.5 border border-[#6E6658]/30">
                 /
               </kbd>
             </div>
           )}
         </div>
 
-        {/* Right Side: Filters (Top) and Tags (Directly Below Filters) */}
-        <div className="flex flex-col items-start sm:items-end gap-1.5 w-full">
-          {/* Category Filter Tabs */}
-          <div className="flex flex-wrap items-center sm:justify-end gap-1 text-[11px] font-mono">
-            <span className="text-[10px] tracking-wider text-black/40 uppercase mr-1">
-              Category:
+        <div className="flex flex-col items-start sm:items-end gap-2 w-full">
+          <div className="flex flex-wrap items-center sm:justify-end gap-1.5 text-[11px] font-mono">
+            <span className="tokonoma-caps text-[10px] text-[#5D5649] mr-1">
+              Category
             </span>
-
             <button
+              type="button"
               onClick={() => {
                 setSelectedCategory("all");
                 setSelectedTech("all");
               }}
-              className={`px-2.5 py-0.5 rounded-[5px] transition-all duration-150 cursor-pointer ${
+              className={`px-2.5 py-1 border transition-colors cursor-pointer ${
                 selectedCategory === "all" && selectedTech === "all"
-                  ? "bg-[#041a24] text-white font-medium border border-[#041a24]"
-                  : "bg-white/60 border border-black/15 text-black/70 hover:bg-[#041a24] hover:text-white hover:border-[#041a24]"
+                  ? "bg-[#2A2F28] text-[#E7E2D6] border-[#2A2F28]"
+                  : "bg-transparent border-[#6E6658]/35 text-[#4A443A] hover:border-[#1A1A18] hover:text-[#1A1A18]"
               }`}
             >
               All ({initialApps.length})
@@ -180,13 +164,14 @@ export function ProjectsExplorer({ initialApps }: ProjectsExplorerProps) {
             {categories.map((cat) => (
               <button
                 key={cat}
+                type="button"
                 onClick={() => {
                   setSelectedCategory(selectedCategory === cat ? "all" : cat);
                 }}
-                className={`px-2.5 py-0.5 rounded-[5px] transition-all duration-150 cursor-pointer ${
+                className={`px-2.5 py-1 border transition-colors cursor-pointer ${
                   selectedCategory === cat
-                    ? "bg-[#041a24] text-white font-medium border border-[#041a24]"
-                    : "bg-white/60 border border-black/15 text-black/70 hover:bg-[#041a24] hover:text-white hover:border-[#041a24]"
+                    ? "bg-[#2A2F28] text-[#E7E2D6] border-[#2A2F28]"
+                    : "bg-transparent border-[#6E6658]/35 text-[#4A443A] hover:border-[#1A1A18] hover:text-[#1A1A18]"
                 }`}
               >
                 {cat}
@@ -194,21 +179,21 @@ export function ProjectsExplorer({ initialApps }: ProjectsExplorerProps) {
             ))}
           </div>
 
-          {/* Tech Stack Pills (Positioned on Right Side Below Filters) */}
-          <div className="flex flex-wrap items-center sm:justify-end gap-1 text-[10px] font-mono">
-            <span className="text-[10px] tracking-wider text-black/35 uppercase mr-1">
-              Tags:
+          <div className="flex flex-wrap items-center sm:justify-end gap-1.5 text-[10px] font-mono">
+            <span className="tokonoma-caps text-[10px] text-[#5D5649] mr-1">
+              Stack
             </span>
             {allTechStacks.map((tech) => (
               <button
                 key={tech}
+                type="button"
                 onClick={() => {
                   setSelectedTech(selectedTech === tech ? "all" : tech);
                 }}
-                className={`px-1.5 py-0.5 rounded-[4px] transition-all duration-150 cursor-pointer ${
+                className={`px-2 py-0.5 border transition-colors cursor-pointer ${
                   selectedTech === tech
-                    ? "bg-[#041a24] text-white font-medium border border-[#041a24]"
-                    : "bg-black/[0.03] border border-black/10 text-black/60 hover:bg-[#041a24] hover:text-white hover:border-[#041a24]"
+                    ? "bg-[#2A2F28] text-[#E7E2D6] border-[#2A2F28]"
+                    : "bg-transparent border-[#B8B09F] text-[#5D5649] hover:border-[#1A1A18] hover:text-[#1A1A18]"
                 }`}
               >
                 {tech}
@@ -217,8 +202,9 @@ export function ProjectsExplorer({ initialApps }: ProjectsExplorerProps) {
 
             {(searchQuery || selectedCategory !== "all" || selectedTech !== "all") && (
               <button
+                type="button"
                 onClick={resetFilters}
-                className="ml-1 text-[10px] text-black/60 hover:text-black hover:font-semibold underline cursor-pointer"
+                className="ml-1.5 text-[11px] text-[#1A1A18] underline underline-offset-2 cursor-pointer"
               >
                 Reset
               </button>
@@ -227,24 +213,25 @@ export function ProjectsExplorer({ initialApps }: ProjectsExplorerProps) {
         </div>
       </div>
 
-      {/* ── Project Cards Grid Matching JeptahPortfolio Screenshot ── */}
+      {/* Project Grid */}
       {filteredApps.length === 0 ? (
-        <div className="border border-dashed border-black/20 p-12 text-center space-y-3 bg-white/40 rounded-[2px]">
-          <p className="font-sans text-base text-black font-medium">
+        <div className="border border-dashed border-[#6E6658]/40 p-12 text-center space-y-3 bg-[#DFD9CC]">
+          <p className="font-editorial text-xl text-[#1A1A18]">
             No projects found matching &ldquo;{searchQuery}&rdquo;
           </p>
-          <p className="font-mono text-xs text-black/50">
+          <p className="font-mono text-xs text-[#5D5649]">
             Try adjusting your search terms or clearing your filters.
           </p>
           <button
+            type="button"
             onClick={resetFilters}
-            className="mt-2 px-3 py-1.5 bg-black text-white text-xs font-mono rounded-[2px] hover:bg-black/85 transition-colors cursor-pointer"
+            className="mt-2 px-4 py-2 bg-[#2A2F28] text-[#E7E2D6] tokonoma-caps text-[10px] hover:bg-[#1A1A18] transition-colors cursor-pointer"
           >
             Show All Projects
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7 items-stretch">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7 items-stretch">
           {filteredApps.map((app, idx) => {
             const previewUrl = app.carousel_images[0]?.url || "";
             const repoUrl = app.repo_url;
@@ -252,12 +239,11 @@ export function ProjectsExplorer({ initialApps }: ProjectsExplorerProps) {
             return (
               <article
                 key={app.id}
-                className="group border border-black/15 bg-white/70 backdrop-blur-xs rounded-[6px] overflow-hidden flex flex-col justify-between hover:border-[#041a24] transition-all duration-200 shadow-2xs"
+                className="group border border-[#6E6658]/38 bg-[#DFD9CC] flex flex-col justify-between hover:border-[#6E6658] transition-colors"
               >
-                {/* Media Viewport */}
                 <Link
                   href={`/home/apps/${app.slug}`}
-                  className="block relative w-full h-56 sm:h-60 bg-black/[0.02] border-b border-black/10 p-4 overflow-hidden"
+                  className="block relative w-full h-56 bg-[#D6CFC0] border-b border-[#6E6658]/28 p-4 overflow-hidden"
                 >
                   {previewUrl ? (
                     <Image
@@ -266,54 +252,51 @@ export function ProjectsExplorer({ initialApps }: ProjectsExplorerProps) {
                       fill
                       sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                       priority={idx === 0}
-                      className="object-contain drop-shadow-sm transition-transform duration-300 group-hover:scale-[1.03]"
+                      className="object-contain p-3"
                     />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center font-mono text-xs text-black/40">
+                    <div className="w-full h-full flex items-center justify-center font-mono text-xs text-[#5D5649]">
                       No Preview Available
                     </div>
                   )}
                 </Link>
 
-                {/* Card Content Body */}
-                <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between space-y-3">
-                  <div className="space-y-1.5">
+                <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
+                  <div className="space-y-2">
                     <Link href={`/home/apps/${app.slug}`}>
-                      <h2 className="font-sans text-xl font-bold text-black hover:opacity-75 transition-opacity">
+                      <h2 className="font-editorial text-2xl font-normal text-[#1A1A18] group-hover:underline underline-offset-4 decoration-[#6E6658]/60 leading-snug">
                         {app.title}
                       </h2>
                     </Link>
                     {app.description && (
-                      <p className="text-xs text-black/60 leading-relaxed font-normal line-clamp-2">
-                        {app.description.replace(/[#*`_]/g, "").slice(0, 110)}...
+                      <p className="text-xs text-[#4A443A] leading-relaxed font-normal line-clamp-2">
+                        {app.description.replace(/[#*`_]/g, "").slice(0, 110)}
                       </p>
                     )}
                   </div>
 
-                  {/* Minimized Subtle Tech Stack */}
                   {app.tech_stack && app.tech_stack.length > 0 && (
-                    <div className="flex flex-wrap items-center gap-1 text-[10px] font-mono text-black/50">
-                      {app.tech_stack.slice(0, 3).map((t, idx) => (
-                        <span key={t} className="inline-flex items-center">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] font-mono text-[#5D5649]">
+                      {app.tech_stack.slice(0, 3).map((t, i) => (
+                        <span key={t} className="inline-flex items-center gap-2">
                           <span>{t}</span>
-                          {idx < Math.min(app.tech_stack.length, 3) - 1 && (
-                            <span className="mx-1 text-black/25">•</span>
+                          {i < Math.min(app.tech_stack.length, 3) - 1 && (
+                            <span className="text-[#B8B09F]">/</span>
                           )}
                         </span>
                       ))}
                     </div>
                   )}
 
-                  {/* Action Buttons Row (GITHUB, GDRIVE, INFO) */}
-                  <div className="border-t border-black/10 pt-3.5 flex flex-wrap items-center gap-2 font-mono text-xs">
+                  <div className="border-t border-[#6E6658]/28 pt-4 flex flex-wrap items-center gap-2 font-mono text-[10px]">
                     {app.gdrive_url && (
                       <a
                         href={app.gdrive_url}
                         target="_blank"
                         rel="noreferrer"
-                        className="bg-black text-white hover:bg-black/80 px-3 py-1.5 text-[10px] uppercase tracking-wider font-medium rounded-[4px] transition-colors"
+                        className="bg-[#2A2F28] text-[#E7E2D6] hover:bg-[#1A1A18] px-3 py-1.5 uppercase tracking-[0.14em] transition-colors"
                       >
-                        DOWNLOAD
+                        Download
                       </a>
                     )}
 
@@ -322,17 +305,17 @@ export function ProjectsExplorer({ initialApps }: ProjectsExplorerProps) {
                         href={repoUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="border border-black/25 hover:border-[#041a24] bg-white/60 hover:bg-white px-3 py-1.5 text-[10px] uppercase tracking-wider text-black transition-colors rounded-[4px]"
+                        className="border border-[#6E6658]/50 hover:border-[#1A1A18] px-3 py-1.5 uppercase tracking-[0.14em] text-[#1A1A18] transition-colors"
                       >
-                        GITHUB
+                        GitHub
                       </a>
                     )}
 
                     <Link
                       href={`/home/apps/${app.slug}`}
-                      className="border border-black/25 hover:border-[#041a24] bg-white/60 hover:bg-white px-3 py-1.5 text-[10px] uppercase tracking-wider text-black transition-colors rounded-[4px] ml-auto"
+                      className="border border-[#6E6658]/50 hover:border-[#2E6A8C] hover:text-[#2E6A8C] px-3 py-1.5 uppercase tracking-[0.14em] text-[#1A1A18] transition-colors ml-auto"
                     >
-                      INFO
+                      Info
                     </Link>
                   </div>
                 </div>

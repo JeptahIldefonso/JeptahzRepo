@@ -5,7 +5,6 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Download, ExternalLink, HardDrive } from "lucide-react";
 import { Modal, ModalTrigger, ModalContent } from "@/components/ui/modal";
-import { Button } from "@/components/ui/button";
 
 interface InstallModalProps {
   appTitle: string;
@@ -23,13 +22,16 @@ export function InstallModal({
   return (
     <Modal>
       <ModalTrigger asChild>
-        <Button variant="default" size="sm" className="group">
-          <HardDrive className="mr-1.5 h-3.5 w-3.5 stroke-[1.5]" />
+        <button
+          type="button"
+          className="inline-flex items-center gap-2 h-10 px-6 bg-[#2E6A8C] hover:bg-[#245773] border border-[#2E6A8C] text-[#E7E2D6] tokonoma-caps text-[11px] transition-colors cursor-pointer"
+        >
+          <HardDrive className="h-3.5 w-3.5 stroke-[1.5]" />
           <span>Download</span>
-        </Button>
+        </button>
       </ModalTrigger>
       <ModalContent
-        className="max-w-lg"
+        className="tokonoma-modal max-w-lg"
         title={version ? `${appTitle} (${version})` : `Download ${appTitle}`}
         description={
           installInstructions
@@ -37,10 +39,9 @@ export function InstallModal({
             : "Get the latest release files from Google Drive."
         }
       >
-        <div className="space-y-4 px-5 pt-3 pb-5">
-          {/* Direct Google Drive Action Box */}
-          <div className="border border-border bg-bg p-4 rounded-[2px] space-y-3">
-            <div className="font-mono text-xs font-medium text-fg">
+        <div className="space-y-4 px-5 pt-3 pb-5 bg-[#E7E2D6] text-[#1A1A18]">
+          <div className="border border-[#6E6658]/35 bg-[#DFD9CC] p-4 space-y-3">
+            <div className="font-mono text-xs text-[#1A1A18]">
               Google Drive Download
             </div>
             {gdriveUrl ? (
@@ -48,28 +49,25 @@ export function InstallModal({
                 href={gdriveUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="block w-full"
+                className="flex w-full h-10 items-center justify-center gap-2 bg-[#2E6A8C] hover:bg-[#245773] border border-[#2E6A8C] text-[#E7E2D6] font-mono text-xs uppercase tracking-[0.14em] transition-colors"
               >
-                <Button size="md" className="w-full">
-                  <Download className="mr-2 h-4 w-4 stroke-[1.5]" />
-                  <span>Open Google Drive</span>
-                  <ExternalLink className="ml-2 h-3.5 w-3.5 opacity-60" />
-                </Button>
+                <Download className="h-3.5 w-3.5 stroke-[1.5]" />
+                <span>Open Google Drive</span>
+                <ExternalLink className="h-3.5 w-3.5 opacity-80" />
               </a>
             ) : (
-              <div className="text-xs font-mono text-fg-subtle p-2 border border-border border-dashed text-center">
+              <div className="text-xs font-mono text-[#5D5649] p-3 border border-dashed border-[#6E6658]/40 text-center">
                 Download link coming soon.
               </div>
             )}
           </div>
 
-          {/* Step-by-Step Instructions */}
           {installInstructions && (
-            <div className="border-t border-border pt-3 space-y-2">
-              <div className="font-mono text-[11px] uppercase tracking-wider text-fg font-medium">
+            <div className="border-t border-[#6E6658]/30 pt-4 space-y-2">
+              <div className="tokonoma-caps text-[10px] text-[#5D5649]">
                 Setup Steps
               </div>
-              <div className="prose prose-xs max-w-none text-xs text-fg-muted leading-relaxed bg-bg p-3 border border-border rounded-[2px] prose-headings:font-sans prose-headings:text-fg prose-headings:text-xs prose-headings:font-semibold prose-headings:my-1 prose-strong:text-fg prose-p:my-1 prose-ol:my-1 prose-ul:my-1">
+              <div className="prose prose-xs max-w-none text-xs text-[#4A443A] leading-relaxed bg-[#DFD9CC] p-4 border border-[#6E6658]/35 prose-headings:text-[#1A1A18] prose-strong:text-[#1A1A18]">
                 <ReactMarkdown remarkPlugins={[remarkGfm]}>
                   {installInstructions}
                 </ReactMarkdown>

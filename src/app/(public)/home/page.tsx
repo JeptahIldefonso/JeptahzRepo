@@ -7,8 +7,6 @@ import {
   getPublicEntries,
   getPublicSiteSettings,
 } from "@/db/data-provider";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { formatDate } from "@/lib/utils";
 import type { Metadata } from "next";
 
@@ -19,7 +17,7 @@ export const metadata: Metadata = {
 };
 
 export const dynamic = "force-dynamic";
-export const revalidate = 0; // Fresh real-time data from database on every visit
+export const revalidate = 0;
 
 export default async function HubOverviewPage() {
   const [apps, entries, settings] = await Promise.all([
@@ -32,60 +30,57 @@ export default async function HubOverviewPage() {
   const recentEntries = entries.slice(0, 3);
 
   return (
-    <div className="w-full space-y-10 sm:space-y-12">
-      {/* Clean Welcome Header */}
-      <header className="space-y-4 border-b border-border pb-8">
-        <h1 className="font-editorial text-4xl sm:text-5xl font-normal tracking-tight text-fg leading-tight">
+    <div className="w-full space-y-16 sm:space-y-20">
+      {/* Quiet Welcome Header with Plaster Ma */}
+      <header className="space-y-4 pt-2 sm:pt-4 pb-10 border-b border-[#6E6658]/35">
+        <h1 className="font-editorial text-5xl sm:text-6xl font-normal tracking-tight text-[#1A1A18] leading-[1.08]">
           Welcome
         </h1>
-        <p className="text-sm sm:text-base text-fg-muted max-w-xl font-normal leading-relaxed">
+        <p className="text-sm sm:text-base text-[#4A443A] max-w-xl font-normal leading-relaxed">
           {settings.intro_subtext ||
             "Notes, projects, courses, and ideas — all in one place."}
         </p>
       </header>
 
-      {/* Featured Project */}
+      {/* Primary Branch: Featured Project */}
       {featuredApp && (
-        <section className="space-y-4">
-          <div className="flex items-center justify-between">
-            <span className="font-mono text-xs uppercase tracking-wider text-fg-subtle">
+        <section className="space-y-5">
+          <div className="flex items-baseline justify-between gap-4">
+            <span className="tokonoma-caps text-[11px] text-[#5D5649]">
               Featured Project
             </span>
             <Link
               href="/home/apps"
-              className="font-sans text-xs text-fg-subtle hover:text-fg transition-colors flex items-center space-x-1"
+              className="font-sans text-xs text-[#5D5649] hover:text-[#1A1A18] transition-colors inline-flex items-center gap-1.5"
             >
               <span>All Projects ({apps.length})</span>
-              <ArrowRight className="w-3 h-3" />
+              <ArrowRight className="w-3 h-3 stroke-[1.5]" />
             </Link>
           </div>
 
-          <div className="border border-border bg-bg-raised p-6 sm:p-8 rounded-[4px] space-y-5 hover:border-[#041a24] transition-colors">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center space-x-2">
-                <Badge variant="default" className="text-[10px]">
-                  {featuredApp.version}
-                </Badge>
-                <Badge variant="subtle" className="text-[10px]">
-                  {featuredApp.category}
-                </Badge>
-              </div>
+          <article className="border border-[#6E6658]/40 bg-[#DFD9CC] p-7 sm:p-10 space-y-6 transition-colors hover:border-[#6E6658]">
+            <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em]">
+              <span className="border border-[#6E6658]/45 px-2 py-0.5 text-[#1A1A18]">
+                {featuredApp.version}
+              </span>
+              <span className="border border-[#B8B09F] px-2 py-0.5 text-[#5D5649]">
+                {featuredApp.category}
+              </span>
             </div>
 
-            <div className="space-y-2">
-              <Link href={`/home/apps/${featuredApp.slug}`}>
-                <h2 className="font-editorial text-2xl sm:text-3xl font-normal text-fg hover:underline">
+            <div className="space-y-2.5">
+              <Link href={`/home/apps/${featuredApp.slug}`} className="group block">
+                <h2 className="font-editorial text-3xl sm:text-4xl font-normal text-[#1A1A18] group-hover:underline underline-offset-4 decoration-[#6E6658]/60 leading-tight">
                   {featuredApp.title}
                 </h2>
               </Link>
-              <p className="text-sm text-fg-muted leading-relaxed">
+              <p className="text-sm text-[#4A443A] leading-relaxed max-w-2xl">
                 {featuredApp.tagline}
               </p>
             </div>
 
-            {/* Featured App Preview Image */}
             {featuredApp.carousel_images[0]?.url && (
-              <div className="relative aspect-video sm:aspect-21/9 max-h-[320px] w-full bg-black/[0.02] border border-border overflow-hidden rounded-[2px] p-3 flex items-center justify-center">
+              <div className="relative aspect-video sm:aspect-21/9 max-h-[320px] w-full bg-[#D6CFC0] border border-[#6E6658]/30 overflow-hidden p-3 flex items-center justify-center">
                 <Image
                   src={featuredApp.carousel_images[0].url}
                   alt={featuredApp.title}
@@ -97,97 +92,97 @@ export default async function HubOverviewPage() {
               </div>
             )}
 
-            <div className="flex flex-wrap gap-1.5 pt-1">
-              {featuredApp.tech_stack.map((tech) => (
-                <span
-                  key={tech}
-                  className="font-mono text-[10px] bg-bg border border-border px-2 py-0.5 text-fg rounded-[2px]"
-                >
-                  {tech}
-                </span>
-              ))}
-            </div>
+            {featuredApp.tech_stack.length > 0 && (
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] text-[#5D5649]">
+                {featuredApp.tech_stack.map((tech, idx) => (
+                  <span key={tech} className="inline-flex items-center gap-3">
+                    <span>{tech}</span>
+                    {idx < featuredApp.tech_stack.length - 1 && (
+                      <span className="text-[#B8B09F]" aria-hidden="true">
+                        /
+                      </span>
+                    )}
+                  </span>
+                ))}
+              </div>
+            )}
 
-            <div className="border-t border-border pt-4 flex flex-wrap items-center gap-3">
-              <Link href={`/home/apps/${featuredApp.slug}`}>
-                <Button size="sm">
-                  <span>View Project</span>
-                  <ArrowRight className="ml-1.5 w-3.5 h-3.5" />
-                </Button>
+            <div className="border-t border-[#6E6658]/30 pt-6 flex flex-wrap items-center gap-3">
+              <Link
+                href={`/home/apps/${featuredApp.slug}`}
+                className="inline-flex items-center gap-2.5 h-10 px-6 bg-[#2E6A8C] hover:bg-[#245773] border border-[#2E6A8C] text-[#E7E2D6] tokonoma-caps text-[11px] transition-colors"
+              >
+                <span>View Project</span>
+                <ArrowRight className="w-3.5 h-3.5 stroke-[1.5]" />
               </Link>
               {featuredApp.repo_url && (
                 <a
                   href={featuredApp.repo_url}
                   target="_blank"
                   rel="noreferrer"
+                  className="inline-flex items-center gap-2 h-10 px-5 border border-[#6E6658]/55 bg-transparent hover:border-[#1A1A18] hover:bg-[#D6CFC0] text-[#1A1A18] tokonoma-caps text-[11px] transition-colors"
                 >
-                  <Button variant="outline" size="sm">
-                    <span>GitHub</span>
-                    <ExternalLink className="ml-1.5 w-3 h-3 opacity-60" />
-                  </Button>
+                  <span>GitHub</span>
+                  <ExternalLink className="w-3 h-3 opacity-75 stroke-[1.5]" />
                 </a>
               )}
             </div>
-          </div>
+          </article>
         </section>
       )}
 
-      {/* Recent Posts */}
-      <section className="space-y-6">
-        <div className="flex items-center justify-between border-b border-border pb-3">
-          <span className="font-mono text-xs uppercase tracking-wider text-fg-subtle">
+      {/* Recent Entries — quiet hairline index */}
+      <section className="space-y-2">
+        <div className="flex items-baseline justify-between border-b border-[#6E6658]/40 pb-3">
+          <span className="tokonoma-caps text-[11px] text-[#5D5649]">
             Recent Posts
           </span>
           <Link
             href="/home/docs"
-            className="font-sans text-xs text-fg-subtle hover:text-fg transition-colors flex items-center space-x-1"
+            className="font-sans text-xs text-[#5D5649] hover:text-[#1A1A18] transition-colors inline-flex items-center gap-1.5"
           >
             <span>All Posts</span>
-            <ArrowRight className="w-3 h-3" />
+            <ArrowRight className="w-3 h-3 stroke-[1.5]" />
           </Link>
         </div>
 
-        <div className="space-y-4">
+        <div className="divide-y divide-[#B8B09F]/80">
           {recentEntries.map((entry) => (
-            <div
-              key={entry.id}
-              className="border border-border bg-bg-raised p-5 sm:p-6 rounded-[4px] hover:border-[#041a24] transition-colors space-y-3"
-            >
-              <div className="flex items-center justify-between font-mono text-[10px] text-fg-subtle">
-                <span className="uppercase bg-bg border border-border px-1.5 py-0.5 rounded-[2px]">
-                  {entry.type}
-                </span>
-                <span>{formatDate(entry.created_at)}</span>
+            <article key={entry.id} className="py-7 space-y-2.5">
+              <div className="flex items-center justify-between font-mono text-[10px] text-[#5D5649] uppercase tracking-[0.14em]">
+                <span>{entry.type}</span>
+                <time dateTime={entry.created_at}>{formatDate(entry.created_at)}</time>
               </div>
 
               <div className="space-y-1.5">
                 <Link
                   href={`/home/${entry.topic_slug || "docs"}/${entry.slug}`}
+                  className="group block"
                 >
-                  <h3 className="font-editorial text-xl sm:text-2xl font-normal text-fg hover:underline leading-snug">
+                  <h3 className="font-editorial text-2xl font-normal text-[#1A1A18] group-hover:underline underline-offset-4 decoration-[#6E6658]/60 leading-snug">
                     {entry.title}
                   </h3>
                 </Link>
                 {entry.summary && (
-                  <p className="text-xs sm:text-sm text-fg-muted font-normal leading-relaxed line-clamp-2">
+                  <p className="text-sm text-[#4A443A] font-normal leading-relaxed line-clamp-2 max-w-2xl">
                     {entry.summary}
                   </p>
                 )}
               </div>
 
-              <div className="pt-2 flex items-center justify-between font-mono text-xs">
-                <span className="text-[10px] text-fg-subtle">
+              <div className="pt-1 flex items-center justify-between font-mono text-[11px]">
+                <span className="text-[#5D5649]">
                   {entry.metadata?.read_time || ""}
                 </span>
                 <Link
                   href={`/home/${entry.topic_slug || "docs"}/${entry.slug}`}
-                  className="text-fg hover:underline flex items-center space-x-1"
+                  className="text-[#1A1A18] hover:underline underline-offset-4 inline-flex items-center gap-1.5"
                 >
-                  <span>Read More</span>
-                  <ArrowRight className="w-3 h-3" />
+                  <span>Read</span>
+                  <ArrowRight className="w-3 h-3 stroke-[1.5]" />
                 </Link>
               </div>
-            </div>
+            </article>
           ))}
         </div>
       </section>
