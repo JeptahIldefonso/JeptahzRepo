@@ -1,11 +1,18 @@
 import type { Metadata } from "next";
-import { Newsreader, Geist, Geist_Mono } from "next/font/google";
+import { Newsreader, Geist, Geist_Mono, Kaisei_Opti } from "next/font/google";
 import "./globals.css";
 
 const newsreader = Newsreader({
   subsets: ["latin"],
   variable: "--font-editorial",
   style: ["normal", "italic"],
+  display: "swap",
+});
+
+const kaiseiOpti = Kaisei_Opti({
+  subsets: ["latin"],
+  weight: ["400"],
+  variable: "--font-ikebana-display",
   display: "swap",
 });
 
@@ -74,7 +81,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${newsreader.variable} ${geistSans.variable} ${geistMono.variable}`}
+      className={`${newsreader.variable} ${kaiseiOpti.variable} ${geistSans.variable} ${geistMono.variable}`}
     >
       <body className="antialiased min-h-screen bg-bg text-fg selection:bg-fg selection:text-bg-raised font-sans">
         {children}

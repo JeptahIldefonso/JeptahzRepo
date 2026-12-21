@@ -74,3 +74,140 @@ body {
 .broadsheet-rule-thin {
   border-top: 1px solid var(--border);
 }
+
+/* ==========================================================================
+   Scoped Tokonoma / Ikebana Ma Public Surface
+   Applies only inside .tokonoma-shell so /admin and /login remain untouched.
+   ========================================================================== */
+html:has(.tokonoma-shell),
+body:has(.tokonoma-shell) {
+  background-color: #E7E2D6;
+  color: #1A1A18;
+}
+
+.tokonoma-shell {
+  --bg: #E7E2D6;
+  --bg-raised: #DFD9CC;
+  --bg-hover: #D6CFC0;
+  --bg-subtle: #CEC6B5;
+  --fg: #1A1A18;
+  --fg-muted: #4A443A;
+  --fg-subtle: #5D5649;
+  --accent: #2E6A8C;
+  --accent-dim: rgba(46, 106, 140, 0.1);
+  --border: rgba(110, 102, 88, 0.38);
+  --border-strong: #6E6658;
+  --border-hover: #2E6A8C;
+
+  --tokonoma-plaster: #E7E2D6;
+  --tokonoma-plaster-deep: #DFD9CC;
+  --tokonoma-ash: #B8B09F;
+  --tokonoma-pine: #6E6658;
+  --tokonoma-iris: #2E6A8C;
+  --tokonoma-iris-hover: #245773;
+  --tokonoma-bronze: #2A2F28;
+  --tokonoma-bronze-deep: #222620;
+  --tokonoma-ink: #1A1A18;
+
+  background-color: var(--tokonoma-plaster);
+  color: var(--tokonoma-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.tokonoma-shell ::selection {
+  background-color: #2E6A8C;
+  color: #E7E2D6;
+}
+
+.tokonoma-shell ::-webkit-scrollbar-thumb {
+  background: rgba(110, 102, 88, 0.35);
+  border-radius: 0px;
+}
+
+.tokonoma-shell ::-webkit-scrollbar-thumb:hover {
+  background: rgba(110, 102, 88, 0.6);
+}
+
+.tokonoma-shell :focus-visible {
+  outline: 1.5px solid #2E6A8C;
+  outline-offset: 2px;
+}
+
+.tokonoma-shell .font-editorial,
+.tokonoma-shell .font-display,
+.tokonoma-display {
+  font-family: var(--font-ikebana-display), "Kaisei Opti", Georgia, serif;
+  font-weight: 400;
+  font-style: normal;
+}
+
+.tokonoma-caps {
+  font-family: var(--font-sans), system-ui, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+}
+
+/* Neutralize shadow/radius leakage on shared UI primitives inside public shell */
+.tokonoma-shell button,
+.tokonoma-shell a,
+.tokonoma-shell input,
+.tokonoma-shell textarea {
+  box-shadow: none;
+}
+
+.tokonoma-shell .tokonoma-prose {
+  color: #3E3930;
+}
+
+.tokonoma-shell .tokonoma-prose :is(h1, h2, h3, h4) {
+  font-family: var(--font-ikebana-display), "Kaisei Opti", Georgia, serif;
+  font-weight: 400;
+  color: #1A1A18;
+}
+
+.tokonoma-shell .tokonoma-prose a {
+  color: #2E6A8C;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.tokonoma-shell .tokonoma-prose code {
+  background-color: #D6CFC0;
+  color: #1A1A18;
+  border-radius: 0px;
+}
+
+.tokonoma-shell .tokonoma-prose pre {
+  background-color: #DFD9CC;
+  border: 1px solid rgba(110, 102, 88, 0.38);
+  color: #1A1A18;
+  border-radius: 0px;
+}
+
+/* Modal portal surface styling when triggered from public routes */
+.tokonoma-modal {
+  background-color: #E7E2D6 !important;
+  color: #1A1A18 !important;
+  border: 1px solid #6E6658 !important;
+  border-radius: 0px !important;
+  box-shadow: none !important;
+}
+
+.tokonoma-modal :focus-visible {
+  outline: 1.5px solid #2E6A8C;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tokonoma-shell *,
+  .tokonoma-shell *::before,
+  .tokonoma-shell *::after,
+  .tokonoma-modal *,
+  .tokonoma-modal *::before,
+  .tokonoma-modal *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
