@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AmbientBackground } from "@/components/ambient/ambient-background";
 import { IntroHero } from "@/components/ambient/intro-hero";
 
 export const metadata: Metadata = {
@@ -9,7 +10,11 @@ export const metadata: Metadata = {
 
 export default function HomePage() {
   return (
-    <main className="tokonoma-shell relative min-h-screen overflow-hidden bg-[#E7E2D6] text-[#1A1A18]">
+    <main className="relative min-h-screen overflow-hidden bg-[#041a24]">
+      {/* 60fps Ambient Botanical Drift Canvas (Loaded dynamically on client) */}
+      <AmbientBackground />
+
+      {/* Pure Centered Welcome: Name & Enter Button */}
       <IntroHero />
     </main>
   );
