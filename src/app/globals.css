@@ -155,6 +155,10 @@ body:has(.tokonoma-shell) {
   box-shadow: none;
 }
 
+.tokonoma-shell [class*="animate-pulse"] {
+  border-radius: 0px;
+}
+
 .tokonoma-shell .tokonoma-prose {
   color: #3E3930;
 }
