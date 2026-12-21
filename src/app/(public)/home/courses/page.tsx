@@ -8,28 +8,22 @@ export const metadata = {
 };
 
 export const dynamic = "force-dynamic";
-export const revalidate = 0; // Fresh real-time data from database on every visit
+export const revalidate = 0;
 
 export default async function CoursesPage() {
   const entries = await getPublicEntries({ topicSlug: "courses" });
 
   return (
-    <div className="w-full space-y-6 pb-12">
-      {/* ── Top Header ── */}
-      <div className="border-b border-black/10 pb-5">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-          <div>
-            <h1 className="font-sans text-2xl sm:text-3xl font-bold tracking-tight text-black">
-              Courses
-            </h1>
-            <p className="mt-1 text-xs sm:text-sm text-black/70 leading-relaxed">
-              Material, Course Information and Roadmaps.
-            </p>
-          </div>
-        </div>
-      </div>
+    <div className="w-full space-y-10 pb-12">
+      <header className="pt-2 border-b border-[#6E6658]/35 pb-8 space-y-2.5">
+        <h1 className="font-editorial text-4xl sm:text-5xl font-normal tracking-tight text-[#1A1A18] leading-tight">
+          Courses
+        </h1>
+        <p className="text-sm text-[#4A443A] leading-relaxed max-w-xl">
+          Material, course information, and academic roadmaps.
+        </p>
+      </header>
 
-      {/* ── Formal & Technical Academic Stream ── */}
       <CoursesFeed initialEntries={entries} />
     </div>
   );

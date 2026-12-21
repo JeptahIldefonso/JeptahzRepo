@@ -8,24 +8,22 @@ export const metadata = {
 };
 
 export const dynamic = "force-dynamic";
-export const revalidate = 0; // Fresh real-time data from database on every visit
+export const revalidate = 0;
 
 export default async function ResourcesPage() {
   const entries = await getPublicEntries({ topicSlug: "resources" });
 
   return (
-    <div className="space-y-8 pb-12">
-      {/* ── Page Header ── */}
-      <div className="border-b border-border pb-6">
-        <h1 className="font-display text-3xl sm:text-4xl font-medium tracking-tight text-fg">
+    <div className="space-y-10 pb-12">
+      <header className="pt-2 border-b border-[#6E6658]/35 pb-8 space-y-2.5">
+        <h1 className="font-editorial text-4xl sm:text-5xl font-normal tracking-tight text-[#1A1A18] leading-tight">
           Resources &amp; Links
         </h1>
-        <p className="mt-1 text-sm text-fg-muted max-w-xl leading-relaxed">
-          Resources, references, and tools.
+        <p className="text-sm text-[#4A443A] max-w-xl leading-relaxed">
+          Resources, references, and developer tools.
         </p>
-      </div>
+      </header>
 
-      {/* ── Interactive Links Feed with Search & Formal Standard Spacing ── */}
       <ResourcesFeed initialEntries={entries} />
     </div>
   );

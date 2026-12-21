@@ -5,8 +5,6 @@ import { ArrowLeft, Code2, ExternalLink, Download } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { getPublicEntryBySlug } from "@/db/data-provider";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { formatBytes } from "@/lib/utils";
 import type { Metadata } from "next";
 
@@ -50,61 +48,67 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
   }
 
   return (
-    <article className="max-w-3xl mx-auto space-y-8">
-      {/* Return Link */}
+    <article className="max-w-3xl mx-auto space-y-10 pb-12">
       <Link
         href="/home/projects"
-        className="inline-flex items-center space-x-1.5 font-mono text-xs text-fg-subtle hover:text-fg transition-colors"
+        className="inline-flex items-center space-x-2 tokonoma-caps text-[10px] text-[#5D5649] hover:text-[#1A1A18] transition-colors"
       >
-        <ArrowLeft className="w-3.5 h-3.5" />
-        <span>Return to Code Repositories</span>
+        <ArrowLeft className="w-3.5 h-3.5 stroke-[1.5]" />
+        <span>Return to Projects</span>
       </Link>
 
-      {/* Header */}
-      <header className="border-b border-border pb-8 space-y-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="default">Repository</Badge>
+      <header className="border-b border-[#6E6658]/35 pb-8 space-y-4">
+        <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em]">
+          <span className="border border-[#6E6658]/50 px-2 py-0.5 text-[#1A1A18]">
+            Repository
+          </span>
           {entry.tags?.map((tag) => (
-            <Badge key={tag} variant="subtle">
+            <span
+              key={tag}
+              className="border border-[#B8B09F] px-2 py-0.5 text-[#5D5649]"
+            >
               #{tag}
-            </Badge>
+            </span>
           ))}
         </div>
 
-        <h1 className="font-display text-3xl sm:text-4xl font-medium tracking-tight text-fg leading-tight">
+        <h1 className="font-editorial text-4xl sm:text-5xl font-normal tracking-tight text-[#1A1A18] leading-tight">
           {entry.title}
         </h1>
 
         {entry.summary && (
-          <p className="text-base text-fg-muted font-normal leading-relaxed">
+          <p className="text-base text-[#4A443A] font-normal leading-relaxed">
             {entry.summary}
           </p>
         )}
 
-        {/* Action Buttons */}
         <div className="flex flex-wrap items-center gap-3 pt-2">
           {entry.external_url && (
-            <a href={entry.external_url} target="_blank" rel="noreferrer">
-              <Button size="sm">
-                <Code2 className="mr-1.5 h-3.5 w-3.5" />
-                <span>View GitHub Repo</span>
-                <ExternalLink className="ml-1.5 h-3 w-3 opacity-60" />
-              </Button>
+            <a
+              href={entry.external_url}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 h-10 px-6 bg-[#2E6A8C] hover:bg-[#245773] border border-[#2E6A8C] text-[#E7E2D6] tokonoma-caps text-[11px] transition-colors"
+            >
+              <Code2 className="h-3.5 w-3.5 stroke-[1.5]" />
+              <span>View GitHub Repo</span>
+              <ExternalLink className="h-3 w-3 opacity-80" />
             </a>
           )}
           {entry.file_url && (
-            <a href={entry.file_url} download>
-              <Button variant="outline" size="sm">
-                <Download className="mr-1.5 h-3.5 w-3.5" />
-                <span>Download Release ({formatBytes(entry.file_size || 0)})</span>
-              </Button>
+            <a
+              href={entry.file_url}
+              download
+              className="inline-flex items-center gap-2 h-10 px-5 border border-[#6E6658]/55 hover:border-[#1A1A18] hover:bg-[#DFD9CC] text-[#1A1A18] tokonoma-caps text-[11px] transition-colors"
+            >
+              <Download className="h-3.5 w-3.5 stroke-[1.5]" />
+              <span>Download Release ({formatBytes(entry.file_size || 0)})</span>
             </a>
           )}
         </div>
       </header>
 
-      {/* Body Markdown */}
-      <div className="prose prose-sm sm:prose-base max-w-none text-fg-muted font-normal leading-relaxed prose-headings:font-display prose-headings:text-fg prose-headings:font-medium prose-strong:text-fg prose-code:font-mono prose-code:text-fg prose-code:bg-bg-hover prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded-[2px] prose-pre:bg-bg-raised prose-pre:border prose-pre:border-border prose-pre:text-fg prose-pre:p-4">
+      <div className="prose prose-sm sm:prose-base max-w-none tokonoma-prose leading-relaxed">
         {entry.content ? (
           <ReactMarkdown remarkPlugins={[remarkGfm]}>
             {entry.content}

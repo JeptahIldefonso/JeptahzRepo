@@ -30,121 +30,110 @@ export default async function AboutPage() {
   const githubUrl = settings.social_links?.github || "https://github.com/JeptahIldefonso";
 
   return (
-    <div className="w-full space-y-10">
-      {/* Header */}
-      <div className="border-b border-border pb-6">
-        <h1 className="font-display text-3xl font-medium tracking-tight text-fg">
-          Portfolio & About
+    <div className="w-full space-y-12 pb-12">
+      <header className="pt-2 border-b border-[#6E6658]/35 pb-8 space-y-2.5">
+        <h1 className="font-editorial text-4xl sm:text-5xl font-normal tracking-tight text-[#1A1A18] leading-tight">
+          Portfolio &amp; About
         </h1>
-        <p className="mt-1 text-sm text-fg-muted max-w-xl">
-          Personal portfolio, Dev profile.
+        <p className="text-sm text-[#4A443A] max-w-xl leading-relaxed">
+          Personal portfolio and developer profile.
         </p>
-      </div>
+      </header>
 
-      {/* Featured Pinned Portfolio Link Card */}
-      <section className="space-y-3">
+      {/* Pinned Portfolio Reference */}
+      <section>
         <a
           href={portfolioUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="group block relative rounded-[10px] border-2 border-neutral-300 hover:border-[#041a24] bg-gradient-to-br from-neutral-100 via-white to-neutral-200/90 hover:from-neutral-200/90 hover:via-neutral-100 hover:to-neutral-300/90 p-5 sm:p-6 space-y-4 shadow-sm hover:shadow-md ring-1 ring-black/5 hover:-translate-y-0.5 transition-all duration-200 overflow-hidden cursor-pointer"
+          className="group block border border-[#6E6658] bg-[#DFD9CC] hover:bg-[#D6CFC0] p-7 sm:p-9 space-y-5 transition-colors cursor-pointer"
           aria-label="Visit Jeptah's developer portfolio at jeptahportfolio.vercel.app"
         >
-          {/* Specular Top Shine Bar */}
-          <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-neutral-300 via-white to-neutral-300 opacity-90" />
-
-          {/* Subtle slightly darker gray hover tint */}
-          <div className="absolute inset-0 bg-black/[0.035] opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none" />
-
-          {/* Pinned Pill & Domain Header Row */}
-          <div className="relative z-10 flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-neutral-200/80">
-            <div className="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded-[4px] bg-[#041a24] text-white font-mono text-[10px] font-semibold tracking-wider uppercase shadow-xs">
-              <Pin className="w-3 h-3 fill-white rotate-45" />
+          <div className="flex items-center justify-between flex-wrap gap-2 pb-4 border-b border-[#6E6658]/30">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#2A2F28] text-[#E7E2D6] font-mono text-[10px] uppercase tracking-[0.14em]">
+              <Pin className="w-3 h-3 stroke-[1.5] rotate-45" />
               <span>Pinned</span>
             </div>
 
-            <div className="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded-[4px] bg-white border border-neutral-300 text-black font-mono text-xs font-medium shadow-2xs">
-              <Globe className="w-3.5 h-3.5 text-black/60" />
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 border border-[#6E6658]/40 text-[#1A1A18] font-mono text-xs">
+              <Globe className="w-3.5 h-3.5 text-[#5D5649] stroke-[1.5]" />
               <span>jeptahportfolio.vercel.app</span>
             </div>
           </div>
 
-          {/* Title & Description */}
-          <div className="relative z-10 space-y-1.5">
-            <div className="font-display text-lg sm:text-xl font-semibold text-black flex items-center justify-between">
+          <div className="space-y-2">
+            <div className="font-editorial text-2xl sm:text-3xl font-normal text-[#1A1A18] flex items-center justify-between gap-4">
               <span>Jeptah Ashley Ildefonso — Portfolio</span>
-              <ArrowUpRight className="w-4 h-4 text-black/50 group-hover:text-black group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-200" />
+              <ArrowUpRight className="w-5 h-5 text-[#5D5649] group-hover:text-[#1A1A18] transition-colors shrink-0 stroke-[1.5]" />
             </div>
-            <p className="text-sm text-black/80 leading-relaxed font-sans">
+            <p className="text-sm text-[#4A443A] leading-relaxed font-sans">
               Projects, writing, work history, and software engineering experiments.
             </p>
           </div>
 
-          {/* Footer Bar */}
-          <div className="relative z-10 pt-3 border-t border-neutral-200/80 flex items-center justify-end text-xs">
-            <div className="font-mono text-xs text-black font-semibold inline-flex items-center space-x-1 bg-white border border-neutral-300 px-3 py-1 rounded-[4px] shadow-2xs group-hover:bg-[#041a24] group-hover:text-white group-hover:border-[#041a24] transition-all duration-200">
+          <div className="pt-4 border-t border-[#6E6658]/30 flex items-center justify-end">
+            <span className="tokonoma-caps text-[10px] text-[#1A1A18] inline-flex items-center gap-2 border border-[#6E6658]/55 px-4 py-2 group-hover:border-[#2E6A8C] group-hover:text-[#2E6A8C] transition-colors">
               <span>Open portfolio</span>
-              <ExternalLink className="w-3.5 h-3.5 ml-0.5" />
-            </div>
+              <ExternalLink className="w-3 h-3 stroke-[1.5]" />
+            </span>
           </div>
         </a>
       </section>
 
-      {/* About Jeptah & JeptahzRepo */}
-      <section className="border-t border-border pt-8 space-y-6">
-        <div>
-          <h2 className="font-mono text-xs uppercase tracking-wider text-fg font-medium mb-3">
-            About Jeptah & The Repository
+      {/* About Section */}
+      <section className="border-t border-[#6E6658]/35 pt-10 space-y-6">
+        <div className="space-y-4 max-w-2xl">
+          <h2 className="tokonoma-caps text-[11px] text-[#5D5649]">
+            About Jeptah &amp; The Repository
           </h2>
-          <p className="text-sm text-fg-muted leading-relaxed">
-            Hey, I'm <strong className="text-fg font-medium">Jeptah Ashley Ildefonso</strong> — a Computer Science student and software developer.
+          <p className="text-sm sm:text-base text-[#3E3930] leading-relaxed">
+            Hey, I&apos;m <strong className="text-[#1A1A18] font-medium">Jeptah Ashley Ildefonso</strong> — a Computer Science student and software developer.
             I build practical applications, study system architecture, and document everything I learn along the way.
           </p>
-          <p className="mt-3 text-sm text-fg-muted leading-relaxed">
-            <span className="font-editorial italic text-base text-fg font-normal">JeptahzRepo</span> is my open intellectual vault and personal knowledge repository.
+          <p className="text-sm sm:text-base text-[#3E3930] leading-relaxed">
+            <span className="font-editorial text-lg text-[#1A1A18]">JeptahzRepo</span> is my open intellectual vault and personal knowledge repository.
             While my main portfolio showcases featured applications, this archive serves as the in-depth companion where all notes,
             source repositories, course materials, and technical dev logs are organized for public access.
           </p>
         </div>
 
-        {/* Repository Contents Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-          <div className="border border-border bg-bg-raised p-4 rounded-[4px] hover:border-[#041a24] transition-colors space-y-1.5">
-            <div className="flex items-center space-x-2 text-fg font-medium text-xs font-mono">
-              <FolderGit2 className="w-4 h-4 text-fg-subtle" />
-              <span>Projects & Showcases</span>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+          <div className="border border-[#6E6658]/35 bg-[#DFD9CC] p-5 space-y-2">
+            <div className="flex items-center space-x-2 text-[#1A1A18] text-xs font-mono uppercase tracking-wider">
+              <FolderGit2 className="w-4 h-4 text-[#6E6658] stroke-[1.5]" />
+              <span>Projects &amp; Showcases</span>
             </div>
-            <p className="text-xs text-fg-muted leading-relaxed">
+            <p className="text-xs text-[#4A443A] leading-relaxed">
               Software builds, desktop tools, and web applications with source repositories and screenshots.
             </p>
           </div>
 
-          <div className="border border-border bg-bg-raised p-4 rounded-[4px] hover:border-[#041a24] transition-colors space-y-1.5">
-            <div className="flex items-center space-x-2 text-fg font-medium text-xs font-mono">
-              <BookOpen className="w-4 h-4 text-fg-subtle" />
-              <span>Notes & Docs</span>
+          <div className="border border-[#6E6658]/35 bg-[#DFD9CC] p-5 space-y-2">
+            <div className="flex items-center space-x-2 text-[#1A1A18] text-xs font-mono uppercase tracking-wider">
+              <BookOpen className="w-4 h-4 text-[#6E6658] stroke-[1.5]" />
+              <span>Notes &amp; Docs</span>
             </div>
-            <p className="text-xs text-fg-muted leading-relaxed">
+            <p className="text-xs text-[#4A443A] leading-relaxed">
               Technical guides, algorithm breakdowns, systems architecture, and web development documentation.
             </p>
           </div>
 
-          <div className="border border-border bg-bg-raised p-4 rounded-[4px] hover:border-[#041a24] transition-colors space-y-1.5">
-            <div className="flex items-center space-x-2 text-fg font-medium text-xs font-mono">
-              <GraduationCap className="w-4 h-4 text-fg-subtle" />
+          <div className="border border-[#6E6658]/35 bg-[#DFD9CC] p-5 space-y-2">
+            <div className="flex items-center space-x-2 text-[#1A1A18] text-xs font-mono uppercase tracking-wider">
+              <GraduationCap className="w-4 h-4 text-[#6E6658] stroke-[1.5]" />
               <span>Course Archives</span>
             </div>
-            <p className="text-xs text-fg-muted leading-relaxed">
+            <p className="text-xs text-[#4A443A] leading-relaxed">
               Structured course notes, lecture summaries, and academic roadmaps from computer science subjects.
             </p>
           </div>
 
-          <div className="border border-border bg-bg-raised p-4 rounded-[4px] hover:border-[#041a24] transition-colors space-y-1.5">
-            <div className="flex items-center space-x-2 text-fg font-medium text-xs font-mono">
-              <Lightbulb className="w-4 h-4 text-fg-subtle" />
-              <span>Ideas & Dev Logs</span>
+          <div className="border border-[#6E6658]/35 bg-[#DFD9CC] p-5 space-y-2">
+            <div className="flex items-center space-x-2 text-[#1A1A18] text-xs font-mono uppercase tracking-wider">
+              <Lightbulb className="w-4 h-4 text-[#6E6658] stroke-[1.5]" />
+              <span>Ideas &amp; Dev Logs</span>
             </div>
-            <p className="text-xs text-fg-muted leading-relaxed">
+            <p className="text-xs text-[#4A443A] leading-relaxed">
               Technical musings, system designs, architectural thoughts, and development journals.
             </p>
           </div>
@@ -152,54 +141,54 @@ export default async function AboutPage() {
       </section>
 
       {/* Public Verified Channels */}
-      <section className="border-t border-border pt-8 space-y-4">
-        <h2 className="font-mono text-xs uppercase tracking-wider text-fg font-medium">
-          Public Channels & Verified Profiles
+      <section className="border-t border-[#6E6658]/35 pt-10 space-y-5">
+        <h2 className="tokonoma-caps text-[11px] text-[#5D5649]">
+          Public Channels
         </h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <a
             href={portfolioUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="border border-border bg-bg-raised p-4 rounded-[4px] hover:border-[#041a24] transition-colors flex items-center justify-between group"
+            className="border border-[#6E6658]/35 bg-[#DFD9CC] p-5 hover:border-[#1A1A18] transition-colors flex items-center justify-between group"
           >
             <div className="flex items-center space-x-3">
-              <Globe className="w-4 h-4 text-fg-subtle group-hover:text-fg transition-colors" />
+              <Globe className="w-4 h-4 text-[#6E6658] group-hover:text-[#1A1A18] stroke-[1.5]" />
               <div>
-                <div className="font-mono text-xs text-fg font-medium">Official Portfolio</div>
-                <div className="text-[11px] text-fg-muted font-mono truncate max-w-[190px]">
+                <div className="font-mono text-xs text-[#1A1A18]">Official Portfolio</div>
+                <div className="text-[11px] text-[#5D5649] font-mono truncate max-w-[190px]">
                   jeptahportfolio.vercel.app
                 </div>
               </div>
             </div>
-            <ExternalLink className="w-3.5 h-3.5 text-fg-subtle group-hover:text-fg transition-colors" />
+            <ExternalLink className="w-3.5 h-3.5 text-[#5D5649] group-hover:text-[#1A1A18] stroke-[1.5]" />
           </a>
 
           <a
             href={githubUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="border border-border bg-bg-raised p-4 rounded-[4px] hover:border-[#041a24] transition-colors flex items-center justify-between group"
+            className="border border-[#6E6658]/35 bg-[#DFD9CC] p-5 hover:border-[#1A1A18] transition-colors flex items-center justify-between group"
           >
             <div className="flex items-center space-x-3">
-              <Github className="w-4 h-4 text-fg-subtle group-hover:text-fg transition-colors" />
+              <Github className="w-4 h-4 text-[#6E6658] group-hover:text-[#1A1A18] stroke-[1.5]" />
               <div>
-                <div className="font-mono text-xs text-fg font-medium">GitHub Profile</div>
-                <div className="text-[11px] text-fg-muted font-mono truncate max-w-[190px]">
+                <div className="font-mono text-xs text-[#1A1A18]">GitHub Profile</div>
+                <div className="text-[11px] text-[#5D5649] font-mono truncate max-w-[190px]">
                   github.com/JeptahIldefonso
                 </div>
               </div>
             </div>
-            <ExternalLink className="w-3.5 h-3.5 text-fg-subtle group-hover:text-fg transition-colors" />
+            <ExternalLink className="w-3.5 h-3.5 text-[#5D5649] group-hover:text-[#1A1A18] stroke-[1.5]" />
           </a>
         </div>
 
         <div className="pt-2">
           <Link
             href="/home/contact"
-            className="inline-flex items-center space-x-2 text-xs font-mono text-fg-muted hover:text-fg transition-colors"
+            className="inline-flex items-center space-x-2 text-xs font-mono text-[#4A443A] hover:text-[#2E6A8C] transition-colors"
           >
-            <Mail className="w-3.5 h-3.5" />
+            <Mail className="w-3.5 h-3.5 stroke-[1.5]" />
             <span>Looking to get in touch? Visit the Contact page →</span>
           </Link>
         </div>

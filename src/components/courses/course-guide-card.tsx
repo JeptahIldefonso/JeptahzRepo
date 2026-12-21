@@ -35,7 +35,6 @@ export function CourseGuideCard({ entry, onTagClick, activeTag }: CourseGuideCar
   const [isStudied, setIsStudied] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  // Load "mark as studied" state from localStorage
   useEffect(() => {
     try {
       const stored = localStorage.getItem(`course_studied_${entry.id}`);
@@ -64,7 +63,7 @@ export function CourseGuideCard({ entry, onTagClick, activeTag }: CourseGuideCar
     }
   }
 
-  const mediaItems = entry.media_items || [];
+  const mediaItems = [...(entry.media_items || [])];
   if (mediaItems.length === 0 && entry.cover_image_url) {
     mediaItems.push({
       id: "cover-img",
@@ -82,60 +81,57 @@ export function CourseGuideCard({ entry, onTagClick, activeTag }: CourseGuideCar
   return (
     <article
       id={entry.slug}
-      className={`relative w-full rounded-[6px] border bg-white/90 backdrop-blur-xs transition-all shadow-xs overflow-hidden ${
+      className={`relative w-full border transition-colors ${
         entry.is_pinned
-          ? "border-sky-300/80 bg-sky-50/20 ring-1 ring-sky-300/40 shadow-sky-500/5"
-          : "border-black/10 hover:border-[#041a24]"
+          ? "border-[#6E6658] bg-[#DFD9CC]"
+          : "border-[#6E6658]/35 bg-[#DFD9CC] hover:border-[#6E6658]"
       }`}
     >
-      <div className="p-5 sm:p-7 space-y-4">
-        {/* ── Academic Course Header: Instructor, Role, Date, Pinned Badge ── */}
+      <div className="p-6 sm:p-8 space-y-5">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center space-x-3">
-            {/* Academic Author Avatar */}
-            <div className="w-10 h-10 rounded-full overflow-hidden shadow-xs shrink-0 ring-2 ring-black/5">
+            <div className="w-9 h-9 overflow-hidden border border-[#6E6658]/40 shrink-0 bg-[#2A2F28]">
               <Image
                 src="/avatar.png"
                 alt="Jeptah Ildefonso"
-                width={40}
-                height={40}
+                width={36}
+                height={36}
                 className="w-full h-full object-cover"
               />
             </div>
 
             <div className="space-y-0.5">
               <div className="flex items-center space-x-2">
-                <span className="font-sans font-bold text-sm text-black hover:underline cursor-pointer">
+                <span className="font-sans font-medium text-sm text-[#1A1A18]">
                   Jeptah Ildefonso
                 </span>
-                <span className="inline-flex items-center space-x-1 font-mono text-[10px] px-1.5 py-0.5 rounded-[3px] bg-[#041a24] text-white font-medium">
-                  <BookOpen className="w-2.5 h-2.5 text-neutral-300" />
+                <span className="inline-flex items-center space-x-1 font-mono text-[9px] uppercase tracking-[0.14em] px-1.5 py-0.5 border border-[#6E6658]/40 text-[#5D5649]">
+                  <BookOpen className="w-2.5 h-2.5 stroke-[1.5]" />
                   <span>CS Curriculum</span>
                 </span>
               </div>
-              <div className="flex items-center space-x-2 font-mono text-[11px] text-black/50">
+              <div className="flex items-center space-x-2 font-mono text-[11px] text-[#5D5649]">
                 <span>@jeptah</span>
-                <span>&bull;</span>
+                <span className="text-[#B8B09F]">/</span>
                 <time dateTime={entry.created_at}>{formatDate(entry.created_at)}</time>
               </div>
             </div>
           </div>
 
-          {/* Light Blue Pin Icon */}
           {entry.is_pinned && (
             <div
               title="Pinned Course Guide"
-              className="flex items-center justify-center w-8 h-8 rounded-full bg-sky-100 text-sky-600 border border-sky-300/80 shadow-xs shrink-0"
+              className="inline-flex items-center gap-1.5 px-2 py-1 border border-[#6E6658]/50 text-[#1A1A18] font-mono text-[10px] uppercase tracking-[0.14em] shrink-0"
             >
-              <Pin className="w-4 h-4 fill-current rotate-45" />
+              <Pin className="w-3 h-3 stroke-[1.5] rotate-45" />
+              <span>Pinned</span>
             </div>
           )}
         </div>
 
-        {/* ── Course Code & Title ── */}
         <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
           <Link href={`/home/courses/${entry.slug}`} className="group">
-            <h2 className="font-sans text-xl sm:text-2xl font-bold tracking-tight text-black group-hover:underline leading-snug">
+            <h2 className="font-editorial text-2xl sm:text-3xl font-normal tracking-tight text-[#1A1A18] group-hover:underline underline-offset-4 decoration-[#6E6658]/60 leading-snug">
               {entry.title}
             </h2>
           </Link>
@@ -145,17 +141,16 @@ export function CourseGuideCard({ entry, onTagClick, activeTag }: CourseGuideCar
               href={entry.external_url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center space-x-1 text-xs font-mono text-neutral-600 hover:text-black border border-neutral-200 hover:border-[#041a24] px-2 py-1 rounded-[4px] bg-neutral-50 shrink-0 transition-colors"
+              className="inline-flex items-center space-x-1.5 text-[11px] font-mono text-[#1A1A18] border border-[#6E6658]/45 hover:border-[#1A1A18] px-2.5 py-1 shrink-0 transition-colors"
             >
-              <ExternalLink className="w-3 h-3" />
+              <ExternalLink className="w-3 h-3 stroke-[1.5]" />
               <span>Course Portal</span>
             </a>
           )}
         </div>
 
-        {/* ── Syllabus / Curriculum Roadmaps Body (Markdown) ── */}
         <div className="space-y-2">
-          <div className="prose prose-sm max-w-none text-black/80 font-normal leading-relaxed prose-headings:font-sans prose-headings:font-bold prose-headings:text-black prose-p:my-2 prose-ul:my-2 prose-li:my-1 prose-strong:text-black prose-code:font-mono prose-code:text-black prose-code:bg-black/5 prose-code:px-1 prose-code:py-0.5 prose-code:rounded-[2px]">
+          <div className="prose prose-sm max-w-none tokonoma-prose leading-relaxed prose-p:my-2 prose-ul:my-2 prose-li:my-1 prose-strong:text-[#1A1A18]">
             <ReactMarkdown remarkPlugins={[remarkGfm]}>
               {displayContent}
             </ReactMarkdown>
@@ -163,35 +158,33 @@ export function CourseGuideCard({ entry, onTagClick, activeTag }: CourseGuideCar
 
           {isLong && (
             <button
+              type="button"
               onClick={() => setIsExpanded(!isExpanded)}
-              className="font-mono text-xs font-semibold text-black hover:underline pt-0.5 cursor-pointer block"
+              className="font-mono text-xs text-[#1A1A18] hover:text-[#2E6A8C] underline underline-offset-4 pt-1 cursor-pointer block"
             >
-              {isExpanded ? "Show Less ↑" : "See More Syllabus... ↓"}
+              {isExpanded ? "Show Less ↑" : "See More Syllabus ↓"}
             </button>
           )}
         </div>
 
-        {/* ── Lecture Slides & Architecture Diagrams (Mosaic with HD Lightbox) ── */}
         {mediaItems.length > 0 && (
-          <div className="pt-1">
-            <div className="font-mono text-[10px] uppercase tracking-wider text-black/50 mb-2">
+          <div className="pt-1 space-y-2">
+            <div className="tokonoma-caps text-[10px] text-[#5D5649]">
               Lecture Slides &amp; Diagrams ({mediaItems.length})
             </div>
             <PostMediaMosaic media={mediaItems} postTitle={entry.title} />
           </div>
         )}
 
-        {/* ── Video Lectures (Native or YouTube) ── */}
         {entry.video_url && (
           <div className="pt-1">
             <PostVideoPlayer videoUrl={entry.video_url} caption={entry.title} />
           </div>
         )}
 
-        {/* ── Downloadable Course Documents (PDF, Word, Syllabi) ── */}
         {entry.attached_files && entry.attached_files.length > 0 && (
-          <div className="space-y-2 pt-2 border-t border-black/5">
-            <div className="font-mono text-[10px] uppercase tracking-wider text-black/50">
+          <div className="space-y-2.5 pt-4 border-t border-[#B8B09F]/70">
+            <div className="tokonoma-caps text-[10px] text-[#5D5649]">
               Course Syllabi &amp; Materials ({entry.attached_files.length})
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -215,37 +208,23 @@ export function CourseGuideCard({ entry, onTagClick, activeTag }: CourseGuideCar
                     download={file.name}
                     target="_blank"
                     rel="noreferrer"
-                    className="group flex items-center justify-between p-2.5 rounded-[6px] border border-black/15 bg-black/[0.02] hover:bg-white hover:border-[#041a24] hover:shadow-2xs transition-all cursor-pointer"
+                    className="group flex items-center justify-between p-3 border border-[#6E6658]/35 bg-[#E7E2D6] hover:border-[#1A1A18] transition-colors cursor-pointer"
                   >
                     <div className="flex items-center space-x-2.5 min-w-0 pr-2">
-                      <div
-                        className={`w-8 h-8 rounded-[4px] flex items-center justify-center shrink-0 font-mono text-[10px] font-bold ${
-                          isPdf
-                            ? "bg-rose-100 text-rose-700 border border-rose-200"
-                            : isWord
-                            ? "bg-blue-100 text-blue-700 border border-blue-200"
-                            : isMarkdown
-                            ? "bg-purple-100 text-purple-700 border border-purple-200"
-                            : isCsv
-                            ? "bg-emerald-100 text-emerald-700 border border-emerald-200"
-                            : "bg-neutral-100 text-neutral-700 border border-neutral-200"
-                        }`}
-                      >
+                      <div className="w-8 h-8 border border-[#6E6658]/35 bg-[#DFD9CC] flex items-center justify-center shrink-0 text-[#4A443A]">
                         {isPdf ? (
-                          <FileText className="w-4 h-4 text-rose-600" />
-                        ) : isWord ? (
-                          <FileCode className="w-4 h-4 text-blue-600" />
-                        ) : isMarkdown ? (
-                          <FileCode className="w-4 h-4 text-purple-600" />
+                          <FileText className="w-4 h-4 stroke-[1.5]" />
+                        ) : isWord || isMarkdown ? (
+                          <FileCode className="w-4 h-4 stroke-[1.5]" />
                         ) : (
-                          <Paperclip className="w-4 h-4 text-neutral-600" />
+                          <Paperclip className="w-4 h-4 stroke-[1.5]" />
                         )}
                       </div>
                       <div className="min-w-0">
-                        <p className="text-xs font-mono font-medium text-black truncate group-hover:underline">
+                        <p className="text-xs font-mono text-[#1A1A18] truncate group-hover:underline">
                           {file.name}
                         </p>
-                        <p className="text-[10px] font-mono text-black/50">
+                        <p className="text-[10px] font-mono text-[#5D5649]">
                           {isPdf
                             ? "PDF Syllabus"
                             : isWord
@@ -260,9 +239,9 @@ export function CourseGuideCard({ entry, onTagClick, activeTag }: CourseGuideCar
                       </div>
                     </div>
 
-                    <div className="flex items-center space-x-1 font-mono text-[11px] text-black/60 group-hover:text-black shrink-0 px-2.5 py-1 rounded-[6px] bg-black/5 group-hover:bg-black group-hover:text-white transition-colors">
-                      <Download className="w-3 h-3" />
-                      <span className="hidden sm:inline">Download</span>
+                    <div className="flex items-center space-x-1 font-mono text-[10px] uppercase tracking-wider text-[#4A443A] group-hover:text-[#1A1A18] shrink-0 px-2.5 py-1 border border-[#6E6658]/35">
+                      <Download className="w-3 h-3 stroke-[1.5]" />
+                      <span className="hidden sm:inline">Save</span>
                     </div>
                   </a>
                 );
@@ -271,20 +250,20 @@ export function CourseGuideCard({ entry, onTagClick, activeTag }: CourseGuideCar
           </div>
         )}
 
-        {/* ── Technical Topic Tags & Course Codes ── */}
         {entry.tags && entry.tags.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2 pt-1 font-mono text-xs">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 font-mono text-[11px]">
             {entry.tags.map((tag) => {
               const cleanTag = tag.replace(/^#/, "");
               const isSelected = activeTag === cleanTag;
               return (
                 <button
+                  type="button"
                   key={cleanTag}
                   onClick={() => onTagClick?.(cleanTag)}
-                  className={`transition-colors cursor-pointer font-medium ${
+                  className={`transition-colors cursor-pointer ${
                     isSelected
-                      ? "text-black font-bold underline"
-                      : "text-black/60 hover:text-black hover:underline"
+                      ? "text-[#1A1A18] underline underline-offset-2 font-medium"
+                      : "text-[#5D5649] hover:text-[#1A1A18]"
                   }`}
                 >
                   #{cleanTag}
@@ -294,63 +273,56 @@ export function CourseGuideCard({ entry, onTagClick, activeTag }: CourseGuideCar
           </div>
         )}
 
-        {/* ── Academic & Study Action Footer ── */}
-        <div className="border-t border-black/10 pt-3 flex items-center justify-between font-mono text-xs text-black/60">
-          <div className="flex items-center space-x-3">
-            {/* Mark as Studied Toggle */}
+        <div className="border-t border-[#B8B09F]/70 pt-4 flex items-center justify-between font-mono text-xs text-[#5D5649]">
+          <div className="flex items-center space-x-2.5">
             <button
+              type="button"
               onClick={toggleStudied}
-              className={`flex items-center space-x-1.5 py-1 px-3 rounded-[6px] border transition-all cursor-pointer font-mono text-xs ${
+              className={`flex items-center space-x-1.5 py-1 px-3 border transition-colors cursor-pointer font-mono text-[11px] ${
                 isStudied
-                  ? "bg-emerald-50 text-emerald-700 border-emerald-300 font-medium"
-                  : "bg-white/60 border-black/15 text-black/60 hover:text-black hover:border-[#041a24]"
+                  ? "bg-[#2A2F28] text-[#E7E2D6] border-[#2A2F28]"
+                  : "bg-transparent border-[#6E6658]/40 text-[#4A443A] hover:text-[#1A1A18] hover:border-[#1A1A18]"
               }`}
               title={isStudied ? "Mark as unstudied" : "Mark as studied"}
             >
-              <CheckCircle2
-                className={`w-3.5 h-3.5 ${
-                  isStudied ? "text-emerald-600 fill-emerald-100" : "stroke-[1.75]"
-                }`}
-              />
+              <CheckCircle2 className="w-3.5 h-3.5 stroke-[1.5]" />
               <span>{isStudied ? "Studied" : "Mark as studied"}</span>
             </button>
 
-            {/* Share / Copy Link */}
             <button
+              type="button"
               onClick={handleCopyLink}
-              className="flex items-center space-x-1.5 py-1 px-2.5 rounded-[6px] hover:text-black hover:bg-black/5 transition-colors cursor-pointer"
+              className="flex items-center space-x-1.5 py-1 px-2.5 border border-transparent hover:border-[#6E6658]/35 text-[#5D5649] hover:text-[#1A1A18] transition-colors cursor-pointer text-[11px]"
               title="Copy direct link to curriculum guide"
             >
               {copied ? (
                 <>
-                  <Check className="w-3.5 h-3.5 text-emerald-600" />
-                  <span className="text-emerald-700 font-medium">Copied!</span>
+                  <Check className="w-3.5 h-3.5 stroke-[1.5] text-[#2E6A8C]" />
+                  <span className="text-[#1A1A18]">Copied</span>
                 </>
               ) : (
                 <>
-                  <Share2 className="w-3.5 h-3.5 stroke-[1.75]" />
+                  <Share2 className="w-3.5 h-3.5 stroke-[1.5]" />
                   <span>Share</span>
                 </>
               )}
             </button>
           </div>
 
-          <div className="flex items-center space-x-3">
-            {/* Reading Time */}
+          <div className="flex items-center space-x-4">
             {entry.metadata?.read_time && (
-              <span className="hidden sm:inline-flex items-center space-x-1 text-[11px] text-black/40">
-                <Clock className="w-3 h-3" />
+              <span className="hidden sm:inline-flex items-center space-x-1 text-[11px] text-[#5D5649]">
+                <Clock className="w-3 h-3 stroke-[1.5]" />
                 <span>{entry.metadata.read_time}</span>
               </span>
             )}
 
-            {/* Full Syllabus Link */}
             <Link
               href={`/home/courses/${entry.slug}`}
-              className="inline-flex items-center space-x-1 text-black hover:underline font-semibold"
+              className="inline-flex items-center space-x-1 text-[#1A1A18] hover:text-[#2E6A8C] transition-colors text-[11px]"
             >
               <span>Full Syllabus</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
+              <ArrowUpRight className="w-3.5 h-3.5 stroke-[1.5]" />
             </Link>
           </div>
         </div>

@@ -1,8 +1,6 @@
 import React from "react";
 import { Lightbulb } from "lucide-react";
 import { getPublicEntries } from "@/db/data-provider";
-import { EmptyState } from "@/components/ui/empty-state";
-import { Badge } from "@/components/ui/badge";
 import { formatDate } from "@/lib/utils";
 import type { Metadata } from "next";
 
@@ -13,85 +11,82 @@ export const metadata: Metadata = {
 };
 
 export const dynamic = "force-dynamic";
-export const revalidate = 0; // Fresh real-time data from database on every visit
+export const revalidate = 0;
 
 export default async function IdeasPage() {
   const entries = await getPublicEntries({ topicSlug: "ideas" });
 
   return (
-    <div className="space-y-8">
-      {/* Header */}
-      <div className="border-b border-border pb-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h1 className="font-display text-3xl font-medium tracking-tight text-fg">
-              Raw Ideas & Devlogs
-            </h1>
-            <p className="mt-1 text-sm text-fg-muted max-w-xl">
-              Raw thoughts, project concepts, architecture blueprints, and real-time development logs.
-            </p>
-          </div>
-          <div className="font-mono text-xs text-fg-subtle border border-border bg-bg-raised px-3 py-1.5 rounded-[2px] self-start sm:self-auto">
-            {entries.length} LOGS
-          </div>
+    <div className="space-y-10 pb-12">
+      <header className="pt-2 border-b border-[#6E6658]/35 pb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div className="space-y-2.5">
+          <h1 className="font-editorial text-4xl sm:text-5xl font-normal tracking-tight text-[#1A1A18] leading-tight">
+            Ideas &amp; Logs
+          </h1>
+          <p className="text-sm text-[#4A443A] max-w-xl leading-relaxed">
+            Raw thoughts, project concepts, architecture blueprints, and development logs.
+          </p>
         </div>
-      </div>
+        <div className="font-mono text-xs text-[#5D5649] border border-[#6E6658]/35 px-3 py-1.5 self-start sm:self-auto">
+          {entries.length} {entries.length === 1 ? "LOG" : "LOGS"}
+        </div>
+      </header>
 
-      {/* List of Ideas */}
       {entries.length === 0 ? (
-        <EmptyState
-          title="No Ideas Logged"
-          description="There are currently no raw brainstorm entries in the idea vault."
-          icon={<Lightbulb className="w-8 h-8 stroke-[1.25] text-fg-subtle" />}
-        />
+        <div className="border border-dashed border-[#6E6658]/40 bg-[#DFD9CC] p-12 text-center space-y-3">
+          <Lightbulb className="w-7 h-7 stroke-[1.25] text-[#6E6658] mx-auto" />
+          <h3 className="font-editorial text-xl text-[#1A1A18]">No Ideas Logged</h3>
+          <p className="text-xs font-mono text-[#5D5649] max-w-sm mx-auto">
+            There are currently no raw entries in the idea vault.
+          </p>
+        </div>
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-6">
           {entries.map((entry) => (
-            <div
+            <article
               key={entry.id}
-              className="border border-border bg-bg-raised p-6 rounded-[2px] hover:border-[#041a24] transition-colors space-y-3"
+              className="border border-[#6E6658]/35 bg-[#DFD9CC] p-6 sm:p-8 hover:border-[#6E6658] transition-colors space-y-4"
             >
-              <div className="flex items-center justify-between">
-                <div className="flex items-center space-x-2">
-                  <Badge variant="default">IDEA</Badge>
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center space-x-2 font-mono text-[10px] uppercase tracking-[0.14em]">
+                  <span className="border border-[#6E6658]/50 px-2 py-0.5 text-[#1A1A18]">
+                    Idea
+                  </span>
                   {entry.metadata?.status && (
-                    <Badge variant="subtle">{entry.metadata.status}</Badge>
+                    <span className="border border-[#B8B09F] px-2 py-0.5 text-[#5D5649]">
+                      {entry.metadata.status}
+                    </span>
                   )}
                 </div>
-                <span className="font-mono text-[10px] text-fg-subtle">
+                <time className="font-mono text-[11px] text-[#5D5649]">
                   {formatDate(entry.created_at)}
-                </span>
+                </time>
               </div>
 
-              <h3 className="font-display text-xl font-medium text-fg">
+              <h2 className="font-editorial text-2xl sm:text-3xl font-normal text-[#1A1A18] leading-snug">
                 {entry.title}
-              </h3>
+              </h2>
 
               {entry.summary && (
-                <p className="text-sm text-fg-muted leading-relaxed">
+                <p className="text-sm text-[#4A443A] leading-relaxed">
                   {entry.summary}
                 </p>
               )}
 
               {entry.content && (
-                <div className="mt-3 border-t border-border/50 pt-3 text-xs text-fg-subtle font-mono leading-relaxed bg-bg p-3 rounded-[2px] whitespace-pre-line">
+                <div className="border-t border-[#B8B09F]/70 pt-4 text-xs text-[#3E3930] font-mono leading-relaxed bg-[#E7E2D6] border border-[#6E6658]/25 p-4 whitespace-pre-line">
                   {entry.content}
                 </div>
               )}
 
-              {entry.tags && (
-                <div className="flex gap-1.5 pt-1">
+              {entry.tags && entry.tags.length > 0 && (
+                <div className="flex flex-wrap gap-x-3 gap-y-1 pt-1 font-mono text-[11px] text-[#5D5649]">
                   {entry.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="font-mono text-[9px] text-fg-subtle bg-bg border border-border px-1.5 py-0.5 rounded-[2px]"
-                    >
-                      #{tag}
-                    </span>
+                    <span key={tag}>#{tag}</span>
                   ))}
                 </div>
               )}
-            </div>
+            </article>
           ))}
         </div>
       )}
