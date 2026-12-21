@@ -96,7 +96,7 @@ export function HubLayoutClient({
           sidebarCollapsed ? "pl-0" : "lg:pl-56"
         }`}
       >
-        <div className="w-full flex-1 flex justify-center pt-12 sm:pt-16 lg:pt-20 pb-16 px-5 sm:px-8 lg:px-12">
+        <div className="w-full flex-1 flex justify-center pt-10 sm:pt-12 lg:pt-14 pb-16 px-5 sm:px-8 lg:px-12">
           <div className="w-full max-w-6xl flex flex-col xl:flex-row gap-14 xl:gap-16 items-start justify-center">
             {/* Primary Branch Content Stream */}
             <div

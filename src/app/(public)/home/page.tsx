@@ -30,10 +30,10 @@ export default async function HubOverviewPage() {
   const recentEntries = entries.slice(0, 3);
 
   return (
-    <div className="w-full space-y-16 sm:space-y-20">
+    <div className="w-full space-y-11 sm:space-y-12">
       {/* Quiet Welcome Header with Plaster Ma */}
-      <header className="space-y-4 pt-2 sm:pt-4 pb-10 border-b border-[#6E6658]/35">
-        <h1 className="font-editorial text-5xl sm:text-6xl font-normal tracking-tight text-[#1A1A18] leading-[1.08]">
+      <header className="space-y-3 pt-1 pb-6 border-b border-[#6E6658]/35">
+        <h1 className="font-editorial text-4xl sm:text-5xl font-normal tracking-tight text-[#1A1A18] leading-[1.08]">
           Welcome
         </h1>
         <p className="text-sm sm:text-base text-[#4A443A] max-w-xl font-normal leading-relaxed">
@@ -44,7 +44,7 @@ export default async function HubOverviewPage() {
 
       {/* Primary Branch: Featured Project */}
       {featuredApp && (
-        <section className="space-y-5">
+        <section className="space-y-4">
           <div className="flex items-baseline justify-between gap-4">
             <span className="tokonoma-caps text-[11px] text-[#5D5649]">
               Featured Project
@@ -58,7 +58,7 @@ export default async function HubOverviewPage() {
             </Link>
           </div>
 
-          <article className="border border-[#6E6658]/40 bg-[#DFD9CC] p-7 sm:p-10 space-y-6 transition-colors hover:border-[#6E6658]">
+          <article className="border border-[#6E6658]/40 bg-[#DFD9CC] p-6 sm:p-7 space-y-4 transition-colors hover:border-[#6E6658]">
             <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em]">
               <span className="border border-[#6E6658]/45 px-2 py-0.5 text-[#1A1A18]">
                 {featuredApp.version}
@@ -68,25 +68,25 @@ export default async function HubOverviewPage() {
               </span>
             </div>
 
-            <div className="space-y-2.5">
+            <div className="space-y-1.5">
               <Link href={`/home/apps/${featuredApp.slug}`} className="group block">
-                <h2 className="font-editorial text-3xl sm:text-4xl font-normal text-[#1A1A18] group-hover:underline underline-offset-4 decoration-[#6E6658]/60 leading-tight">
+                <h2 className="font-editorial text-3xl sm:text-[34px] font-normal text-[#1A1A18] group-hover:underline underline-offset-4 decoration-[#6E6658]/60 leading-tight">
                   {featuredApp.title}
                 </h2>
               </Link>
-              <p className="text-sm text-[#4A443A] leading-relaxed max-w-2xl">
+              <p className="text-sm text-[#4A443A] leading-relaxed max-w-2xl line-clamp-2">
                 {featuredApp.tagline}
               </p>
             </div>
 
             {featuredApp.carousel_images[0]?.url && (
-              <div className="relative aspect-video sm:aspect-21/9 max-h-[320px] w-full bg-[#D6CFC0] border border-[#6E6658]/30 overflow-hidden p-3 flex items-center justify-center">
+              <div className="relative h-[180px] sm:h-[225px] w-full bg-[#D6CFC0] border border-[#6E6658]/30 overflow-hidden p-2.5 flex items-center justify-center">
                 <Image
                   src={featuredApp.carousel_images[0].url}
                   alt={featuredApp.title}
                   fill
                   sizes="(max-width: 768px) 100vw, 800px"
-                  className="object-contain p-3"
+                  className="object-contain p-2.5"
                   priority
                 />
               </div>
@@ -107,7 +107,7 @@ export default async function HubOverviewPage() {
               </div>
             )}
 
-            <div className="border-t border-[#6E6658]/30 pt-6 flex flex-wrap items-center gap-3">
+            <div className="border-t border-[#6E6658]/30 pt-4 flex flex-wrap items-center gap-3">
               <Link
                 href={`/home/apps/${featuredApp.slug}`}
                 className="inline-flex items-center gap-2.5 h-10 px-6 bg-[#2E6A8C] hover:bg-[#245773] border border-[#2E6A8C] text-[#E7E2D6] tokonoma-caps text-[11px] transition-colors"
