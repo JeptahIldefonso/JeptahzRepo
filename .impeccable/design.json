@@ -1,198 +1,179 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-21T10:47:00Z",
-  "seededFrom": "growth-metamorphosis-branching-ikebana-ma-arrangement",
+  "generatedAt": "2026-12-22T12:00:00Z",
+  "seededFrom": "paper-folds-pleats-deployable-curved-crease-shell",
   "title": "Design System: JeptahzRepo Public Archive",
   "extensions": {
     "colorMeta": {
-      "plaster": {
+      "paper": {
         "role": "neutral",
-        "displayName": "Plaster",
-        "canonical": "#E7E2D6",
-        "tonalRamp": ["#2A2925", "#47443D", "#686459", "#8A8476", "#ABA596", "#C9C3B4", "#DFD9CC", "#F2EFE7"]
+        "displayName": "Cotton Paper",
+        "canonical": "#F2EFE6",
+        "tonalRamp": ["#1C1C1C", "#3D3A34", "#5C574C", "#7F7A6D", "#A8A8A8", "#C9C5B9", "#E7E2D4", "#F2EFE6"]
       },
-      "plaster-deep": {
+      "lift": {
         "role": "neutral",
-        "displayName": "Plaster Deep",
-        "canonical": "#DFD9CC",
-        "tonalRamp": ["#262420", "#423F38", "#615C52", "#827C6F", "#A39C8E", "#C1BAAB", "#DFD9CC", "#EEEAE1"]
+        "displayName": "Plate Lift",
+        "canonical": "#FBFAF6",
+        "tonalRamp": ["#1E1C18", "#403C34", "#615C4F", "#86806F", "#B0AA99", "#D5D0C3", "#E7E2D4", "#FBFAF6"]
       },
-      "plaster-recessed": {
+      "shade": {
         "role": "neutral",
-        "displayName": "Plaster Recessed",
-        "canonical": "#D6CFC0",
-        "tonalRamp": ["#24221E", "#3F3B34", "#5C574D", "#7C7568", "#9C9486", "#B9B1A2", "#D6CFC0", "#E9E4D9"]
+        "displayName": "Mat Shade",
+        "canonical": "#E7E2D4",
+        "tonalRamp": ["#1E1C18", "#3D3A34", "#5C574C", "#7E7869", "#A39D8D", "#C6C0B0", "#E7E2D4", "#F5F2EA"]
       },
-      "earth-ash": {
+      "graphite": {
         "role": "neutral",
-        "displayName": "Earth Ash",
-        "canonical": "#B8B09F",
-        "tonalRamp": ["#22201C", "#3A3730", "#555046", "#736D60", "#948C7D", "#B8B09F", "#D5CFC3", "#ECE9E2"]
+        "displayName": "Graphite",
+        "canonical": "#6A6A6A",
+        "tonalRamp": ["#141414", "#262626", "#444444", "#6A6A6A", "#8E8E8E", "#B2B2B2", "#D3D3D3", "#EEEEEE"]
       },
-      "weathered-pine": {
+      "graphite-soft": {
         "role": "neutral",
-        "displayName": "Weathered Pine",
-        "canonical": "#6E6658",
-        "tonalRamp": ["#1E1C18", "#35312A", "#4F493F", "#6E6658", "#8D8475", "#AEA698", "#CFC9BE", "#EAE7E0"]
+        "displayName": "Soft Graphite",
+        "canonical": "#A8A8A8",
+        "tonalRamp": ["#333333", "#4F4F4F", "#707070", "#8D8D8D", "#A8A8A8", "#C2C2C2", "#DBDBDB", "#F0F0F0"]
       },
-      "pine-text": {
-        "role": "neutral",
-        "displayName": "Pine Text",
-        "canonical": "#5D5649",
-        "tonalRamp": ["#1B1915", "#2F2B25", "#464037", "#5D5649", "#7C7466", "#9E9789", "#C5C0B5", "#E6E3DC"]
+      "charcoal": {
+        "role": "primary",
+        "displayName": "Charcoal Crease",
+        "canonical": "#1C1C1C",
+        "tonalRamp": ["#0E0E0E", "#1C1C1C", "#2E2E2E", "#3A3A3A", "#555555", "#7A7A7A", "#A0A0A0", "#CFCFCF"]
       },
-      "pine-body": {
-        "role": "neutral",
-        "displayName": "Pine Body",
-        "canonical": "#4A443A",
-        "tonalRamp": ["#171512", "#28251F", "#3B362E", "#4A443A", "#6A6356", "#8F887B", "#BCB7AC", "#E3E0D9"]
+      "charcoal-deep": {
+        "role": "primary",
+        "displayName": "Crease Deep",
+        "canonical": "#151515",
+        "tonalRamp": ["#0A0A0A", "#151515", "#242424", "#333333", "#4A4A4A", "#6E6E6E", "#969696", "#C7C7C7"]
       },
       "ink": {
         "role": "neutral",
-        "displayName": "Ink",
-        "canonical": "#1A1A18",
-        "tonalRamp": ["#0D0D0C", "#1A1A18", "#30302C", "#4C4C46", "#6E6E66", "#96968D", "#C2C2BA", "#E7E7E2"]
+        "displayName": "Soft Black Ink",
+        "canonical": "#242320",
+        "tonalRamp": ["#121211", "#242320", "#383632", "#4B473E", "#5C574C", "#807B6E", "#ABA596", "#D2CDC0"]
       },
-      "iris-blue": {
-        "role": "primary",
-        "displayName": "Iris Blue",
-        "canonical": "#2E6A8C",
-        "tonalRamp": ["#102531", "#1B3F54", "#245773", "#2E6A8C", "#4A85A6", "#74A5BF", "#A5C6D8", "#DAE8F0"]
-      },
-      "iris-blue-hover": {
-        "role": "primary",
-        "displayName": "Iris Blue Deep",
-        "canonical": "#245773",
-        "tonalRamp": ["#0D1F2A", "#163547", "#245773", "#316F91", "#4F89A8", "#79A7C0", "#A9C8D9", "#DCE9F0"]
-      },
-      "bronze-vessel": {
+      "body": {
         "role": "neutral",
-        "displayName": "Bronze Vessel",
-        "canonical": "#2A2F28",
-        "tonalRamp": ["#141713", "#222620", "#2A2F28", "#42493F", "#60695C", "#838C7F", "#B0B7AC", "#DFE2DD"]
+        "displayName": "Body Ink",
+        "canonical": "#4B473E",
+        "tonalRamp": ["#1B1A16", "#302E29", "#3E3B34", "#4B473E", "#686255", "#8E8777", "#B8B2A3", "#DDD8CB"]
       },
-      "bronze-deep": {
+      "quiet": {
         "role": "neutral",
-        "displayName": "Bronze Deep",
-        "canonical": "#222620",
-        "tonalRamp": ["#111310", "#222620", "#333930", "#4A5246", "#677063", "#8B9387", "#B6BCB3", "#E2E4E0"]
+        "displayName": "Quiet Annotation",
+        "canonical": "#5C574C",
+        "tonalRamp": ["#1D1C18", "#35322C", "#49443C", "#5C574C", "#7A7465", "#9E9888", "#C6C1B2", "#E6E2D8"]
       },
-      "bronze-muted": {
+      "spine-muted": {
         "role": "neutral",
-        "displayName": "Bronze Muted",
-        "canonical": "#C5BEB0",
-        "tonalRamp": ["#24221F", "#3D3A34", "#59554C", "#797468", "#9E9789", "#C5BEB0", "#DED9CE", "#F1EFE9"]
+        "displayName": "Spine Muted",
+        "canonical": "#C9C5B9",
+        "tonalRamp": ["#26241F", "#423F38", "#605C52", "#807B6E", "#A29D8F", "#C9C5B9", "#E0DCD2", "#F5F2EB"]
       }
     },
     "typographyMeta": {
-      "display": { "displayName": "Display", "purpose": "Primary route headings (Welcome, Projects, Notes & Docs)." },
+      "display": { "displayName": "Display", "purpose": "Primary route headings and the preserved Welcome header." },
       "headline": { "displayName": "Headline", "purpose": "Featured project titles and detail-page primary titles." },
-      "title": { "displayName": "Title", "purpose": "Feed post headlines, recent rows, and Changelog header." },
-      "body": { "displayName": "Body", "purpose": "Reading prose and descriptions." },
-      "caps": { "displayName": "Supporting Caps", "purpose": "Letter-spaced uppercase nav items, section labels, and button captions." },
-      "mono": { "displayName": "Mono Index", "purpose": "Dates, versions, counts, file sizes, and keyboard hints." }
+      "title": { "displayName": "Title", "purpose": "Feed post headlines, recent rows, project card titles, and Ridge Log header." },
+      "body": { "displayName": "Body", "purpose": "Reading prose, summaries, and descriptions." },
+      "note": { "displayName": "Plate Note", "purpose": "Inclined Newsreader italic annotations, figure captions, and in-diagram labels." },
+      "caps": { "displayName": "Supporting Caps", "purpose": "Sheet labels, navigation items, button captions, and plate tags." },
+      "mono": { "displayName": "Mono Figures", "purpose": "Plate numbers, dates, versions, readouts, file sizes, and keyboard hints." }
     },
     "shadows": [
-      { "name": "none", "value": "none", "purpose": "Flat tokonoma surface architecture; zero drop shadows across public routes." }
+      { "name": "plate", "value": "inset 0 1px 0 rgba(251,250,246,.95), 0 1px 0 rgba(28,28,28,.04), 0 18px 32px -28px rgba(28,28,28,.55), 0 3px 8px -6px rgba(28,28,28,.22)", "purpose": "Mounted paper plates lifting off the cream sheet." },
+      { "name": "plate-hover", "value": "translateY(-2px) + 0 26px 38px -30px rgba(28,28,28,.6)", "purpose": "Subtle lift on hover for project plates." },
+      { "name": "spine-edge", "value": "18px linear gradient to rgba(0,0,0,.38)", "purpose": "Inner crease shadow on the charcoal spine edge." },
+      { "name": "modal", "value": "0 28px 60px -30px rgba(28,28,28,.65)", "purpose": "Folded-corner modal elevation." }
     ],
     "motion": [
-      { "name": "color-transition", "value": "150ms cubic-bezier(0.4, 0, 0.2, 1)", "purpose": "Quiet border, ink, and button hover feedback." },
-      { "name": "sidebar-collapse", "value": "300ms cubic-bezier(0.4, 0, 0.2, 1)", "purpose": "Desktop bronze vessel collapse and main column padding shift." },
-      { "name": "reduced-motion", "value": "0.01ms", "purpose": "Flattens all transitions and animations when prefers-reduced-motion: reduce is active." }
+      { "name": "control-transition", "value": "120-150ms ease", "purpose": "Border, ink, and capsule hover feedback." },
+      { "name": "plate-lift", "value": "220ms ease", "purpose": "Plate hover translation and shadow growth." },
+      { "name": "spine-collapse", "value": "300ms ease", "purpose": "Desktop crease spine collapse and main column padding shift." },
+      { "name": "reduced-motion", "value": "0.01ms", "purpose": "Flattens transitions/animations and disables hover lift under prefers-reduced-motion: reduce." }
     ],
     "breakpoints": [
       { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
       { "name": "lg", "value": "1024px" },
       { "name": "xl", "value": "1280px" }
     ]
   },
   "components": [
     {
-      "name": "Primary Button",
-      "kind": "button",
-      "refersTo": "button-primary",
-      "description": "Single iris blue action button (at most once per viewport).",
-      "html": "<button class=\"ds-btn-primary\"><span>View Project</span><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg></button>",
-      "css": ".ds-btn-primary { display: inline-flex; align-items: center; gap: 10px; height: 40px; padding: 0 24px; background: #2E6A8C; color: #E7E2D6; border: 1px solid #2E6A8C; border-radius: 0; font-family: Geist, system-ui, sans-serif; font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; cursor: pointer; transition: background 150ms ease; } .ds-btn-primary:hover { background: #245773; } .ds-btn-primary:focus-visible { outline: 1.5px solid #2E6A8C; outline-offset: 2px; }"
+      "name": "Curved Crease Top Nav Item",
+      "kind": "navigation",
+      "description": "Numbered italic-serif link along the top sweeping compass arc. Active state renders a charcoal compass-arc underline.",
+      "html": "<a href=\"/home\" aria-current=\"page\" class=\"crease-nav-link\"><span>01</span><em>Home</em></a>",
+      "css": ".crease-nav-link { position: relative; display: inline-flex; align-items: baseline; gap: 6px; padding-bottom: 6px; color: #5C574C; text-decoration: none; } .crease-nav-link[aria-current=page] { color: #1C1C1C; border-bottom: 1.5px solid #1C1C1C; } .crease-nav-link:focus-visible { outline: 2px solid #1C1C1C; outline-offset: 2px; }"
     },
     {
-      "name": "Secondary Outline Button",
+      "name": "Primary Capsule Button",
       "kind": "button",
-      "refersTo": "button-secondary",
-      "description": "Quiet hairline secondary action button on plaster surfaces.",
-      "html": "<button class=\"ds-btn-secondary\">GitHub</button>",
-      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 20px; background: transparent; color: #1A1A18; border: 1px solid rgba(110,102,88,0.55); border-radius: 0; font-family: Geist, system-ui, sans-serif; font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; cursor: pointer; transition: background 150ms ease, border-color 150ms ease; } .ds-btn-secondary:hover { background: #D6CFC0; border-color: #1A1A18; } .ds-btn-secondary:focus-visible { outline: 1.5px solid #2E6A8C; outline-offset: 2px; }"
+      "description": "Solid charcoal capsule for the primary disclosure action on a plate (Project Details, Download, Open).",
+      "html": "<button class=\"ds-btn-primary\"><span>Project Details</span></button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; gap: 10px; height: 40px; padding: 0 24px; background: #1C1C1C; color: #F2EFE6; border: 1px solid #1C1C1C; border-radius: 999px; letter-spacing: 0.18em; text-transform: uppercase; font-size: 10px; cursor: pointer; transition: background 150ms ease; } .ds-btn-primary:hover { background: #3A3A3A; } .ds-btn-primary:focus-visible { outline: 2px solid #1C1C1C; outline-offset: 2px; }"
     },
     {
-      "name": "Alcove Card",
+      "name": "Secondary Capsule Button",
+      "kind": "button",
+      "description": "Outline capsule for secondary actions (GitHub, filter chips, Lock/Invert, Mark as read).",
+      "html": "<button class=\"crease-capsule\">GitHub</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 18px; background: transparent; color: #242320; border: 1px solid rgba(106,106,106,.55); border-radius: 999px; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; } .ds-btn-secondary:hover { border-color: #1C1C1C; background: #E7E2D4; }"
+    },
+    {
+      "name": "Registered Plate",
       "kind": "card",
-      "refersTo": "card-alcove",
-      "description": "Flat recessed plaster frame used for featured projects, posts, and notices.",
-      "html": "<article class=\"ds-alcove\"><div class=\"ds-alcove-meta\">V1.0.0</div><h3 class=\"ds-alcove-title\">VibeAlarm</h3><p class=\"ds-alcove-body\">Lightweight offline desktop utility.</p></article>",
-      "css": ".ds-alcove { background: #DFD9CC; color: #1A1A18; border: 1px solid rgba(110,102,88,0.4); border-radius: 0; padding: 28px; transition: border-color 150ms ease; } .ds-alcove:hover { border-color: #6E6658; } .ds-alcove-meta { display: inline-block; border: 1px solid rgba(110,102,88,0.45); padding: 2px 8px; font-family: 'Geist Mono', monospace; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; margin-bottom: 16px; } .ds-alcove-title { font-family: 'Kaisei Opti', Georgia, serif; font-weight: 400; font-size: 28px; line-height: 1.2; margin: 0 0 8px; } .ds-alcove-body { font-family: Geist, system-ui, sans-serif; font-size: 14px; color: #4A443A; margin: 0; line-height: 1.6; }"
+      "description": "Mounted paper surface with graphite hairline, soft fold shadow, optional folded corner, and plate annotation.",
+      "html": "<article class=\"crease-plate crease-fold-corner\"><span class=\"crease-caps\">Plate 01</span><h2 class=\"font-editorial\">Title</h2></article>",
+      "css": ".crease-plate { position: relative; background: #FBFAF6; border: 1px solid rgba(106,106,106,.36); box-shadow: inset 0 1px 0 rgba(251,250,246,.95), 0 1px 0 rgba(28,28,28,.04), 0 18px 32px -28px rgba(28,28,28,.55), 0 3px 8px -6px rgba(28,28,28,.22); } .crease-fold-corner::before { content: ''; position: absolute; top: -1px; right: -1px; width: 38px; height: 38px; background: linear-gradient(225deg, #F2EFE6 0 49.4%, rgba(106,106,106,.55) 49.4% 50%, #FBFAF6 50%); }"
     },
     {
-      "name": "Search Input",
-      "kind": "input",
-      "refersTo": "input-search",
-      "description": "Flat filter search field on plaster views.",
-      "html": "<div class=\"ds-search\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/></svg><input type=\"text\" placeholder=\"Search notes, tags...\" /></div>",
-      "css": ".ds-search { display: flex; align-items: center; gap: 10px; background: #DFD9CC; border: 1px solid rgba(110,102,88,0.4); padding: 8px 12px; color: #5D5649; border-radius: 0; } .ds-search:focus-within { border-color: #2E6A8C; } .ds-search input { border: none; background: transparent; color: #1A1A18; font-family: 'Geist Mono', monospace; font-size: 12px; width: 100%; outline: none; }"
+      "name": "Crease Compare Figure",
+      "kind": "figure",
+      "description": "Signature interaction on the featured plate: paired Plan and Section SVG views driven by presets Flat/Curving/Stable/Buckled/Reversed plus Bend slider, Invert, and Lock.",
+      "html": "<section aria-labelledby=\"crease-title\"><div class=\"grid grid-cols-2\"><figure>Plan</figure><figure>Section</figure></div><p aria-live=\"polite\">Curving · bend 52 · upright · open</p><input type=\"range\" min=\"0\" max=\"100\" /></section>",
+      "css": ".crease-range { appearance: none; height: 20px; background: transparent; } .crease-range::-webkit-slider-runnable-track { height: 3px; border-radius: 999px; background: linear-gradient(90deg,#1C1C1C,#6A6A6A); } .crease-range::-webkit-slider-thumb { appearance: none; margin-top: -5.5px; width: 14px; height: 14px; border-radius: 999px; background: #1C1C1C; border: 2px solid #FBFAF6; box-shadow: 0 0 0 1px #6A6A6A; } .crease-range:focus-visible { outline: 2px solid #1C1C1C; outline-offset: 4px; } .crease-range:disabled { opacity: .45; }"
     },
     {
-      "name": "Bronze Vessel Nav Item",
-      "kind": "nav",
-      "refersTo": "nav-vessel",
-      "description": "Sidebar navigation row with Iris Blue square active marker.",
-      "html": "<nav class=\"ds-vessel\"><a class=\"ds-vessel-link is-active\" href=\"#\"><span class=\"ds-dot\"></span>Home</a><a class=\"ds-vessel-link\" href=\"#\"><span class=\"ds-dot\"></span>Projects</a></nav>",
-      "css": ".ds-vessel { background: #2A2F28; padding: 16px 24px; width: 224px; display: flex; flex-direction: column; gap: 4px; } .ds-vessel-link { display: flex; align-items: center; gap: 10px; padding: 10px 0; color: #C5BEB0; text-decoration: none; font-family: Geist, system-ui, sans-serif; font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; transition: color 150ms ease; } .ds-vessel-link:hover, .ds-vessel-link.is-active { color: #E7E2D6; } .ds-dot { width: 6px; height: 6px; background: transparent; flex-shrink: 0; } .ds-vessel-link.is-active .ds-dot { background: #2E6A8C; }"
+      "name": "Mobile Index Top Sheet",
+      "kind": "navigation",
+      "description": "Full-width cream paper sheet unfolding from the top header below 768px with focus trap and Escape close.",
+      "html": "<div role=\"dialog\" aria-modal=\"true\" class=\"ds-top-sheet\"><button>Close</button><nav>01 Home … 05 Helpful Links</nav></div>",
+      "css": ".ds-top-sheet { background: #F2EFE6; border-bottom: 1px solid rgba(28,28,28,0.4); box-shadow: 0 24px 48px -28px rgba(28,28,28,0.55); padding: 16px 20px; }"
     }
   ],
   "narrative": {
-    "northStar": "The Tokonoma Reading Archive",
-    "overview": "JeptahzRepo's public presentation layer translates the world growth-metamorphosis-branching-ikebana-ma-arrangement into an atmosphere-tier archive shell. Rather than decorating the screen with dashboard widgets, gradients, or hero illustrations, the system treats open plaster as active space (ma) and lets each column perform one structural role: the dark bronze sidebar acts as the grounding vessel (suiban), the center column carries the primary reading branch (welcome heading, featured project, and archive streams), and the right rail holds the lower-weight secondary stem (notice banner and changelog timeline). Every token is strictly scoped inside .tokonoma-shell (with html:has(.tokonoma-shell) and .tokonoma-modal for Radix portals) so /admin and /login retain their original styling untouched.",
+    "northStar": "One Sheet Held by a Crease",
+    "overview": "JeptahzRepo's public presentation layer translates the pinned world paper-folds-pleats-deployable-curved-crease-shell into an archive built from one continuous cream sheet, a sweeping curved-crease top header, and registered paper plates. Navigation runs horizontally along a single compass arc at the top with five numbered italic-serif links (01 Home through 05 Helpful Links) and unfolds into a full-width cream top sheet on mobile. The reading column lifts out of the paper as numbered plates and figures, while the right rail serves as the Ridge Log. Every token is scoped inside .crease-shell (plus html:has(.crease-shell) and .crease-modal) so the root / intro, /admin, and /login keep their original styling.",
     "keyCharacteristics": [
-      "Plaster ground (#E7E2D6) paired with recessed plaster surfaces (#DFD9CC, #D6CFC0) and zero pure white.",
-      "Grounding dark bronze vessel sidebar (#2A2F28) with high-contrast plaster and ash navigation text.",
-      "Strict Iris Blue (#2E6A8C) restraint: at most one or two marks per viewport (the primary action and the active navigation square).",
-      "Upright Kaisei Opti display serif paired with Geist body prose, Geist Mono indices, and letter-spaced uppercase supporting labels.",
-      "Razor-sharp 0px corners, hairline structural rules, and zero elevation shadows."
+      "Cotton paper (#F2EFE6) ground with lifted plates (#FBFAF6) and mat shade (#E7E2D4); no pure white.",
+      "Single Curved Crease top header carrying five numbered destinations (Home, Notes & Docs, Courses, Ideas & Logs, Helpful Links) with compass-arc active markers and a mobile Index top sheet.",
+      "Graphite (#6A6A6A) and soft graphite (#A8A8A8) 1px hairlines, arc strokes, and soft fold shadows.",
+      "Upright Kaisei Opti display headings, Newsreader italic plate annotations, Geist body copy, Geist Mono figures.",
+      "Capsule controls (999px), 2px plate corners, folded-corner feature plate, fine pencil/cotton texture.",
+      "Crease Compare on the featured project with Flat/Curving/Stable/Buckled/Reversed states, bend, invert, lock, and paired plan/section views on every breakpoint."
     ],
     "rules": [
-      {
-        "name": "The Two-Mark Iris Rule",
-        "section": "colors",
-        "body": "Iris Blue (#2E6A8C) appears at most once or twice per viewport—typically the single primary action button and the active navigation marker. Secondary actions, tags, filters, and changelog indicators stay in weathered pine, bronze, and ink."
-      },
-      {
-        "name": "The No-Pure-White Rule",
-        "section": "colors",
-        "body": "Plaster (#E7E2D6) is the lightest surface on every public route. Cards, inputs, modals, hover states, and media plates step downward into #DFD9CC and #D6CFC0 rather than brightening to #FFFFFF."
-      },
-      {
-        "name": "The Scoped Isolation Rule",
-        "section": "colors",
-        "body": "Public tokonoma variables live exclusively inside .tokonoma-shell, html:has(.tokonoma-shell), and .tokonoma-modal. Global :root tokens remain unchanged so /admin and /login are never restyled."
-      },
-      {
-        "name": "The Upright Serif Rule",
-        "section": "typography",
-        "body": "Display headings render upright at weight 400 (font-style: normal; font-weight: 400). Italicized serif wordmarks and bold display weights are intentionally retired on public routes."
-      }
+      { "name": "The Cotton Ground Rule", "section": "colors", "body": "Paper (#F2EFE6) stays the field; plates lift only to #FBFAF6. Pure white never appears, and the gray stays warm rather than drifting blue." },
+      { "name": "The Two-Mark Charcoal Rule", "section": "colors", "body": "Solid charcoal marks the active nav arc, the single primary action, and the active crease state; everything else stays hairline graphite." },
+      { "name": "The Scoped Isolation Rule", "section": "colors", "body": "Public crease variables live exclusively inside .crease-shell, html:has(.crease-shell), .crease-spine, and .crease-modal. The root / intro, /admin, and /login are never restyled." },
+      { "name": "The Inclined Note Rule", "section": "typography", "body": "Italic Newsreader is reserved for plate annotations, figure captions, and in-figure labels; display headings stay upright Kaisei Opti at weight 400." }
     ],
     "dos": [
-      "Do keep every public-surface token inside .tokonoma-shell, html:has(.tokonoma-shell), and .tokonoma-modal so /admin and /login stay isolated.",
-      "Do reserve Iris Blue (#2E6A8C) for at most one or two marks per viewport (primary CTA and active nav square).",
-      "Do preserve 0px corners and 1px weathered-pine/ash hairline dividers across all public controls, cards, and modals.",
-      "Do collapse the right changelog rail cleanly below the center stream on viewports narrower than 1280px.",
-      "Do keep Kaisei Opti headings upright at weight 400 and pair small body text with #4A443A / #5D5649 for WCAG AA contrast on plaster."
+      "Do keep every public-surface token scoped to .crease-shell, .crease-spine, .crease-modal, and html:has(.crease-shell) so the root intro, /admin, and /login stay untouched.",
+      "Do preserve the /home Welcome heading and subtitle copy as the first content block.",
+      "Do register cards and entries as plates/figures with real numbering (Sheet, Plate, Fig., R.) and clip decorative arcs so no viewport scrolls horizontally.",
+      "Do keep controls keyboard-accessible with visible focus outlines and honor prefers-reduced-motion.",
+      "Do collapse the Ridge Log into a labeled, collapsible registered band below 1280px and keep plan/section paired on small screens."
     ],
     "donts": [
-      "Don't introduce pure white (#FFFFFF), drop shadows, gradients, backdrop-blur glass cards, or rounded pill buttons on public routes.",
-      "Don't add eyebrow kickers above headings, fake status metrics, or decorative hero artwork into the plaster ma.",
-      "Don't re-color tags, categories, pinned indicators, or attachment icons with pastel utility colors (sky, emerald, rose, purple, amber).",
-      "Don't implement literal stem-simulator controls (trim, rotate, place, time-scrub) in the archive interface.",
-      "Don't omit .tokonoma-modal on Radix portals launched from public routes."
+      "Don't introduce neon, glassmorphism, backdrop blur, pure white, gradient text, or stock dashboard chrome.",
+      "Don't invent projects, metrics, changelog entries, or routes; all figures read from live data.",
+      "Don't let decorative arcs or oversized SVGs extend scroll width; clip arc fields to their section.",
+      "Don't re-theme the root gateway or admin/login surfaces with .crease-* styling.",
+      "Don't drop the paired plan/section views or the crease-compare lock/invert states on mobile."
     ]
   }
 }

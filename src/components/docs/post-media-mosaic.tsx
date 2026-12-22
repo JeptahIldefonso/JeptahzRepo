@@ -71,7 +71,7 @@ export function PostMediaMosaic({ media, postTitle }: PostMediaMosaicProps) {
       {count === 1 && (
         <div
           onClick={() => setActiveIdx(0)}
-          className="group relative overflow-hidden border border-[#6E6658]/35 bg-[#D6CFC0] cursor-zoom-in flex items-center justify-center"
+          className="group relative overflow-hidden border border-[#6A6A6A]/35 bg-[#E7E2D4] cursor-zoom-in flex items-center justify-center"
         >
           <img
             src={images[0].url}
@@ -86,18 +86,18 @@ export function PostMediaMosaic({ media, postTitle }: PostMediaMosaicProps) {
               type="button"
               onClick={(e) => downloadImage(images[0].url, 0, e)}
               title="Download HD Photo"
-              className="px-2 py-1 bg-[#2A2F28]/90 hover:bg-[#1A1A18] text-[#E7E2D6] border border-[#B8B09F]/30 text-[10px] font-mono flex items-center space-x-1 cursor-pointer"
+              className="px-2 py-1 bg-[#1C1C1C]/90 hover:bg-[#242320] text-[#F2EFE6] border border-[#A8A8A8]/30 text-[10px] font-mono flex items-center space-x-1 cursor-pointer"
             >
               <Download className="w-3 h-3 stroke-[1.5]" />
               <span>HD</span>
             </button>
-            <div className="p-1.5 bg-[#2A2F28]/90 text-[#E7E2D6] border border-[#B8B09F]/30">
+            <div className="p-1.5 bg-[#1C1C1C]/90 text-[#F2EFE6] border border-[#A8A8A8]/30">
               <ZoomIn className="w-3 h-3 stroke-[1.5]" />
             </div>
           </div>
 
           {images[0].caption && (
-            <div className="absolute bottom-0 inset-x-0 bg-[#1A1A18]/80 px-3 py-2 text-[#E7E2D6] font-mono text-[11px] truncate">
+            <div className="absolute bottom-0 inset-x-0 bg-[#242320]/80 px-3 py-2 text-[#F2EFE6] font-mono text-[11px] truncate">
               {images[0].caption}
             </div>
           )}
@@ -105,12 +105,12 @@ export function PostMediaMosaic({ media, postTitle }: PostMediaMosaicProps) {
       )}
 
       {count === 2 && (
-        <div className="grid grid-cols-2 gap-1.5 overflow-hidden border border-[#6E6658]/35 bg-[#6E6658]/20">
+        <div className="grid grid-cols-2 gap-1.5 overflow-hidden border border-[#6A6A6A]/35 bg-[#6A6A6A]/20">
           {images.map((img, idx) => (
             <div
               key={img.id || idx}
               onClick={() => setActiveIdx(idx)}
-              className="group relative h-60 sm:h-72 overflow-hidden bg-[#D6CFC0] cursor-zoom-in"
+              className="group relative h-60 sm:h-72 overflow-hidden bg-[#E7E2D4] cursor-zoom-in"
             >
               <img
                 src={img.url}
@@ -124,7 +124,7 @@ export function PostMediaMosaic({ media, postTitle }: PostMediaMosaicProps) {
                   type="button"
                   onClick={(e) => downloadImage(img.url, idx, e)}
                   title="Download HD Photo"
-                  className="px-2 py-1 bg-[#2A2F28]/90 hover:bg-[#1A1A18] text-[#E7E2D6] border border-[#B8B09F]/30 text-[10px] font-mono flex items-center space-x-1 cursor-pointer"
+                  className="px-2 py-1 bg-[#1C1C1C]/90 hover:bg-[#242320] text-[#F2EFE6] border border-[#A8A8A8]/30 text-[10px] font-mono flex items-center space-x-1 cursor-pointer"
                 >
                   <Download className="w-3 h-3 stroke-[1.5]" />
                   <span>HD</span>
@@ -136,10 +136,10 @@ export function PostMediaMosaic({ media, postTitle }: PostMediaMosaicProps) {
       )}
 
       {count === 3 && (
-        <div className="grid grid-cols-3 gap-1.5 overflow-hidden border border-[#6E6658]/35 bg-[#6E6658]/20 h-72 sm:h-80">
+        <div className="grid grid-cols-3 gap-1.5 overflow-hidden border border-[#6A6A6A]/35 bg-[#6A6A6A]/20 h-72 sm:h-80">
           <div
             onClick={() => setActiveIdx(0)}
-            className="group relative col-span-2 h-full overflow-hidden bg-[#D6CFC0] cursor-zoom-in"
+            className="group relative col-span-2 h-full overflow-hidden bg-[#E7E2D4] cursor-zoom-in"
           >
             <img
               src={images[0].url}
@@ -153,7 +153,7 @@ export function PostMediaMosaic({ media, postTitle }: PostMediaMosaicProps) {
                 type="button"
                 onClick={(e) => downloadImage(images[0].url, 0, e)}
                 title="Download HD Photo"
-                className="px-2 py-1 bg-[#2A2F28]/90 hover:bg-[#1A1A18] text-[#E7E2D6] border border-[#B8B09F]/30 text-[10px] font-mono flex items-center space-x-1 cursor-pointer"
+                className="px-2 py-1 bg-[#1C1C1C]/90 hover:bg-[#242320] text-[#F2EFE6] border border-[#A8A8A8]/30 text-[10px] font-mono flex items-center space-x-1 cursor-pointer"
               >
                 <Download className="w-3 h-3 stroke-[1.5]" />
                 <span>HD</span>
@@ -168,7 +168,7 @@ export function PostMediaMosaic({ media, postTitle }: PostMediaMosaicProps) {
                 <div
                   key={img.id || realIdx}
                   onClick={() => setActiveIdx(realIdx)}
-                  className="group relative h-full overflow-hidden bg-[#D6CFC0] cursor-zoom-in"
+                  className="group relative h-full overflow-hidden bg-[#E7E2D4] cursor-zoom-in"
                 >
                   <img
                     src={img.url}
@@ -182,7 +182,7 @@ export function PostMediaMosaic({ media, postTitle }: PostMediaMosaicProps) {
                       type="button"
                       onClick={(e) => downloadImage(img.url, realIdx, e)}
                       title="Download HD Photo"
-                      className="p-1 bg-[#2A2F28]/90 hover:bg-[#1A1A18] text-[#E7E2D6] border border-[#B8B09F]/30 cursor-pointer"
+                      className="p-1 bg-[#1C1C1C]/90 hover:bg-[#242320] text-[#F2EFE6] border border-[#A8A8A8]/30 cursor-pointer"
                     >
                       <Download className="w-3 h-3 stroke-[1.5]" />
                     </button>
@@ -195,14 +195,14 @@ export function PostMediaMosaic({ media, postTitle }: PostMediaMosaicProps) {
       )}
 
       {count >= 4 && (
-        <div className="grid grid-cols-2 gap-1.5 overflow-hidden border border-[#6E6658]/35 bg-[#6E6658]/20 h-72 sm:h-80">
+        <div className="grid grid-cols-2 gap-1.5 overflow-hidden border border-[#6A6A6A]/35 bg-[#6A6A6A]/20 h-72 sm:h-80">
           {images.slice(0, 4).map((img, idx) => {
             const isLast = idx === 3 && count > 4;
             return (
               <div
                 key={img.id || idx}
                 onClick={() => setActiveIdx(idx)}
-                className="group relative h-full overflow-hidden bg-[#D6CFC0] cursor-zoom-in"
+                className="group relative h-full overflow-hidden bg-[#E7E2D4] cursor-zoom-in"
               >
                 <img
                   src={img.url}
@@ -213,7 +213,7 @@ export function PostMediaMosaic({ media, postTitle }: PostMediaMosaicProps) {
                 />
 
                 {isLast && (
-                  <div className="absolute inset-0 bg-[#1A1A18]/65 flex items-center justify-center text-[#E7E2D6] font-mono text-xl">
+                  <div className="absolute inset-0 bg-[#242320]/65 flex items-center justify-center text-[#F2EFE6] font-mono text-xl">
                     +{count - 3}
                   </div>
                 )}
@@ -224,7 +224,7 @@ export function PostMediaMosaic({ media, postTitle }: PostMediaMosaicProps) {
                       type="button"
                       onClick={(e) => downloadImage(img.url, idx, e)}
                       title="Download HD Photo"
-                      className="p-1.5 bg-[#2A2F28]/90 hover:bg-[#1A1A18] text-[#E7E2D6] border border-[#B8B09F]/30 cursor-pointer"
+                      className="p-1.5 bg-[#1C1C1C]/90 hover:bg-[#242320] text-[#F2EFE6] border border-[#A8A8A8]/30 cursor-pointer"
                     >
                       <Download className="w-3 h-3 stroke-[1.5]" />
                     </button>
@@ -241,16 +241,16 @@ export function PostMediaMosaic({ media, postTitle }: PostMediaMosaicProps) {
           role="dialog"
           aria-modal="true"
           onClick={() => setActiveIdx(null)}
-          className="fixed inset-0 z-50 flex flex-col items-center justify-between bg-[#1A1A18]/95 p-4 sm:p-6 cursor-zoom-out select-none"
+          className="fixed inset-0 z-50 flex flex-col items-center justify-between bg-[#242320]/95 p-4 sm:p-6 cursor-zoom-out select-none"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-5xl flex items-center justify-between text-[#E7E2D6] font-mono text-xs pb-3 border-b border-[#B8B09F]/25"
+            className="w-full max-w-5xl flex items-center justify-between text-[#F2EFE6] font-mono text-xs pb-3 border-b border-[#A8A8A8]/25"
           >
             <div className="flex items-center space-x-2 truncate max-w-md">
               <span className="truncate">{postTitle}</span>
-              <span className="text-[#B8B09F]/50">/</span>
-              <span className="text-[#B8B09F] text-[11px]">
+              <span className="text-[#A8A8A8]/50">/</span>
+              <span className="text-[#A8A8A8] text-[11px]">
                 {activeIdx + 1} / {count}
               </span>
             </div>
@@ -259,7 +259,7 @@ export function PostMediaMosaic({ media, postTitle }: PostMediaMosaicProps) {
               <button
                 type="button"
                 onClick={(e) => downloadImage(activeImage.url, activeIdx, e)}
-                className="px-3 py-1.5 bg-[#2A2F28] hover:bg-[#2E6A8C] text-[#E7E2D6] border border-[#B8B09F]/30 font-mono text-xs flex items-center space-x-1.5 transition-colors cursor-pointer"
+                className="px-3 py-1.5 bg-[#1C1C1C] hover:bg-[#1C1C1C] text-[#F2EFE6] border border-[#A8A8A8]/30 font-mono text-xs flex items-center space-x-1.5 transition-colors cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5 stroke-[1.5]" />
                 <span>Download Original</span>
@@ -268,7 +268,7 @@ export function PostMediaMosaic({ media, postTitle }: PostMediaMosaicProps) {
               <button
                 type="button"
                 onClick={() => setActiveIdx(null)}
-                className="p-1.5 text-[#C5BEB0] hover:text-[#E7E2D6] border border-[#B8B09F]/30 transition-colors cursor-pointer"
+                className="p-1.5 text-[#C9C5B9] hover:text-[#F2EFE6] border border-[#A8A8A8]/30 transition-colors cursor-pointer"
                 aria-label="Close Lightbox"
               >
                 <X className="w-5 h-5 stroke-[1.5]" />
@@ -286,7 +286,7 @@ export function PostMediaMosaic({ media, postTitle }: PostMediaMosaicProps) {
                 onClick={() =>
                   setActiveIdx((prev) => (prev !== null && prev > 0 ? prev - 1 : count - 1))
                 }
-                className="absolute left-2 top-1/2 -translate-y-1/2 z-10 p-2 bg-[#2A2F28]/90 text-[#E7E2D6] border border-[#B8B09F]/35 hover:border-[#E7E2D6] transition-colors cursor-pointer"
+                className="absolute left-2 top-1/2 -translate-y-1/2 z-10 p-2 bg-[#1C1C1C]/90 text-[#F2EFE6] border border-[#A8A8A8]/35 hover:border-[#F2EFE6] transition-colors cursor-pointer"
                 aria-label="Previous image"
               >
                 <ChevronLeft className="w-6 h-6 stroke-[1.5]" />
@@ -305,7 +305,7 @@ export function PostMediaMosaic({ media, postTitle }: PostMediaMosaicProps) {
                 onClick={() =>
                   setActiveIdx((prev) => (prev !== null && prev < count - 1 ? prev + 1 : 0))
                 }
-                className="absolute right-2 top-1/2 -translate-y-1/2 z-10 p-2 bg-[#2A2F28]/90 text-[#E7E2D6] border border-[#B8B09F]/35 hover:border-[#E7E2D6] transition-colors cursor-pointer"
+                className="absolute right-2 top-1/2 -translate-y-1/2 z-10 p-2 bg-[#1C1C1C]/90 text-[#F2EFE6] border border-[#A8A8A8]/35 hover:border-[#F2EFE6] transition-colors cursor-pointer"
                 aria-label="Next image"
               >
                 <ChevronRight className="w-6 h-6 stroke-[1.5]" />
@@ -315,7 +315,7 @@ export function PostMediaMosaic({ media, postTitle }: PostMediaMosaicProps) {
 
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-5xl text-center font-mono text-xs text-[#B8B09F] py-2 border-t border-[#B8B09F]/20"
+            className="w-full max-w-5xl text-center font-mono text-xs text-[#A8A8A8] py-2 border-t border-[#A8A8A8]/20"
           >
             {activeImage.caption || "Original Resolution Capture"}
           </div>

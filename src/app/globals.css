@@ -76,142 +76,300 @@ body {
 }
 
 /* ==========================================================================
-   Scoped Tokonoma / Ikebana Ma Public Surface
-   Applies only inside .tokonoma-shell so /admin and /login remain untouched.
+   Paper Folds — Deployable Curved Crease Public Surface
+   Scoped to .crease-shell so /admin, /login, and the root intro stay untouched.
    ========================================================================== */
-html:has(.tokonoma-shell),
-body:has(.tokonoma-shell) {
-  background-color: #E7E2D6;
-  color: #1A1A18;
+html:has(.crease-shell),
+body:has(.crease-shell) {
+  background-color: #F2EFE6;
+  color: #242320;
 }
 
-.tokonoma-shell {
-  --bg: #E7E2D6;
-  --bg-raised: #DFD9CC;
-  --bg-hover: #D6CFC0;
-  --bg-subtle: #CEC6B5;
-  --fg: #1A1A18;
-  --fg-muted: #4A443A;
-  --fg-subtle: #5D5649;
-  --accent: #2E6A8C;
-  --accent-dim: rgba(46, 106, 140, 0.1);
-  --border: rgba(110, 102, 88, 0.38);
-  --border-strong: #6E6658;
-  --border-hover: #2E6A8C;
+.crease-shell {
+  --bg: #F2EFE6;
+  --bg-raised: #FBFAF6;
+  --bg-hover: #E7E2D4;
+  --bg-subtle: #DDD7C8;
+  --fg: #242320;
+  --fg-muted: #4B473E;
+  --fg-subtle: #5C574C;
+  --accent: #1C1C1C;
+  --accent-dim: rgba(28, 28, 28, 0.08);
+  --border: rgba(106, 106, 106, 0.34);
+  --border-strong: #6A6A6A;
+  --border-hover: #1C1C1C;
 
-  --tokonoma-plaster: #E7E2D6;
-  --tokonoma-plaster-deep: #DFD9CC;
-  --tokonoma-ash: #B8B09F;
-  --tokonoma-pine: #6E6658;
-  --tokonoma-iris: #2E6A8C;
-  --tokonoma-iris-hover: #245773;
-  --tokonoma-bronze: #2A2F28;
-  --tokonoma-bronze-deep: #222620;
-  --tokonoma-ink: #1A1A18;
+  --crease-paper: #F2EFE6;
+  --crease-lift: #FBFAF6;
+  --crease-shade: #E7E2D4;
+  --crease-graphite: #6A6A6A;
+  --crease-graphite-soft: #A8A8A8;
+  --crease-charcoal: #1C1C1C;
+  --crease-charcoal-deep: #151515;
+  --crease-ink: #242320;
+  --crease-highlight: #FBFAF6;
 
-  background-color: var(--tokonoma-plaster);
-  color: var(--tokonoma-ink);
+  background-color: var(--crease-paper);
+  color: var(--crease-ink);
   font-variant-numeric: tabular-nums;
+  background-image:
+    radial-gradient(110% 70% at 78% -12%, rgba(251, 250, 246, 0.85), transparent 62%),
+    repeating-linear-gradient(114deg, rgba(28, 28, 28, 0.016) 0 1px, transparent 1px 9px);
 }
 
-.tokonoma-shell ::selection {
-  background-color: #2E6A8C;
-  color: #E7E2D6;
+.crease-shell ::selection {
+  background-color: #1C1C1C;
+  color: #F2EFE6;
 }
 
-.tokonoma-shell ::-webkit-scrollbar-thumb {
-  background: rgba(110, 102, 88, 0.35);
-  border-radius: 0px;
+.crease-shell ::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
 }
 
-.tokonoma-shell ::-webkit-scrollbar-thumb:hover {
-  background: rgba(110, 102, 88, 0.6);
+.crease-shell ::-webkit-scrollbar-track {
+  background: transparent;
 }
 
-.tokonoma-shell :focus-visible {
-  outline: 1.5px solid #2E6A8C;
+.crease-shell ::-webkit-scrollbar-thumb {
+  background: rgba(106, 106, 106, 0.4);
+  border-radius: 999px;
+}
+
+.crease-shell ::-webkit-scrollbar-thumb:hover {
+  background: rgba(28, 28, 28, 0.65);
+}
+
+.crease-shell :focus-visible {
+  outline: 2px solid #1C1C1C;
   outline-offset: 2px;
+  border-radius: 1px;
 }
 
-.tokonoma-shell .font-editorial,
-.tokonoma-shell .font-display,
-.tokonoma-display {
+.crease-shell .font-editorial,
+.crease-shell .font-display,
+.crease-display {
   font-family: var(--font-ikebana-display), "Kaisei Opti", Georgia, serif;
   font-weight: 400;
   font-style: normal;
 }
 
-.tokonoma-caps {
+.crease-caps {
   font-family: var(--font-sans), system-ui, sans-serif;
   text-transform: uppercase;
   letter-spacing: 0.18em;
 }
 
-/* Neutralize shadow/radius leakage on shared UI primitives inside public shell */
-.tokonoma-shell button,
-.tokonoma-shell a,
-.tokonoma-shell input,
-.tokonoma-shell textarea {
-  box-shadow: none;
+/* Inclined serif italic annotation voice for plates, figures, and margins. */
+.crease-note {
+  font-family: var(--font-editorial), Newsreader, Georgia, serif;
+  font-style: italic;
+  letter-spacing: 0.012em;
+  color: #5C574C;
 }
 
-.tokonoma-shell [class*="animate-pulse"] {
-  border-radius: 0px;
+/* Registered paper plate: mounted sheet, graphite hairline, soft fold shadow. */
+.crease-plate {
+  position: relative;
+  background-color: var(--crease-lift);
+  border: 1px solid rgba(106, 106, 106, 0.36);
+  box-shadow:
+    inset 0 1px 0 rgba(251, 250, 246, 0.95),
+    0 1px 0 rgba(28, 28, 28, 0.04),
+    0 18px 32px -28px rgba(28, 28, 28, 0.55),
+    0 3px 8px -6px rgba(28, 28, 28, 0.22);
 }
 
-.tokonoma-shell .tokonoma-prose {
-  color: #3E3930;
+.crease-plate-hover {
+  transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
 }
 
-.tokonoma-shell .tokonoma-prose :is(h1, h2, h3, h4) {
+.crease-plate-hover:hover {
+  transform: translateY(-2px);
+  border-color: rgba(28, 28, 28, 0.5);
+  box-shadow:
+    inset 0 1px 0 rgba(251, 250, 246, 0.95),
+    0 2px 0 rgba(28, 28, 28, 0.04),
+    0 26px 38px -30px rgba(28, 28, 28, 0.6),
+    0 4px 10px -7px rgba(28, 28, 28, 0.24);
+}
+
+/* Folded corner on feature plates. */
+.crease-fold-corner::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  width: 38px;
+  height: 38px;
+  background: linear-gradient(
+    225deg,
+    var(--crease-paper) 0 49.4%,
+    rgba(106, 106, 106, 0.55) 49.4% 50%,
+    var(--crease-lift) 50%
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+
+.crease-capsule {
+  border-radius: 999px;
+}
+
+/* Charcoal crease spine */
+.crease-spine {
+  background-color: #1C1C1C;
+  background-image:
+    radial-gradient(120% 55% at 0% 0%, rgba(251, 250, 246, 0.09), transparent 58%),
+    linear-gradient(
+      90deg,
+      rgba(251, 250, 246, 0.035),
+      transparent 16%,
+      transparent 78%,
+      rgba(0, 0, 0, 0.5)
+    );
+  box-shadow: inset -1px 0 0 rgba(251, 250, 246, 0.09);
+}
+
+.crease-spine :focus-visible {
+  outline-color: #F2EFE6;
+}
+
+.crease-spine-edge::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: 18px;
+  background: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.38));
+  pointer-events: none;
+}
+
+/* Hairline and arc helpers */
+.crease-rule {
+  border-top: 1px solid rgba(106, 106, 106, 0.4);
+}
+
+.crease-arc {
+  fill: none;
+  stroke: #6A6A6A;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.crease-shell .crease-prose {
+  color: #403C34;
+}
+
+.crease-shell .crease-prose :is(h1, h2, h3, h4) {
   font-family: var(--font-ikebana-display), "Kaisei Opti", Georgia, serif;
   font-weight: 400;
-  color: #1A1A18;
+  color: #242320;
 }
 
-.tokonoma-shell .tokonoma-prose a {
-  color: #2E6A8C;
+.crease-shell .crease-prose a {
+  color: #242320;
   text-decoration: underline;
+  text-decoration-thickness: 1px;
   text-underline-offset: 3px;
 }
 
-.tokonoma-shell .tokonoma-prose code {
-  background-color: #D6CFC0;
-  color: #1A1A18;
-  border-radius: 0px;
+.crease-shell .crease-prose code {
+  background-color: #E7E2D4;
+  color: #242320;
+  border-radius: 2px;
 }
 
-.tokonoma-shell .tokonoma-prose pre {
-  background-color: #DFD9CC;
-  border: 1px solid rgba(110, 102, 88, 0.38);
-  color: #1A1A18;
-  border-radius: 0px;
+.crease-shell .crease-prose pre {
+  background-color: #ECE8DD;
+  border: 1px solid rgba(106, 106, 106, 0.4);
+  color: #242320;
+  border-radius: 2px;
 }
 
-/* Modal portal surface styling when triggered from public routes */
-.tokonoma-modal {
-  background-color: #E7E2D6 !important;
-  color: #1A1A18 !important;
-  border: 1px solid #6E6658 !important;
-  border-radius: 0px !important;
-  box-shadow: none !important;
+/* Modal portal surface when triggered from public routes */
+.crease-modal {
+  background-color: #F2EFE6 !important;
+  color: #242320 !important;
+  border: 1px solid #6A6A6A !important;
+  border-radius: 4px !important;
+  box-shadow: 0 28px 60px -30px rgba(28, 28, 28, 0.65) !important;
 }
 
-.tokonoma-modal :focus-visible {
-  outline: 1.5px solid #2E6A8C;
+.crease-modal :focus-visible {
+  outline: 2px solid #1C1C1C;
   outline-offset: 2px;
 }
 
+/* Curved capsule range control */
+.crease-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 20px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.crease-range::-webkit-slider-runnable-track {
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #1C1C1C, #6A6A6A);
+}
+
+.crease-range::-moz-range-track {
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #1C1C1C, #6A6A6A);
+}
+
+.crease-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  margin-top: -5.5px;
+  height: 14px;
+  width: 14px;
+  border-radius: 999px;
+  background: #1C1C1C;
+  border: 2px solid #FBFAF6;
+  box-shadow: 0 0 0 1px #6A6A6A;
+}
+
+.crease-range::-moz-range-thumb {
+  height: 12px;
+  width: 12px;
+  border-radius: 999px;
+  background: #1C1C1C;
+  border: 2px solid #FBFAF6;
+  box-shadow: 0 0 0 1px #6A6A6A;
+}
+
+.crease-range:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.crease-range:focus-visible {
+  outline: 2px solid #1C1C1C;
+  outline-offset: 4px;
+  border-radius: 999px;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .tokonoma-shell *,
-  .tokonoma-shell *::before,
-  .tokonoma-shell *::after,
-  .tokonoma-modal *,
-  .tokonoma-modal *::before,
-  .tokonoma-modal *::after {
+  .crease-shell *,
+  .crease-shell *::before,
+  .crease-shell *::after,
+  .crease-modal *,
+  .crease-modal *::before,
+  .crease-modal *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .crease-plate-hover:hover {
+    transform: none;
   }
 }

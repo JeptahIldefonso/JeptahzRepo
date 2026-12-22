@@ -2,13 +2,12 @@ export interface NavItem {
   slug: string;
   href: string;
   label: string;
-  category: "browse" | "explore" | "more" | "manage" | "info";
+  category: "browse" | "explore" | "more";
   icon: string;
   description: string;
 }
 
 export const NAVIGATION_ITEMS: NavItem[] = [
-  // Browse
   {
     slug: "overview",
     href: "/home",
@@ -18,14 +17,6 @@ export const NAVIGATION_ITEMS: NavItem[] = [
     description: "Main feed and recent updates",
   },
   {
-    slug: "apps",
-    href: "/home/apps",
-    label: "Projects",
-    category: "browse",
-    icon: "Box",
-    description: "Personal full-stack builds, software applications, and developer tools",
-  },
-  {
     slug: "docs",
     href: "/home/docs",
     label: "Notes & Docs",
@@ -33,8 +24,6 @@ export const NAVIGATION_ITEMS: NavItem[] = [
     icon: "BookOpen",
     description: "Technical documentation, shared files, images, and written notes",
   },
-
-  // Explore
   {
     slug: "courses",
     href: "/home/courses",
@@ -43,8 +32,6 @@ export const NAVIGATION_ITEMS: NavItem[] = [
     icon: "GraduationCap",
     description: "Course information, academic roadmaps, and study materials",
   },
-
-  // More
   {
     slug: "ideas",
     href: "/home/ideas",
@@ -60,23 +47,5 @@ export const NAVIGATION_ITEMS: NavItem[] = [
     category: "more",
     icon: "Link2",
     description: "Curated collection of developer resources, technical references, and tools",
-  },
-
-  // Info
-  {
-    slug: "about",
-    href: "/home/about",
-    label: "Portfolio & About",
-    category: "info",
-    icon: "User",
-    description: "Personal portfolio, developer profile, and project archive",
-  },
-  {
-    slug: "contact",
-    href: "/home/contact",
-    label: "Contact",
-    category: "info",
-    icon: "Send",
-    description: "Get in touch",
   },
 ];

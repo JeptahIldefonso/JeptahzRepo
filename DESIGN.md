@@ -1,28 +1,27 @@
 ---
 name: JeptahzRepo Public Archive
-world: "growth-metamorphosis-branching-ikebana-ma-arrangement"
-description: Tokonoma-inspired public reading archive built on plaster ground, weathered pine rules, dark bronze vessel navigation, and a single iris blue accent.
+world: "paper-folds-pleats-deployable-curved-crease-shell"
+description: Paper-fold archive shell on cotton-paper cream with a sweeping curved-crease top header, registered plates, compass arcs, and crease-compare figures.
 colors:
-  plaster: "#E7E2D6"
-  plaster-deep: "#DFD9CC"
-  plaster-recessed: "#D6CFC0"
-  earth-ash: "#B8B09F"
-  weathered-pine: "#6E6658"
-  pine-text: "#5D5649"
-  pine-body: "#4A443A"
-  ink: "#1A1A18"
-  iris-blue: "#2E6A8C"
-  iris-blue-hover: "#245773"
-  bronze-vessel: "#2A2F28"
-  bronze-deep: "#222620"
-  bronze-muted: "#C5BEB0"
+  paper: "#F2EFE6"
+  lift: "#FBFAF6"
+  shade: "#E7E2D4"
+  graphite: "#6A6A6A"
+  graphite-soft: "#A8A8A8"
+  charcoal: "#1C1C1C"
+  charcoal-deep: "#151515"
+  ink: "#242320"
+  body: "#4B473E"
+  text-quiet: "#5C574C"
+  body-deep: "#403C34"
+  highlight: "#FBFAF6"
 typography:
   display:
     fontFamily: "Kaisei Opti, Georgia, serif"
     fontSize: "3rem"
     fontWeight: 400
     lineHeight: 1.08
-    letterSpacing: "-0.02em"
+    letterSpacing: "-0.025em"
   headline:
     fontFamily: "Kaisei Opti, Georgia, serif"
     fontSize: "2.125rem"
@@ -41,9 +40,16 @@ typography:
     fontWeight: 400
     lineHeight: 1.65
     letterSpacing: "0em"
+  note:
+    fontFamily: "Newsreader, Georgia, serif"
+    fontSize: "0.75rem"
+    fontWeight: 400
+    fontStyle: "italic"
+    lineHeight: 1.4
+    letterSpacing: "0.012em"
   caps:
     fontFamily: "Geist, system-ui, -apple-system, sans-serif"
-    fontSize: "0.6875rem"
+    fontSize: "0.625rem"
     fontWeight: 400
     lineHeight: 1.2
     letterSpacing: "0.18em"
@@ -54,7 +60,9 @@ typography:
     lineHeight: 1.5
     letterSpacing: "0em"
 rounded:
-  none: "0px"
+  plate: "2px"
+  capsule: "999px"
+  spine: "28px"
 spacing:
   xs: "8px"
   sm: "16px"
@@ -63,137 +71,158 @@ spacing:
   xl: "56px"
 components:
   button-primary:
-    backgroundColor: "{colors.iris-blue}"
-    textColor: "{colors.plaster}"
-    rounded: "{rounded.none}"
+    backgroundColor: "{colors.charcoal}"
+    textColor: "{colors.paper}"
+    rounded: "{rounded.capsule}"
     padding: "0px 24px"
     height: "40px"
   button-primary-hover:
-    backgroundColor: "{colors.iris-blue-hover}"
+    backgroundColor: "#3A3A3A"
   button-secondary:
     backgroundColor: "transparent"
     textColor: "{colors.ink}"
-    rounded: "{rounded.none}"
+    rounded: "{rounded.capsule}"
     padding: "0px 20px"
     height: "40px"
-  card-alcove:
-    backgroundColor: "{colors.plaster-deep}"
+  plate:
+    backgroundColor: "{colors.lift}"
     textColor: "{colors.ink}"
-    rounded: "{rounded.none}"
+    rounded: "{rounded.plate}"
     padding: "28px"
-  input-search:
-    backgroundColor: "{colors.plaster-deep}"
+  top-nav:
+    backgroundColor: "{colors.paper}"
     textColor: "{colors.ink}"
-    rounded: "{rounded.none}"
-    padding: "8px 36px"
-  nav-vessel:
-    backgroundColor: "{colors.bronze-vessel}"
-    textColor: "{colors.plaster}"
-    rounded: "{rounded.none}"
-    width: "224px"
+    rounded: "{rounded.plate}"
+    padding: "16px 48px"
 ---
 
 # Design System: JeptahzRepo Public Archive
 
 ## Overview
-**Creative North Star: "The Tokonoma Reading Archive"**
+**Creative North Star: "One Sheet Held by a Crease"**
 
-JeptahzRepo's public presentation layer translates the world `growth-metamorphosis-branching-ikebana-ma-arrangement` into an atmosphere-tier archive shell. Rather than decorating the screen with dashboard widgets, gradients, or hero illustrations, the system treats open plaster as active space (*ma*) and lets each column perform one structural role: the dark bronze sidebar acts as the grounding vessel (*suiban*), the center column carries the primary reading branch (welcome heading, featured project, and archive streams), and the right rail holds the lower-weight secondary stem (notice banner and changelog timeline).
+JeptahzRepo's public presentation layer translates the pinned world `paper-folds-pleats-deployable-curved-crease-shell` into an archive built from one continuous cream sheet, a sweeping curved-crease top header, and registered paper plates. Navigation runs horizontally along a single compass arc at the top with exactly five numbered destinations (`01 Home`, `02 Notes & Docs`, `03 Courses`, `04 Ideas & Logs`, `05 Helpful Links`). The reading column lifts out of the paper as numbered plates (`Plate 01`, `Fig. 01`, `Sheet 03`), while a sweeping arc runs behind each route. The right rail is the Ridge Log: a mounted notice plate over a numbered, hairline changelog stream. The left sidebar, global search, command palette, Projects page, Contact page, and Portfolio & About page are removed.
 
-Every token is strictly scoped inside `.tokonoma-shell` (with `html:has(.tokonoma-shell)` and `.tokonoma-modal` for Radix portals) so `/admin` and `/login` retain their original styling untouched. The system rejects drop shadows, gradients, rounded pills, pure `#FFFFFF` surfaces, backdrop blur washes, and unprompted decorative eyebrows above headings.
+The system translates the world's grammar rather than cosplaying folded paper: cotton-paper ground, graphite hairlines and soft fold shadows, inclined serif italic annotations, capsule lens controls, a folded-corner feature plate, and the signature **Crease Compare** figure on the featured project. There is no neon, no glass, no pure white, and no dashboard chrome.
 
 **Key Characteristics:**
-- Plaster ground (`#E7E2D6`) paired with recessed plaster surfaces (`#DFD9CC`, `#D6CFC0`) and zero pure white.
-- Grounding dark bronze vessel sidebar (`#2A2F28`) with high-contrast plaster and ash navigation text.
-- Strict Iris Blue (`#2E6A8C`) restraint: at most one or two marks per viewport (the primary action and the active navigation square).
-- Upright `Kaisei Opti` display serif paired with `Geist` body prose, `Geist Mono` indices, and letter-spaced uppercase supporting labels.
-- Razor-sharp `0px` corners, hairline structural rules, and zero elevation shadows.
+- Cotton paper (`#F2EFE6`) ground with lifted plates (`#FBFAF6`) and mat shade (`#E7E2D4`); never pure `#FFFFFF`.
+- Single Curved Crease top header carrying the wordmark and 5 numbered destinations with a charcoal compass-arc active marker.
+- Mobile `"Index"` button unfolding a full-width cream sheet from the top with focus trap, `Escape` close, and focus restoration (no sidebar drawer, no bottom dock).
+- Graphite (`#6A6A6A`) / soft graphite (`#A8A8A8`) 1px hairlines, arc strokes, and soft fold shadows.
+- Upright `Kaisei Opti` display headings; `Newsreader` italic plate annotations and nav labels; `Geist` reading copy; `Geist Mono` figure labels.
+- Capsule controls (`999px`), `2px` plate corners, folded-corner feature plate, and fine pencil/cotton texture.
+- Crease Compare: `flat / curving / stable / buckled / reversed` states with bend slider, invert, and lock; plan and section figures always paired.
+- Identity (`JeptahzRepo / @websiteBlog`) relocated to the colophon footer with no duplicate navigation links.
 
 ## Colors
-A restrained mineral-and-plaster palette anchored in warm earth tones with a single cool botanical accent.
+A paper-and-graphite palette scoped entirely to the public shell.
 
 ### Primary
-- **Iris Blue** (`#2E6A8C`): Single active accent reserved for the primary CTA (`View Project`, `Enter Blog Archive`, `Download`, `Send Mail`), active navigation square indicator, keyboard `focus-visible` outlines, and `::selection` highlight.
-- **Iris Blue Deep** (`#245773`): Hover/active darkening state for primary Iris Blue controls.
+- **Charcoal** (`#1C1C1C`): Crease spine, primary action buttons, active capsule filters, active crease states, focus outlines on paper.
+- **Crease Deep** (`#151515`): Inset search field, avatar backing inside the spine, and drawer scrim base.
 
-### Neutral
-- **Plaster** (`#E7E2D6`): Primary page canvas and light button/sidebar ink. Never replaced with `#FFFFFF`.
-- **Plaster Deep** (`#DFD9CC`): Recessed surface for featured cards, feed entries, inputs, and modal frames.
-- **Plaster Recessed** (`#D6CFC0`): Inset image/media stage ground and subtle button hover fill.
-- **Earth Ash** (`#B8B09F`): Secondary hairline dividers, timeline stem rule, and muted metadata on dark bronze.
-- **Weathered Pine** (`#6E6658`): Primary structural hairline rules (at 35%–55% alpha), timeline square nodes, and quiet outline iconography.
-- **Pine Text** (`#5D5649`): Accessible small metadata labels, timestamps, counts, and supporting captions (~5.6:1 contrast on `#E7E2D6`).
-- **Pine Body** (`#4A443A`): Secondary paragraph prose and summaries (~7.5:1 contrast on `#E7E2D6`).
-- **Ink** (`#1A1A18`): Primary headings, titles, active control text, and modal headers (~13.3:1 contrast on `#E7E2D6`).
-- **Bronze Vessel** (`#2A2F28`): Dark grounding fill for the desktop sidebar, mobile header/drawer, and active filter tabs.
-- **Bronze Deep** (`#222620`): Inset search trigger and avatar vessel backing inside the sidebar.
-- **Bronze Muted** (`#C5BEB0`): Inactive navigation links inside the dark bronze vessel (~7.4:1 contrast on `#2A2F28`).
+### Surfaces
+- **Paper** (`#F2EFE6`): Page canvas, figure interiors, modal surface. The lightest field on public routes.
+- **Plate Lift** (`#FBFAF6`): Mounted plates, cards, feed entries, inputs, and panels.
+- **Mat Shade** (`#E7E2D4`): Image preview mats, code inline fill, recessed button hover fill.
+
+### Ink & Lines
+- **Ink** (`#242320`): Headings, titles, active labels (~13.7:1 on paper).
+- **Body** (`#4B473E`): Body copy and summaries (~8:1 on paper).
+- **Quiet Text** (`#5C574C`): Metadata, timestamps, captions, and labels (~6.3:1 on paper).
+- **Deep Body** (`#403C34`): Prose surface and crease-compare figure titles (~9.5:1 on paper).
+- **Graphite** (`#6A6A6A`): Structural hairlines at 25–55% alpha, closed folds, and secondary icons.
+- **Graphite Soft** (`#A8A8A8`): Fine dividers, separators, and muted rules.
+- **Spine Ink** (`#C9C5B9` / `#F2EFE6` / `#A8A8A8`): Inactive nav, active nav, and metadata on charcoal.
 
 ### Named Rules
-**The Two-Mark Iris Rule.** Iris Blue (`#2E6A8C`) appears at most once or twice per viewport—typically the single primary action button and the active navigation marker. Secondary actions, tags, filters, and changelog indicators stay in weathered pine, bronze, and ink.
+**The Cotton Ground Rule.** Paper (`#F2EFE6`) stays the field; plates lift only to `#FBFAF6`. Pure white never appears, and no hue drifts away from warm gray toward blue.
 
-**The No-Pure-White Rule.** Plaster (`#E7E2D6`) is the lightest surface on every public route. Cards, inputs, modals, hover states, and media plates step downward into `#DFD9CC` and `#D6CFC0` rather than brightening to `#FFFFFF`.
+**The Two-Mark Charcoal Rule.** Solid charcoal marks the active nav arc, the primary action, and the active crease state; everything else stays hairline graphite.
 
-**The Scoped Isolation Rule.** Public tokonoma variables live exclusively inside `.tokonoma-shell`, `html:has(.tokonoma-shell)`, and `.tokonoma-modal`. Global `:root` tokens remain unchanged so `/admin` and `/login` are never restyled.
+**The Scoped Isolation Rule.** Public tokens live inside `.crease-shell` (plus `html:has(.crease-shell)`, `.crease-modal`, and `.crease-spine`). The root `/` intro, `/admin`, and `/login` keep their original styling untouched.
 
 ## Typography
-**Display / Body / Label-Mono Fonts:** `Kaisei Opti` (400 Regular upright, loaded via `next/font/google` as `--font-ikebana-display`) drives display headings and card titles; `Geist` (`--font-sans`) renders prose and letter-spaced supporting caps; `Geist Mono` (`--font-mono`) renders timestamps, version tags, counts, and metadata with `tabular-nums`.
+**Display / Annotation / Body / Mono:** `Kaisei Opti` (`--font-ikebana-display`) sets upright display headings; `Newsreader` (`--font-editorial`) sets inclined italic annotations (`.crease-note`) and serif titles; `Geist` (`--font-sans`) sets reading copy and letter-spaced caps (`.crease-caps`); `Geist Mono` (`--font-mono`) sets figures, versions, dates, and readouts with `tabular-nums`.
 
 ### Hierarchy
-- **Display** (400, 48px–60px desktop / 36px–48px mobile, line-height 1.08, tracking -0.02em): Page titles (`Welcome`, `Projects`, `Notes & Docs`, `Courses`, `Resources & Links`, `Ideas & Logs`, `Portfolio & About`, `Contact`).
-- **Headline** (400, 30px–34px, line-height 1.15, tracking -0.01em): Featured project heading and detail-page primary titles.
-- **Title** (400, 22px–28px, line-height 1.3): Feed post headlines, recent archive rows, project grid card titles, and `Changelog` rail heading.
-- **Body** (400, 14px–15px, line-height 1.65): Reading copy and summaries, constrained to readable line measures (`max-w-xl` to `max-w-3xl`).
-- **Supporting Caps** (400, 10px–11px, line-height 1.2, tracking 0.18em, uppercase): Navigation labels, section labels (`Featured Project`, `Recent Posts`, `Repository Stream`), and button text via `.tokonoma-caps`.
-- **Mono** (400, 10px–12px, line-height 1.5, tabular numerals): Dates, version tags, file sizes, tech stacks, keyboard shortcuts (`⌘K`, `/`), and filter counts.
+- **Display** (400, 36–60px, line-height 1.08–1.1): Route headings (`Welcome`, `Notes & Docs`, `Courses`, `Resources & Links`, `Ideas & Logs`, detail titles).
+- **Headline** (400, 30–34px, line-height 1.15): Featured project title and detail primary titles.
+- **Title** (400, 22–26px, line-height 1.3): Feed headlines, recent rows, project card titles, detail-adjacent headings.
+- **Body** (400, 13–15px, line-height 1.6–1.65): Reading copy, summaries, descriptions.
+- **Caps** (10–11px, uppercase, tracking 0.12–0.18em): Sheet labels, buttons, filters, nav items, table-like section states.
+- **Note** (Newsreader italic, 11–13px): Plate annotations, figure titles, captions, in-figure labels (`Plan`, `Section`, `hinge`, `a`, `a′`).
+- **Mono** (9–12px, tabular): Plate numbers, dates, changelog IDs (`R.01`), versions, readouts.
 
 ### Named Rules
-**The Upright Serif Rule.** Display headings render upright at weight 400 (`font-style: normal; font-weight: 400`). Italicized serif wordmarks and bold display weights are intentionally retired on public routes.
+**The Inclined Note Rule.** Italic serif is reserved for annotations and figure voice (`.crease-note`); page headings remain upright Kaisei Opti at weight 400. Italic is never used for body paragraphs.
 
 ## Layout
-- **Three-Column Viewing Front (Desktop `>= 1280px`):** Fixed `224px` (`w-56`) dark bronze vessel sidebar on the left (collapsible via `localStorage`), flexible centered primary reading column (`max-w-3xl` on standard views, `max-w-5xl` on `/home/apps`, `/home/about`, `/home/contact`), and sticky `272px` right changelog rail separated by generous horizontal space (`gap-14 xl:gap-16`).
-- **Tablet & Mobile Reflow (`< 1280px`):** Left sidebar converts to a bronze sticky top header + slide-over drawer below `1024px`. The right changelog rail collapses **below** the center content stream separated by a horizontal hairline rule rather than disappearing or merging into a generic feed.
-- **First-Viewport Ma:** Generous vertical plaster breathing room (`pt-10 sm:pt-12 lg:pt-14`) frames the Welcome heading while keeping the Featured Project preview and its primary Iris Blue `View Project` action cleanly above the fold on both `1440×900` and `390×844`.
-- **Footer:** Quiet flat plaster footer anchored by a single hairline top rule (`border-[#6E6658]/30`).
+- **Single Top-Nav Sheet (desktop ≥ 1280px):** Sticky Curved Crease top header carrying the `JeptahzRepo / BLOG ARCHIVE` wordmark on the left and the exact five numbered destinations (`01 Home`, `02 Notes & Docs`, `03 Courses`, `04 Ideas & Logs`, `05 Helpful Links`) along a single sweeping compass arc on the right. Below the header sit the centered primary reading column (`max-w-3xl`) and sticky `272px` Ridge Log rail. No left sidebar at any breakpoint.
+- **Tablet (768–1279px):** Horizontal top nav wraps gracefully without hiding destinations; below `1280px` the Ridge Log drops under the reading column as a registered band headed `Plate R-01 — Ridge log`.
+- **Mobile (< 768px):** Compact top bar with the wordmark and an `"Index"` button opening a full-width cream sheet from the top (`aria-modal` dialog, focus trap, `Escape` close, focus return to trigger). No sidebar drawer and no bottom icon dock. The Ridge Log stacks below the column with a collapsible stream (`aria-expanded`). Crease Compare always keeps plan and section paired side by side, with in-figure labels enlarged below `640px`.
+- **Arc Field:** A single sweeping arc frames the top header and the sheet background at low opacity; the featured plate carries its own arc field clipped to the section so decorative geometry never creates horizontal scroll.
+- **Welcome Preservation:** `/home` keeps the original `Welcome` H1 and the site-setting subtitle (`Notes, projects, courses, and ideas — all in one place.`) as the first content block, with a quiet sheet annotation row above it.
+- **Footer:** Paper footer with hairline top rule, relocated `JeptahzRepo / @websiteBlog` identity, type colophon (`Kaisei Opti · Newsreader · Geist`), and `Plate 00`. No duplicate navigation links.
 
 ## Elevation & Depth
-The public archive is completely flat. Hierarchy comes strictly from surface-value stepping (`#E7E2D6` -> `#DFD9CC` -> `#D6CFC0`), hairline borders, typographic scale, and open plaster *ma*.
+Depth comes from paper layering, not glass: plates lift with a soft graphite shadow, hairline border, and inset top highlight; hover raises `2px`; the feature plate adds a folded top-right corner; the spine carries an inner-edge crease shadow.
 
 **Shadow Vocabulary:**
-- `none`: Applied globally across cards, buttons, modals, drawers, inputs, and media frames inside `.tokonoma-shell` and `.tokonoma-modal`.
+- `plate`: `inset 0 1px 0 rgba(251,250,246,.95), 0 1px 0 rgba(28,28,28,.04), 0 18px 32px -28px rgba(28,28,28,.55), 0 3px 8px -6px rgba(28,28,28,.22)`.
+- `plate-hover`: `translateY(-2px)` with a wider, deeper fold shadow.
+- `spine-edge`: `18px` inner gradient from transparent to `rgba(0,0,0,.38)` on the right edge of the charcoal spine.
+- `modal`: `0 28px 60px -30px rgba(28,28,28,.65)`.
+- No blur/glass surfaces, neon glows, or hard offset shadows.
 
 ## Shapes
-- **Corner Radius:** Universal `0px` across buttons, inputs, cards, media plates, avatar frames, active markers, modals, and drawers.
-- **Borders:** Hairline `1px solid` rules in weathered pine (`rgba(110, 102, 88, 0.35)`–`0.55`) and earth ash (`#B8B09F`). No thick double outlines, no rounded pills, no specular gradient bars.
-- **Active Indicators:** Flat `6px × 6px` Iris Blue square beside the active sidebar link; flat `7px × 7px` weathered pine square nodes along the `1px` changelog timeline stem.
+- **Capsule** (`999px`): Buttons, filters, search fields, chips, tags, pagination controls, and the search shortcut key.
+- **Plate** (`2px`): Cards, feed entries, feature plate, notice plate, modal frame, code blocks.
+- **Spine / Drawer**: `28px` radius on the right edge of the mobile drawer; square edges to the viewport.
+- **Folded Corner**: `38px` folded paper corner on the feature plate, notice plate, about plate, and modals.
+- **Arcs**: `1px` compass arcs (`.crease-arc`) with non-scaling stroke, in graphite at reduced opacity.
 
 ## Components
-- **Primary Button** (`View Project`, `Enter Blog Archive`, `Download`, `Send Mail`): Rectangular `0px`, height `40px`, horizontal padding `24px`, Iris Blue `#2E6A8C` fill with `#E7E2D6` `.tokonoma-caps` text, hover `#245773`, `focus-visible` Iris outline with `2px` offset.
-- **Secondary Outline Button** (`GitHub`, `Visit Archive`, banner CTA): Transparent fill, `1px solid rgba(110, 102, 88, 0.55)` border, `#1A1A18` text, hover border `#1A1A18` with `#D6CFC0` fill.
-- **Bronze Vessel Sidebar & Mobile Drawer**: Fixed `224px` `#2A2F28` column with upright `Kaisei Opti` wordmark, `#222620` search trigger (`⌘K`), uppercase nav links with `6px × 6px` Iris Blue active square, framed `28px` avatar footer, and discreet `/admin` lock link.
-- **Command Palette Modal (`Cmd/Ctrl+K`)**: Rendered into `document.body` portal carrying `.tokonoma-modal` so it preserves `#E7E2D6` plaster, `#DFD9CC` search header/footer, `#6E6658` hairline border, and zero shadows.
-- **Alcove Card** (featured project, docs post, course guide, resource link, idea log): Flat `#DFD9CC` fill, `1px` weathered-pine hairline border, generous padding (`24px`–`32px`), upright serif headline, hairline footer divider.
-- **Secondary Changelog Rail**: Borderless top-ruled stem below an optional dismissible portrait banner card (`#DFD9CC`), `1px` `#B8B09F` vertical timeline rule, square pine nodes, flat bordered version/category labels, and `tabular-nums` dates.
-- **Search Input**: Flat `#DFD9CC` field with `1px solid rgba(110, 102, 88, 0.40)` border, left search icon, trailing `/` shortcut hint, focus border `#2E6A8C`.
+- **Curved Crease Top Navigation** (`src/components/navigation/top-nav.tsx`): Single cream-paper sticky header bounded by one sweeping graphite compass arc. Left side carries the `JeptahzRepo / BLOG ARCHIVE` wordmark; right side lists exactly the 5 numbered destinations (`01`–`05`) in italic serif with a charcoal compass-arc active marker. No search bar, no command palette, no sidebar, no pill tabs.
+- **Mobile Index Top Sheet**: Triggered by the `"Index"` button below `768px`; unfolds full-width from the top (`#F2EFE6`), traps focus, closes on `Escape` or link selection, and returns focus to the trigger.
+- **Registered Plates**: `.crease-plate` cards for the featured project, feed entries, attached files, notice banner, and containers. `.crease-plate-hover` adds a `2px` lift.
+- **Featured Project Details Disclosure** (`src/components/apps/featured-project-details.tsx`): Replaces the removed Projects route link with an in-place expandable detail panel on the Home Featured Plate (category, version, badge, description, setup notes, optional download package link) alongside the external `GitHub` capsule action.
+- **Buttons**: Primary charcoal capsule (`Project Details`, `Download`, `Open`), height `40px`, hover `#3A3A3A`. Secondary outline capsule (`GitHub`, notice CTA), transparent fill, hairline border, hover `#1C1C1C` border with mat shade fill.
+- **Crease Compare** (`src/components/apps/crease-compare.tsx`): Featured-plate interactive figure. Presets `Flat / Curving / Stable / Buckled / Reversed`, bend slider `0–100`, `Invert`, and `Lock` (disables presets and slider while keeping lock toggle live). Paired `Plan` and `Section` SVG figures with live `aria-live` readout (`Curving · bend 52 · upright · open`) and descriptive figure labels.
+- **Ridge Log**: Sticky right rail with dismissible notice plate (stale links to removed routes fall back to `/home/docs`) and `Ridge Log` timeline. Entries carry `R.01`–`R.03`, version capsules, categories, dates, and links; summary counts real entries. Collapsible on `< 1280px` with animated chevron and `aria-expanded`.
+- **Feed Plates**: Docs and course cards as `.crease-plate` entries with author avatar, capsule badges, attached document rows with capsule `Save` chips, and capsule `Mark as read` / `Share` / `Full Doc` actions.
+- **Prose**: `.crease-prose` sets `#403C34` copy, Kaisei Opti headings, underlined ink links, inline code on mat shade, and bordered code blocks.
+- **Loading Skeletons**: Hub and docs loading states use the same paper/mat/graphite palette.
 
 ## Asset Provenance
-No new raster images were generated or added during this overhaul. Shipping static rasters are pre-existing repository assets:
-- `public/avatar.png` — pre-existing repository profile avatar (used on landing gateway, sidebar footer, docs feed, and course guides).
-- `public/banner.webp` — pre-existing repository fallback banner/OpenGraph image.
-- `public/banner-portrait.jpg` — pre-existing repository portrait image used by the changelog notice banner.
-- Dynamic project screenshots, post media, and attachments load directly from live Firebase Firestore / Vercel Blob URLs.
+No raster images were generated, edited, or added by this overhaul (code-led build; no image generation used). The only shipped rasters on public routes predate this work and are reused unchanged:
+- `public/avatar.png` — pre-existing circular GitHub profile avatar (commit `56e749c`, 2026-10-23); referenced by the crease spine footer, docs/course cards, and author rows.
+- `src/app/icon.png` — pre-existing site icon (byte-identical copy of the avatar, served at `/icon.png`); untouched by this build.
+- `public/banner.webp` — pre-existing self-hosted OpenGraph/fallback banner (commit `9a27b00`, 2026-10-25).
+- `public/banner-portrait.jpg` — pre-existing portrait used by the notice plate on the Ridge Log rail (commit `d0e097b`, 2026-12-02).
+- `public/uploads/*` — pre-existing local upload fixtures/user media; untouched by this build.
+- `.impeccable/refs/curved-crease-hero.webp` and `.impeccable/refs/curved-crease-card.webp` — mandatory quality-bar reference cards for direction study only; untracked and never shipped to the site.
+- All project screenshots, covers, post media, and attachments in the live archive load from Firestore / Vercel Blob URLs already present in the database.
+- `.impeccable/review/*.png` and `shots/` subfolders — QA screenshots captured from the local production build; ignored by git and not shipped.
+- Corners, fold shadows, paper grain, arcs, and the Crease Compare figures are drawn in CSS/SVG; they do not use raster textures.
+
+## Motion
+- Color/border transitions `120–220ms`; plate hover lift `220ms ease`; spine collapse `300ms`.
+- Crease Compare figures update immediately from state; the readout is announced via `aria-live="polite"`.
+- `prefers-reduced-motion: reduce` flattens animation/transition durations to `0.01ms`, disables plate hover translation, and turns off smooth scrolling inside `.crease-shell` and `.crease-modal`.
 
 ## Do's and Don'ts
 ### Do:
-- **Do** keep every public-surface token inside `.tokonoma-shell`, `html:has(.tokonoma-shell)`, and `.tokonoma-modal` so `/admin` and `/login` stay isolated.
-- **Do** reserve Iris Blue (`#2E6A8C`) for at most one or two marks per viewport (primary CTA and active nav square).
-- **Do** preserve `0px` corners and `1px` weathered-pine/ash hairline dividers across all public controls, cards, and modals.
-- **Do** collapse the right changelog rail cleanly below the center stream on viewports narrower than `1280px`.
-- **Do** keep `Kaisei Opti` headings upright at weight `400` and pair small body text with `#4A443A` / `#5D5649` for WCAG AA contrast on plaster.
+- **Do** keep every public-surface token scoped to `.crease-shell`, `.crease-spine`, `.crease-modal`, and `html:has(.crease-shell)` so the root `/` intro, `/admin`, and `/login` stay untouched.
+- **Do** preserve the `/home` Welcome heading, subtitle copy, and hierarchy as the first content block.
+- **Do** register cards and entries as plates/figures with real numbering (`Sheet`, `Plate`, `Fig.`, `R.`) and keep arcs and labels clipped so no viewport scrolls horizontally.
+- **Do** keep all controls keyboard-accessible with the charcoal-on-paper or paper-on-charcoal `:focus-visible` outline, and honor `prefers-reduced-motion`.
+- **Do** keep body text at `#242320` / `#4B473E` / `#5C574C` on paper and `#F2EFE6` / `#C9C5B9` / `#A8A8A8` on charcoal.
 
 ### Don't:
-- **Don't** introduce pure white (`#FFFFFF`), drop shadows, gradients, backdrop-blur glass cards, or rounded pill buttons on public routes.
-- **Don't** add eyebrow kickers above headings, fake status metrics, or decorative hero artwork into the plaster *ma*.
-- **Don't** re-color tags, categories, pinned indicators, or attachment icons with pastel utility colors (`sky`, `emerald`, `rose`, `purple`, `amber`).
-- **Don't** implement literal stem-simulator controls (trim, rotate, place, time-scrub) in the archive interface.
-- **Don't** omit `.tokonoma-modal` on Radix portals launched from public routes.
+- **Don't** introduce neon, glassmorphism, backdrop blur, pure white, gradient text, or stock dashboard chrome.
+- **Don't** invent projects, metrics, changelog entries, or routes; all figures read from live data.
+- **Don't** let decorative arcs or oversized SVGs extend the scroll width; clip arc fields to their section.
+- **Don't** re-theme the root gateway or admin surfaces with `.crease-*` styling.
+- **Don't** remove the paired plan/section views of Crease Compare on small screens, and don't let the Ridge Log collapse go unlabeled on tablet/mobile.

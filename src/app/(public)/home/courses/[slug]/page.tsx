@@ -71,31 +71,39 @@ export default async function CourseDetailPage({ params }: CourseDetailPageProps
     <article className="max-w-3xl mx-auto space-y-10 pb-16">
       <Link
         href="/home/courses"
-        className="inline-flex items-center space-x-2 tokonoma-caps text-[10px] text-[#5D5649] hover:text-[#1A1A18] transition-colors"
+        className="inline-flex items-center space-x-2 crease-caps text-[10px] text-[#5C574C] hover:text-[#242320] transition-colors"
       >
         <ArrowLeft className="w-3.5 h-3.5 stroke-[1.5]" />
         <span>Return to Courses</span>
       </Link>
 
-      <header className="border-b border-[#6E6658]/35 pb-8 space-y-4">
+      <header className="border-b border-[#6A6A6A]/40 pb-8 space-y-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <span className="crease-caps text-[9px] text-[#5C574C]">
+            Sheet 04 — Course
+          </span>
+          <span className="crease-note text-[12px] text-[#5C574C]">
+            Curriculum sheet
+          </span>
+        </div>
         <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em]">
-          <span className="border border-[#6E6658]/50 px-2 py-0.5 text-[#1A1A18]">
+          <span className="crease-capsule border border-[#6A6A6A]/50 px-2.5 py-0.5 text-[#242320]">
             CS Curriculum
           </span>
           {entry.is_pinned && (
-            <span className="border border-[#6E6658] px-2 py-0.5 text-[#1A1A18]">
+            <span className="crease-capsule border border-[#6A6A6A] px-2.5 py-0.5 text-[#242320]">
               Pinned
             </span>
           )}
           {entry.metadata?.code && (
-            <span className="border border-[#B8B09F] px-2 py-0.5 text-[#5D5649]">
+            <span className="crease-capsule border border-[#A8A8A8] px-2.5 py-0.5 text-[#5C574C]">
               {entry.metadata.code}
             </span>
           )}
         </div>
 
         <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-4">
-          <h1 className="font-editorial text-4xl sm:text-5xl font-normal tracking-tight text-[#1A1A18] leading-tight">
+          <h1 className="font-editorial text-4xl sm:text-5xl font-normal tracking-tight text-[#242320] leading-tight">
             {entry.title}
           </h1>
 
@@ -104,7 +112,7 @@ export default async function CourseDetailPage({ params }: CourseDetailPageProps
               href={entry.external_url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center space-x-1.5 text-[11px] font-mono text-[#1A1A18] border border-[#6E6658]/50 hover:border-[#1A1A18] px-3 py-1.5 shrink-0 transition-colors"
+              className="crease-capsule inline-flex items-center space-x-1.5 text-[11px] font-mono text-[#242320] border border-[#6A6A6A]/50 hover:border-[#242320] px-3 py-1.5 shrink-0 transition-colors"
             >
               <ExternalLink className="w-3.5 h-3.5 stroke-[1.5]" />
               <span>Course Portal</span>
@@ -113,12 +121,12 @@ export default async function CourseDetailPage({ params }: CourseDetailPageProps
         </div>
 
         {entry.summary && (
-          <p className="text-base text-[#4A443A] font-normal leading-relaxed">
+          <p className="text-base text-[#4B473E] font-normal leading-relaxed">
             {entry.summary}
           </p>
         )}
 
-        <div className="flex flex-wrap items-center justify-between gap-4 pt-3 font-mono text-xs text-[#5D5649] border-t border-[#B8B09F]/70">
+        <div className="flex flex-wrap items-center justify-between gap-4 pt-3 font-mono text-xs text-[#5C574C] border-t border-[#A8A8A8]/70">
           <div className="flex items-center space-x-1.5">
             <Calendar className="w-3.5 h-3.5 stroke-[1.5]" />
             <span>Curriculum Date: {formatDate(entry.created_at)}</span>
@@ -127,7 +135,7 @@ export default async function CourseDetailPage({ params }: CourseDetailPageProps
           {entry.tags && entry.tags.length > 0 && (
             <div className="flex flex-wrap items-center gap-2">
               {entry.tags.map((tag) => (
-                <span key={tag} className="text-[11px] font-mono text-[#5D5649]">
+                <span key={tag} className="text-[11px] font-mono text-[#5C574C]">
                   #{tag.replace(/^#/, "")}
                 </span>
               ))}
@@ -136,7 +144,7 @@ export default async function CourseDetailPage({ params }: CourseDetailPageProps
         </div>
       </header>
 
-      <div className="prose prose-sm sm:prose-base max-w-none tokonoma-prose leading-relaxed">
+      <div className="prose prose-sm sm:prose-base max-w-none crease-prose leading-relaxed">
         {entry.content ? (
           <ReactMarkdown remarkPlugins={[remarkGfm]}>
             {entry.content}
@@ -147,8 +155,8 @@ export default async function CourseDetailPage({ params }: CourseDetailPageProps
       </div>
 
       {mediaItems.length > 0 && (
-        <div className="space-y-3 pt-6 border-t border-[#6E6658]/35">
-          <h3 className="tokonoma-caps text-[10px] text-[#5D5649]">
+        <div className="space-y-3 pt-6 border-t border-[#6A6A6A]/35">
+          <h3 className="crease-caps text-[10px] text-[#5C574C]">
             Lecture Slides &amp; Diagrams ({mediaItems.length})
           </h3>
           <PostMediaMosaic media={mediaItems} postTitle={entry.title} />
@@ -156,8 +164,8 @@ export default async function CourseDetailPage({ params }: CourseDetailPageProps
       )}
 
       {entry.video_url && (
-        <div className="space-y-3 pt-6 border-t border-[#6E6658]/35">
-          <h3 className="tokonoma-caps text-[10px] text-[#5D5649]">
+        <div className="space-y-3 pt-6 border-t border-[#6A6A6A]/35">
+          <h3 className="crease-caps text-[10px] text-[#5C574C]">
             Course Lecture Video
           </h3>
           <PostVideoPlayer videoUrl={entry.video_url} caption={entry.title} />
@@ -165,8 +173,8 @@ export default async function CourseDetailPage({ params }: CourseDetailPageProps
       )}
 
       {entry.attached_files && entry.attached_files.length > 0 && (
-        <div className="space-y-3 pt-6 border-t border-[#6E6658]/35">
-          <h3 className="tokonoma-caps text-[10px] text-[#5D5649]">
+        <div className="space-y-3 pt-6 border-t border-[#6A6A6A]/35">
+          <h3 className="crease-caps text-[10px] text-[#5C574C]">
             Attached Course Documents &amp; Syllabi ({entry.attached_files.length})
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -190,10 +198,10 @@ export default async function CourseDetailPage({ params }: CourseDetailPageProps
                   download={file.name}
                   target="_blank"
                   rel="noreferrer"
-                  className="group flex items-center justify-between p-3 border border-[#6E6658]/35 bg-[#DFD9CC] hover:border-[#1A1A18] transition-colors cursor-pointer"
+                  className="crease-plate group flex items-center justify-between p-3 hover:border-[#242320] transition-colors cursor-pointer"
                 >
                   <div className="flex items-center space-x-2.5 min-w-0 pr-2">
-                    <div className="w-8 h-8 border border-[#6E6658]/35 bg-[#E7E2D6] flex items-center justify-center shrink-0 text-[#4A443A]">
+                    <div className="w-8 h-8 border border-[#6A6A6A]/35 bg-[#F2EFE6] flex items-center justify-center shrink-0 text-[#4B473E]">
                       {isPdf ? (
                         <FileText className="w-4 h-4 stroke-[1.5]" />
                       ) : isWord || isMarkdown ? (
@@ -203,10 +211,10 @@ export default async function CourseDetailPage({ params }: CourseDetailPageProps
                       )}
                     </div>
                     <div className="min-w-0">
-                      <p className="text-xs font-mono text-[#1A1A18] truncate group-hover:underline">
+                      <p className="text-xs font-mono text-[#242320] truncate group-hover:underline">
                         {file.name}
                       </p>
-                      <p className="text-[10px] font-mono text-[#5D5649]">
+                      <p className="text-[10px] font-mono text-[#5C574C]">
                         {isPdf
                           ? "PDF Syllabus"
                           : isWord
@@ -221,7 +229,7 @@ export default async function CourseDetailPage({ params }: CourseDetailPageProps
                     </div>
                   </div>
 
-                  <div className="flex items-center space-x-1 font-mono text-[10px] uppercase tracking-wider text-[#4A443A] group-hover:text-[#1A1A18] shrink-0 px-2.5 py-1 border border-[#6E6658]/35">
+                  <div className="crease-capsule flex items-center space-x-1 font-mono text-[10px] uppercase tracking-wider text-[#4B473E] group-hover:text-[#242320] shrink-0 px-2.5 py-1 border border-[#6A6A6A]/35">
                     <Download className="w-3 h-3 stroke-[1.5]" />
                     <span className="hidden sm:inline">Save</span>
                   </div>

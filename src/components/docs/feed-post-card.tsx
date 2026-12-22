@@ -79,17 +79,17 @@ export function FeedPostCard({ entry, onTagClick, activeTag }: FeedPostCardProps
   return (
     <article
       id={entry.slug}
-      className={`relative w-full border transition-colors ${
+      className={`crease-plate relative w-full transition-colors overflow-hidden ${
         entry.is_pinned
-          ? "border-[#6E6658] bg-[#DFD9CC]"
-          : "border-[#6E6658]/35 bg-[#DFD9CC] hover:border-[#6E6658]"
+          ? "border-[#6A6A6A]"
+          : "hover:border-[#6A6A6A]"
       }`}
     >
       <div className="p-6 sm:p-8 space-y-5">
         {/* Post Header */}
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center space-x-3">
-            <div className="w-9 h-9 overflow-hidden border border-[#6E6658]/40 shrink-0 bg-[#2A2F28]">
+            <div className="w-9 h-9 overflow-hidden rounded-full border border-[#6A6A6A]/40 shrink-0 bg-[#1C1C1C]">
               <Image
                 src="/avatar.png"
                 alt="Jeptah Ildefonso"
@@ -101,16 +101,16 @@ export function FeedPostCard({ entry, onTagClick, activeTag }: FeedPostCardProps
 
             <div className="space-y-0.5">
               <div className="flex items-center space-x-2">
-                <span className="font-sans font-medium text-sm text-[#1A1A18]">
+                <span className="font-sans font-medium text-sm text-[#242320]">
                   Jeptah Ildefonso
                 </span>
-                <span className="font-mono text-[9px] uppercase tracking-[0.14em] px-1.5 py-0.5 border border-[#6E6658]/40 text-[#5D5649]">
+                <span className="crease-capsule font-mono text-[9px] uppercase tracking-[0.14em] px-1.5 py-0.5 border border-[#6A6A6A]/40 text-[#5C574C]">
                   Author
                 </span>
               </div>
-              <div className="flex items-center space-x-2 font-mono text-[11px] text-[#5D5649]">
+              <div className="flex items-center space-x-2 font-mono text-[11px] text-[#5C574C]">
                 <span>@jeptah</span>
-                <span className="text-[#B8B09F]">/</span>
+                <span className="text-[#A8A8A8]">/</span>
                 <time dateTime={entry.created_at}>{formatDate(entry.created_at)}</time>
               </div>
             </div>
@@ -119,7 +119,7 @@ export function FeedPostCard({ entry, onTagClick, activeTag }: FeedPostCardProps
           {entry.is_pinned && (
             <div
               title="Pinned Post"
-              className="inline-flex items-center gap-1.5 px-2 py-1 border border-[#6E6658]/50 text-[#1A1A18] font-mono text-[10px] uppercase tracking-[0.14em] shrink-0"
+              className="crease-capsule inline-flex items-center gap-1.5 px-2 py-1 border border-[#6A6A6A]/50 text-[#242320] font-mono text-[10px] uppercase tracking-[0.14em] shrink-0"
             >
               <Pin className="w-3 h-3 stroke-[1.5] rotate-45" />
               <span>Pinned</span>
@@ -130,7 +130,7 @@ export function FeedPostCard({ entry, onTagClick, activeTag }: FeedPostCardProps
         {/* Title */}
         <div>
           <Link href={`/home/docs/${entry.slug}`} className="group block">
-            <h2 className="font-editorial text-2xl sm:text-3xl font-normal tracking-tight text-[#1A1A18] group-hover:underline underline-offset-4 decoration-[#6E6658]/60 leading-snug">
+            <h2 className="font-editorial text-2xl sm:text-3xl font-normal tracking-tight text-[#242320] group-hover:underline underline-offset-4 decoration-[#6A6A6A]/60 leading-snug">
               {entry.title}
             </h2>
           </Link>
@@ -138,7 +138,7 @@ export function FeedPostCard({ entry, onTagClick, activeTag }: FeedPostCardProps
 
         {/* Body */}
         <div className="space-y-2">
-          <div className="prose prose-sm max-w-none tokonoma-prose leading-relaxed prose-p:my-2 prose-ul:my-2 prose-li:my-1 prose-strong:text-[#1A1A18]">
+          <div className="prose prose-sm max-w-none crease-prose leading-relaxed prose-p:my-2 prose-ul:my-2 prose-li:my-1 prose-strong:text-[#242320]">
             <ReactMarkdown remarkPlugins={[remarkGfm]}>
               {displayContent}
             </ReactMarkdown>
@@ -148,7 +148,7 @@ export function FeedPostCard({ entry, onTagClick, activeTag }: FeedPostCardProps
             <button
               type="button"
               onClick={() => setIsExpanded(!isExpanded)}
-              className="font-mono text-xs text-[#1A1A18] hover:text-[#2E6A8C] underline underline-offset-4 pt-1 cursor-pointer block"
+              className="font-mono text-xs text-[#242320] hover:text-[#1C1C1C] underline underline-offset-4 pt-1 cursor-pointer block"
             >
               {isExpanded ? "Show Less ↑" : "Read Full Note ↓"}
             </button>
@@ -169,8 +169,8 @@ export function FeedPostCard({ entry, onTagClick, activeTag }: FeedPostCardProps
 
         {/* Attached Files */}
         {entry.attached_files && entry.attached_files.length > 0 && (
-          <div className="space-y-2.5 pt-4 border-t border-[#B8B09F]/70">
-            <div className="tokonoma-caps text-[10px] text-[#5D5649]">
+          <div className="space-y-2.5 pt-4 border-t border-[#A8A8A8]/70">
+            <div className="crease-caps text-[10px] text-[#5C574C]">
               Attached Documents ({entry.attached_files.length})
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -194,10 +194,10 @@ export function FeedPostCard({ entry, onTagClick, activeTag }: FeedPostCardProps
                     download={file.name}
                     target="_blank"
                     rel="noreferrer"
-                    className="group flex items-center justify-between p-3 border border-[#6E6658]/35 bg-[#E7E2D6] hover:border-[#1A1A18] transition-colors cursor-pointer"
+                    className="group flex items-center justify-between p-3 rounded-[3px] border border-[#6A6A6A]/35 bg-[#F2EFE6] hover:border-[#242320] transition-colors cursor-pointer"
                   >
                     <div className="flex items-center space-x-2.5 min-w-0 pr-2">
-                      <div className="w-8 h-8 border border-[#6E6658]/35 bg-[#DFD9CC] flex items-center justify-center shrink-0 text-[#4A443A]">
+                      <div className="w-8 h-8 border border-[#6A6A6A]/35 bg-[#FBFAF6] flex items-center justify-center shrink-0 text-[#4B473E]">
                         {isPdf ? (
                           <FileText className="w-4 h-4 stroke-[1.5]" />
                         ) : isWord || isMarkdown ? (
@@ -207,10 +207,10 @@ export function FeedPostCard({ entry, onTagClick, activeTag }: FeedPostCardProps
                         )}
                       </div>
                       <div className="min-w-0">
-                        <p className="text-xs font-mono text-[#1A1A18] truncate group-hover:underline">
+                        <p className="text-xs font-mono text-[#242320] truncate group-hover:underline">
                           {file.name}
                         </p>
-                        <p className="text-[10px] font-mono text-[#5D5649]">
+                        <p className="text-[10px] font-mono text-[#5C574C]">
                           {isPdf
                             ? "PDF Document"
                             : isWord
@@ -225,7 +225,7 @@ export function FeedPostCard({ entry, onTagClick, activeTag }: FeedPostCardProps
                       </div>
                     </div>
 
-                    <div className="flex items-center space-x-1 font-mono text-[10px] uppercase tracking-wider text-[#4A443A] group-hover:text-[#1A1A18] shrink-0 px-2.5 py-1 border border-[#6E6658]/35">
+                    <div className="crease-capsule flex items-center space-x-1 font-mono text-[10px] uppercase tracking-wider text-[#4B473E] group-hover:text-[#242320] shrink-0 px-2.5 py-1 border border-[#6A6A6A]/35">
                       <Download className="w-3 h-3 stroke-[1.5]" />
                       <span className="hidden sm:inline">Save</span>
                     </div>
@@ -249,8 +249,8 @@ export function FeedPostCard({ entry, onTagClick, activeTag }: FeedPostCardProps
                   onClick={() => onTagClick?.(cleanTag)}
                   className={`transition-colors cursor-pointer ${
                     isSelected
-                      ? "text-[#1A1A18] underline underline-offset-2 font-medium"
-                      : "text-[#5D5649] hover:text-[#1A1A18]"
+                      ? "text-[#242320] underline underline-offset-2 font-medium"
+                      : "text-[#5C574C] hover:text-[#242320]"
                   }`}
                 >
                   #{cleanTag}
@@ -261,15 +261,15 @@ export function FeedPostCard({ entry, onTagClick, activeTag }: FeedPostCardProps
         )}
 
         {/* Footer Actions */}
-        <div className="border-t border-[#B8B09F]/70 pt-4 flex items-center justify-between font-mono text-xs text-[#5D5649]">
+        <div className="border-t border-[#A8A8A8]/70 pt-4 flex items-center justify-between font-mono text-xs text-[#5C574C]">
           <div className="flex items-center space-x-2.5">
             <button
               type="button"
               onClick={toggleRead}
-              className={`flex items-center space-x-1.5 py-1 px-3 border transition-colors cursor-pointer font-mono text-[11px] ${
+              className={`crease-capsule flex items-center space-x-1.5 py-1 px-3 border transition-colors cursor-pointer font-mono text-[11px] ${
                 isRead
-                  ? "bg-[#2A2F28] text-[#E7E2D6] border-[#2A2F28]"
-                  : "bg-transparent border-[#6E6658]/40 text-[#4A443A] hover:text-[#1A1A18] hover:border-[#1A1A18]"
+                  ? "bg-[#1C1C1C] text-[#F2EFE6] border-[#1C1C1C]"
+                  : "bg-transparent border-[#6A6A6A]/40 text-[#4B473E] hover:text-[#242320] hover:border-[#242320]"
               }`}
               title={isRead ? "Mark as unread" : "Mark as read"}
             >
@@ -280,13 +280,13 @@ export function FeedPostCard({ entry, onTagClick, activeTag }: FeedPostCardProps
             <button
               type="button"
               onClick={handleCopyLink}
-              className="flex items-center space-x-1.5 py-1 px-2.5 border border-transparent hover:border-[#6E6658]/35 text-[#5D5649] hover:text-[#1A1A18] transition-colors cursor-pointer text-[11px]"
+              className="crease-capsule flex items-center space-x-1.5 py-1 px-2.5 border border-transparent hover:border-[#6A6A6A]/35 text-[#5C574C] hover:text-[#242320] transition-colors cursor-pointer text-[11px]"
               title="Copy direct link to post"
             >
               {copied ? (
                 <>
-                  <Check className="w-3.5 h-3.5 stroke-[1.5] text-[#2E6A8C]" />
-                  <span className="text-[#1A1A18]">Copied</span>
+                  <Check className="w-3.5 h-3.5 stroke-[1.5] text-[#1C1C1C]" />
+                  <span className="text-[#242320]">Copied</span>
                 </>
               ) : (
                 <>
@@ -299,7 +299,7 @@ export function FeedPostCard({ entry, onTagClick, activeTag }: FeedPostCardProps
 
           <div className="flex items-center space-x-4">
             {entry.metadata?.read_time && (
-              <span className="hidden sm:inline-flex items-center space-x-1 text-[11px] text-[#5D5649]">
+              <span className="hidden sm:inline-flex items-center space-x-1 text-[11px] text-[#5C574C]">
                 <Clock className="w-3 h-3 stroke-[1.5]" />
                 <span>{entry.metadata.read_time}</span>
               </span>
@@ -307,7 +307,7 @@ export function FeedPostCard({ entry, onTagClick, activeTag }: FeedPostCardProps
 
             <Link
               href={`/home/docs/${entry.slug}`}
-              className="inline-flex items-center space-x-1 text-[#1A1A18] hover:text-[#2E6A8C] transition-colors text-[11px]"
+              className="inline-flex items-center space-x-1 text-[#242320] hover:text-[#1C1C1C] transition-colors text-[11px]"
             >
               <span>Full Doc</span>
               <ArrowUpRight className="w-3.5 h-3.5 stroke-[1.5]" />

@@ -50,38 +50,46 @@ export default async function DocDetailPage({ params }: DocDetailPageProps) {
     <article className="max-w-3xl mx-auto space-y-10 pb-12">
       <Link
         href="/home/docs"
-        className="inline-flex items-center space-x-2 tokonoma-caps text-[10px] text-[#5D5649] hover:text-[#1A1A18] transition-colors"
+        className="inline-flex items-center space-x-2 crease-caps text-[10px] text-[#5C574C] hover:text-[#242320] transition-colors"
       >
         <ArrowLeft className="w-3.5 h-3.5 stroke-[1.5]" />
         <span>Return to Notes &amp; Docs</span>
       </Link>
 
-      <header className="border-b border-[#6E6658]/35 pb-8 space-y-4">
+      <header className="border-b border-[#6A6A6A]/40 pb-8 space-y-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <span className="crease-caps text-[9px] text-[#5C574C]">
+            Sheet 03 — Note
+          </span>
+          <span className="crease-note text-[12px] text-[#5C574C]">
+            {entry.metadata?.read_time || "Reading plate"}
+          </span>
+        </div>
         <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em]">
-          <span className="border border-[#6E6658]/50 px-2 py-0.5 text-[#1A1A18]">
+          <span className="crease-capsule border border-[#6A6A6A]/50 px-2.5 py-0.5 text-[#242320]">
             {entry.type}
           </span>
           {entry.tags?.map((tag) => (
             <span
               key={tag}
-              className="border border-[#B8B09F] px-2 py-0.5 text-[#5D5649]"
+              className="crease-capsule border border-[#A8A8A8] px-2.5 py-0.5 text-[#5C574C]"
             >
               #{tag}
             </span>
           ))}
         </div>
 
-        <h1 className="font-editorial text-4xl sm:text-5xl font-normal tracking-tight text-[#1A1A18] leading-tight">
+        <h1 className="font-editorial text-4xl sm:text-5xl font-normal tracking-tight text-[#242320] leading-tight">
           {entry.title}
         </h1>
 
         {entry.summary && (
-          <p className="text-base text-[#4A443A] font-normal leading-relaxed">
+          <p className="text-base text-[#4B473E] font-normal leading-relaxed">
             {entry.summary}
           </p>
         )}
 
-        <div className="flex flex-wrap items-center gap-5 pt-3 font-mono text-xs text-[#5D5649] border-t border-[#B8B09F]/70">
+        <div className="flex flex-wrap items-center gap-5 pt-3 font-mono text-xs text-[#5C574C] border-t border-[#A8A8A8]/70">
           <div className="flex items-center space-x-1.5">
             <Calendar className="w-3.5 h-3.5 stroke-[1.5]" />
             <span>{formatDate(entry.created_at)}</span>
@@ -106,8 +114,8 @@ export default async function DocDetailPage({ params }: DocDetailPageProps) {
       />
 
       {entry.attached_files && entry.attached_files.length > 0 && (
-        <section className="border-t border-[#6E6658]/35 pt-6 space-y-3">
-          <h3 className="tokonoma-caps text-[10px] text-[#5D5649]">
+        <section className="border-t border-[#6A6A6A]/35 pt-6 space-y-3">
+          <h3 className="crease-caps text-[10px] text-[#5C574C]">
             Attached Documents &amp; Files ({entry.attached_files.length})
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -131,10 +139,10 @@ export default async function DocDetailPage({ params }: DocDetailPageProps) {
                   download={file.name}
                   target="_blank"
                   rel="noreferrer"
-                  className="group flex items-center justify-between p-3 border border-[#6E6658]/35 bg-[#DFD9CC] hover:border-[#1A1A18] transition-colors cursor-pointer"
+                  className="crease-plate group flex items-center justify-between p-3 hover:border-[#242320] transition-colors cursor-pointer"
                 >
                   <div className="flex items-center space-x-2.5 min-w-0 pr-2">
-                    <div className="w-8 h-8 border border-[#6E6658]/35 bg-[#E7E2D6] flex items-center justify-center shrink-0 text-[#4A443A]">
+                    <div className="w-8 h-8 border border-[#6A6A6A]/35 bg-[#F2EFE6] flex items-center justify-center shrink-0 text-[#4B473E]">
                       {isPdf ? (
                         <FileText className="w-4 h-4 stroke-[1.5]" />
                       ) : isWord || isMarkdown ? (
@@ -144,10 +152,10 @@ export default async function DocDetailPage({ params }: DocDetailPageProps) {
                       )}
                     </div>
                     <div className="min-w-0">
-                      <p className="text-xs font-mono text-[#1A1A18] truncate group-hover:underline">
+                      <p className="text-xs font-mono text-[#242320] truncate group-hover:underline">
                         {file.name}
                       </p>
-                      <p className="text-[10px] font-mono text-[#5D5649]">
+                      <p className="text-[10px] font-mono text-[#5C574C]">
                         {isPdf
                           ? "PDF Document"
                           : isWord
@@ -162,7 +170,7 @@ export default async function DocDetailPage({ params }: DocDetailPageProps) {
                     </div>
                   </div>
 
-                  <div className="flex items-center space-x-1 font-mono text-[10px] uppercase tracking-wider text-[#4A443A] group-hover:text-[#1A1A18] shrink-0 px-2.5 py-1 border border-[#6E6658]/35">
+                  <div className="crease-capsule flex items-center space-x-1 font-mono text-[10px] uppercase tracking-wider text-[#4B473E] group-hover:text-[#242320] shrink-0 px-2.5 py-1 border border-[#6A6A6A]/35">
                     <Download className="w-3 h-3 stroke-[1.5]" />
                     <span className="hidden sm:inline">Save</span>
                   </div>

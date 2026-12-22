@@ -36,6 +36,30 @@ export function formatDate(dateInput: string | Date | null | undefined): string 
 }
 
 /**
+ * Resolves the public reading surface for an entry.
+ * Ideas and resources render inline on their index pages (no separate detail
+ * route); notes and fallback entries use /home/docs/[slug]; courses and
+ * projects have their own detail routes.
+ */
+export function entryDetailHref(entry: {
+  slug: string;
+  topic_slug?: string | null;
+}): string {
+  switch (entry.topic_slug) {
+    case "ideas":
+      return `/home/ideas#entry-${entry.slug}`;
+    case "resources":
+      return `/home/resources#entry-${entry.slug}`;
+    case "courses":
+      return `/home/courses/${entry.slug}`;
+    case "projects":
+      return `/home/projects/${entry.slug}`;
+    default:
+      return `/home/docs/${entry.slug}`;
+  }
+}
+
+/**
  * Generates URL-safe slugs from titles.
  */
 export function slugify(text: string): string {

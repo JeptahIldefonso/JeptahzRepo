@@ -72,11 +72,11 @@ export function CoursesFeed({ initialEntries }: CoursesFeedProps) {
 
   return (
     <div className="w-full space-y-8">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#6E6658]/28">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#6A6A6A]/30">
         <div className="relative w-full sm:w-64">
-          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#5D5649]">
+          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#5C574C]">
             {isPending ? (
-              <Loader2 className="w-3.5 h-3.5 stroke-[1.5] animate-spin text-[#2E6A8C]" />
+              <Loader2 className="w-3.5 h-3.5 stroke-[1.5] animate-spin text-[#1C1C1C]" />
             ) : (
               <Search className="w-3.5 h-3.5 stroke-[1.5]" />
             )}
@@ -87,20 +87,20 @@ export function CoursesFeed({ initialEntries }: CoursesFeedProps) {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search courses, codes..."
-            className="w-full pl-9 pr-8 py-2 bg-[#DFD9CC] border border-[#6E6658]/40 focus:border-[#2E6A8C] text-xs font-mono text-[#1A1A18] placeholder:text-[#5D5649] focus:outline-none transition-colors"
+            className="crease-capsule w-full pl-9 pr-8 py-2 bg-[#FBFAF6] border border-[#6A6A6A]/45 focus:border-[#1C1C1C] text-xs font-mono text-[#242320] placeholder:text-[#5C574C] focus:outline-none transition-colors"
           />
           {searchQuery ? (
             <button
               type="button"
               onClick={() => setSearchQuery("")}
-              className="absolute inset-y-0 right-0 pr-2.5 flex items-center text-[#5D5649] hover:text-[#1A1A18] transition-colors cursor-pointer"
+              className="absolute inset-y-0 right-0 pr-2.5 flex items-center text-[#5C574C] hover:text-[#242320] transition-colors cursor-pointer"
               aria-label="Clear search"
             >
               <X className="w-3.5 h-3.5" />
             </button>
           ) : (
             <div className="absolute inset-y-0 right-0 pr-2.5 flex items-center pointer-events-none">
-              <kbd className="hidden sm:inline-block font-mono text-[9px] text-[#5D5649] border border-[#6E6658]/30 px-1.5 py-0.5">
+              <kbd className="hidden sm:inline-block font-mono text-[9px] text-[#5C574C] border border-[#6A6A6A]/30 px-1.5 py-0.5">
                 /
               </kbd>
             </div>
@@ -109,13 +109,13 @@ export function CoursesFeed({ initialEntries }: CoursesFeedProps) {
 
         <div className="flex items-center space-x-2 font-mono text-xs">
           {selectedTag ? (
-            <div className="flex items-center space-x-1.5 bg-[#2A2F28] text-[#E7E2D6] px-2.5 py-1">
-              <Hash className="w-3 h-3 text-[#B8B09F]" />
+            <div className="crease-capsule flex items-center space-x-1.5 bg-[#1C1C1C] text-[#F2EFE6] px-2.5 py-1">
+              <Hash className="w-3 h-3 text-[#A8A8A8]" />
               <span>#{selectedTag}</span>
               <button
                 type="button"
                 onClick={() => setSelectedTag(null)}
-                className="text-[#B8B09F] hover:text-[#E7E2D6] ml-1 cursor-pointer"
+                className="text-[#A8A8A8] hover:text-[#F2EFE6] ml-1 cursor-pointer"
                 title="Clear tag filter"
                 aria-label="Clear tag filter"
               >
@@ -123,7 +123,7 @@ export function CoursesFeed({ initialEntries }: CoursesFeedProps) {
               </button>
             </div>
           ) : (
-            <span className="tokonoma-caps text-[10px] text-[#5D5649]">
+            <span className="crease-caps text-[10px] text-[#5C574C]">
               {sortedAndFiltered.length} {sortedAndFiltered.length === 1 ? "Curriculum" : "Curricula"}
             </span>
           )}
@@ -132,17 +132,17 @@ export function CoursesFeed({ initialEntries }: CoursesFeedProps) {
 
       {allTags.length > 0 && (
         <div className="flex items-center space-x-2 overflow-x-auto pb-1 text-xs font-mono">
-          <span className="tokonoma-caps text-[10px] text-[#5D5649] flex items-center gap-1 shrink-0 mr-1">
+          <span className="crease-caps text-[10px] text-[#5C574C] flex items-center gap-1 shrink-0 mr-1">
             <Filter className="w-3 h-3 stroke-[1.5]" />
             <span>Topics</span>
           </span>
           <button
             type="button"
             onClick={() => setSelectedTag(null)}
-            className={`px-2.5 py-1 text-[11px] border transition-colors shrink-0 cursor-pointer ${
+            className={`crease-capsule px-2.5 py-1 text-[11px] border transition-colors shrink-0 cursor-pointer ${
               selectedTag === null
-                ? "bg-[#2A2F28] text-[#E7E2D6] border-[#2A2F28]"
-                : "bg-transparent border-[#6E6658]/35 text-[#4A443A] hover:border-[#1A1A18] hover:text-[#1A1A18]"
+                ? "bg-[#1C1C1C] text-[#F2EFE6] border-[#1C1C1C]"
+                : "bg-transparent border-[#6A6A6A]/35 text-[#4B473E] hover:border-[#242320] hover:text-[#242320]"
             }`}
           >
             All
@@ -152,10 +152,10 @@ export function CoursesFeed({ initialEntries }: CoursesFeedProps) {
               type="button"
               key={tag}
               onClick={() => setSelectedTag(selectedTag === tag ? null : tag)}
-              className={`px-2.5 py-1 text-[11px] border transition-colors shrink-0 cursor-pointer ${
+              className={`crease-capsule px-2.5 py-1 text-[11px] border transition-colors shrink-0 cursor-pointer ${
                 selectedTag === tag
-                  ? "bg-[#2A2F28] text-[#E7E2D6] border-[#2A2F28]"
-                  : "bg-transparent border-[#6E6658]/35 text-[#4A443A] hover:border-[#1A1A18] hover:text-[#1A1A18]"
+                  ? "bg-[#1C1C1C] text-[#F2EFE6] border-[#1C1C1C]"
+                  : "bg-transparent border-[#6A6A6A]/35 text-[#4B473E] hover:border-[#242320] hover:text-[#242320]"
               }`}
             >
               #{tag}
@@ -165,11 +165,11 @@ export function CoursesFeed({ initialEntries }: CoursesFeedProps) {
       )}
 
       {sortedAndFiltered.length === 0 ? (
-        <div className="py-16 text-center border border-dashed border-[#6E6658]/40 bg-[#DFD9CC] space-y-3">
-          <GraduationCap className="w-7 h-7 text-[#6E6658] mx-auto stroke-[1.25]" />
+        <div className="crease-plate py-16 text-center border-dashed space-y-3">
+          <GraduationCap className="w-7 h-7 text-[#6A6A6A] mx-auto stroke-[1.25]" />
           <div className="space-y-1">
-            <h3 className="font-editorial text-xl text-[#1A1A18]">No Course Curricula Found</h3>
-            <p className="text-xs font-mono text-[#5D5649] max-w-sm mx-auto">
+            <h3 className="font-editorial text-xl text-[#242320]">No Course Curricula Found</h3>
+            <p className="text-xs font-mono text-[#5C574C] max-w-sm mx-auto">
               {searchQuery || selectedTag
                 ? "No course modules match your search criteria. Try a different term or topic filter."
                 : "There are currently no course syllabi in the repository."}
@@ -182,7 +182,7 @@ export function CoursesFeed({ initialEntries }: CoursesFeedProps) {
                 setSearchQuery("");
                 setSelectedTag(null);
               }}
-              className="inline-flex items-center space-x-1.5 px-4 py-2 bg-[#2A2F28] text-[#E7E2D6] tokonoma-caps text-[10px] hover:bg-[#1A1A18] transition-colors cursor-pointer"
+              className="crease-capsule inline-flex items-center space-x-1.5 px-4 py-2 bg-[#1C1C1C] text-[#F2EFE6] crease-caps text-[10px] hover:bg-[#3A3A3A] transition-colors cursor-pointer"
             >
               <X className="w-3 h-3" />
               <span>Reset Filters</span>
