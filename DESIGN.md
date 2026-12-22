@@ -101,14 +101,14 @@ components:
 ## Overview
 **Creative North Star: "One Sheet Held by a Crease"**
 
-JeptahzRepo's public presentation layer translates the pinned world `paper-folds-pleats-deployable-curved-crease-shell` into an archive built from one continuous cream sheet, a sweeping curved-crease top header, and registered paper plates. Navigation runs horizontally along a single compass arc at the top with exactly five numbered destinations (`01 Home`, `02 Notes & Docs`, `03 Courses`, `04 Ideas & Logs`, `05 Helpful Links`). The reading column lifts out of the paper as numbered plates (`Plate 01`, `Fig. 01`, `Sheet 03`), while a sweeping arc runs behind each route. The right rail is the Ridge Log: a mounted notice plate over a numbered, hairline changelog stream. The left sidebar, global search, command palette, Projects page, Contact page, and Portfolio & About page are removed.
+JeptahzRepo's public presentation layer translates the pinned world `paper-folds-pleats-deployable-curved-crease-shell` into an archive built from one continuous cream sheet, a balanced three-zone top header, and registered paper plates. Navigation runs horizontally in the center of the top header across four italic-serif modules (`Notes & Docs`, `Courses`, `Ideas & Logs`, `Helpful Links`), flanked by a folded-disc `JeptahzRepo` emblem on the left and a circular `↗` gateway button on the right. The Home tab module (`Welcome`, featured plate, and `Crease Compare`) is removed; `/home` redirects directly to `/home/docs`. The right rail is the Ridge Log: a mounted notice plate over a numbered, hairline changelog stream.
 
 The system translates the world's grammar rather than cosplaying folded paper: cotton-paper ground, graphite hairlines and soft fold shadows, inclined serif italic annotations, capsule lens controls, a folded-corner feature plate, and the signature **Crease Compare** figure on the featured project. There is no neon, no glass, no pure white, and no dashboard chrome.
 
 **Key Characteristics:**
 - Cotton paper (`#F2EFE6`) ground with lifted plates (`#FBFAF6`) and mat shade (`#E7E2D4`); never pure `#FFFFFF`.
-- Single Curved Crease top header carrying the wordmark and 5 numbered destinations with a charcoal compass-arc active marker.
-- Mobile `"Index"` button unfolding a full-width cream sheet from the top with focus trap, `Escape` close, and focus restoration (no sidebar drawer, no bottom dock).
+- Single three-zone top header carrying the folded-disc `JeptahzRepo` emblem, four centered high-contrast italic-serif destinations (`Notes & Docs`, `Courses`, `Ideas & Logs`, `Helpful Links`) with crisp charcoal active underline, and a circular `↗` gateway button.
+- Mobile `"Menu"` button unfolding a full-width cream sheet from the top with focus trap, `Escape` close, and focus restoration (no sidebar drawer, no bottom dock).
 - Graphite (`#6A6A6A`) / soft graphite (`#A8A8A8`) 1px hairlines, arc strokes, and soft fold shadows.
 - Upright `Kaisei Opti` display headings; `Newsreader` italic plate annotations and nav labels; `Geist` reading copy; `Geist Mono` figure labels.
 - Capsule controls (`999px`), `2px` plate corners, folded-corner feature plate, and fine pencil/cotton texture.

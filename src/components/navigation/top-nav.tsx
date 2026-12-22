@@ -2,8 +2,8 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { usePathname } from "next/navigation";
+import { ArrowUpRight } from "lucide-react";
 import { NAVIGATION_ITEMS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
@@ -14,12 +14,10 @@ export function TopNav() {
   const sheetRef = useRef<HTMLDivElement>(null);
   const wasOpenRef = useRef(false);
 
-  // Close sheet on route change
   useEffect(() => {
     setMenuOpen(false);
   }, [pathname]);
 
-  // Escape key close, focus trap, and restore focus to trigger
   useEffect(() => {
     if (menuOpen) {
       wasOpenRef.current = true;
@@ -27,8 +25,7 @@ export function TopNav() {
       const focusables = sheet?.querySelectorAll<HTMLElement>(
         'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
       );
-      const first = focusables?.[0];
-      first?.focus();
+      focusables?.[0]?.focus();
 
       function onKeyDown(e: KeyboardEvent) {
         if (e.key === "Escape") {
@@ -77,42 +74,49 @@ export function TopNav() {
 
   return (
     <header className="sticky top-0 z-40 w-full bg-[#F2EFE6]/95 backdrop-blur-[2px] border-b border-[#6A6A6A]/35">
-      <div className="relative mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 sm:px-8 lg:px-12 py-3.5 md:py-4">
-        {/* Left Wordmark */}
+      <div className="mx-auto grid max-w-6xl grid-cols-[1fr_auto] md:grid-cols-[1fr_auto_1fr] items-center gap-4 px-5 sm:px-8 lg:px-12 py-3.5 md:py-4">
+        {/* Left: Folded-Disc Emblem + Wordmark */}
         <Link
-          href="/home"
-          className="group flex items-center gap-3 shrink-0 focus-visible:outline-2 focus-visible:outline-[#1C1C1C]"
+          href="/home/docs"
+          className="group inline-flex items-center gap-2.5 justify-self-start focus-visible:outline-2 focus-visible:outline-[#1C1C1C]"
         >
-          <span className="h-7 w-7 overflow-hidden border border-[#6A6A6A]/45 bg-[#1C1C1C] shrink-0">
-            <Image
-              src="/avatar.png"
-              alt="JeptahzRepo"
-              width={28}
-              height={28}
-              className="h-full w-full object-cover"
-              priority
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 28 28"
+            className="h-6 w-6 shrink-0"
+          >
+            <circle
+              cx="14"
+              cy="14"
+              r="12"
+              fill="#FBFAF6"
+              stroke="#6A6A6A"
+              strokeWidth="1.1"
             />
-          </span>
-          <span className="flex flex-col leading-none">
-            <span className="font-editorial text-[20px] sm:text-[22px] font-normal tracking-tight text-[#242320] group-hover:text-[#5C574C] transition-colors">
-              JeptahzRepo
-            </span>
-            <span className="crease-caps mt-1 text-[8.5px] text-[#5C574C]">
-              Blog Archive
-            </span>
+            <path
+              d="M 5 19 C 11 9, 17 7, 23 11"
+              fill="none"
+              stroke="#1C1C1C"
+              strokeWidth="1.35"
+            />
+            <path
+              d="M 5 19 C 11 9, 17 7, 23 11 A 12 12 0 0 1 5 19 Z"
+              fill="rgba(28, 28, 28, 0.14)"
+            />
+          </svg>
+          <span className="font-editorial text-[20px] sm:text-[22px] italic font-normal tracking-tight text-[#1C1C1C] group-hover:text-[#4B473E] transition-colors leading-none">
+            JeptahzRepo
           </span>
         </Link>
 
-        {/* Desktop & Tablet Horizontal Arc Navigation (exact 5 destinations) */}
+        {/* Center: Clean, High-Readability Navigation Links */}
         <nav
           aria-label="Primary archive navigation"
-          className="hidden md:flex flex-wrap items-center justify-end gap-x-5 lg:gap-x-7 gap-y-2"
+          className="hidden md:flex items-center justify-center gap-x-7 lg:gap-x-9"
         >
-          {NAVIGATION_ITEMS.map((item, idx) => {
+          {NAVIGATION_ITEMS.map((item) => {
             const isActive =
-              pathname === item.href ||
-              (item.href !== "/home" && pathname.startsWith(item.href));
-            const plateNum = String(idx + 1).padStart(2, "0");
+              pathname === item.href || pathname.startsWith(`${item.href}/`);
 
             return (
               <Link
@@ -120,110 +124,69 @@ export function TopNav() {
                 href={item.href}
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
-                  "group relative inline-flex items-baseline gap-1.5 pb-1.5 whitespace-nowrap transition-colors",
+                  "font-editorial italic text-[16px] lg:text-[17px] leading-none py-1.5 whitespace-nowrap border-b-[1.5px] transition-colors",
                   isActive
-                    ? "text-[#1C1C1C]"
-                    : "text-[#5C574C] hover:text-[#242320]"
+                    ? "text-[#1C1C1C] font-medium border-[#1C1C1C]"
+                    : "text-[#3E3A32] border-transparent hover:text-[#1C1C1C] hover:border-[#6A6A6A]/60"
                 )}
               >
-                <span className="font-mono text-[9px] tracking-[0.12em] text-[#6A6A6A]">
-                  {plateNum}
-                </span>
-                <span
-                  className={cn(
-                    "font-editorial text-[15px] lg:text-[16px] leading-none transition-colors",
-                    isActive ? "italic font-normal text-[#1C1C1C]" : "italic font-normal"
-                  )}
-                >
-                  {item.label}
-                </span>
-
-                {/* Active charcoal compass arc / ridge marker */}
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    "pointer-events-none absolute -bottom-0.5 inset-x-0 flex justify-center transition-opacity",
-                    isActive ? "opacity-100" : "opacity-0 group-hover:opacity-45"
-                  )}
-                >
-                  <svg
-                    viewBox="0 0 64 8"
-                    className="h-2 w-full"
-                    preserveAspectRatio="none"
-                  >
-                    <path
-                      d="M 1 6.5 Q 32 0.5 63 6.5"
-                      fill="none"
-                      stroke="#1C1C1C"
-                      strokeWidth="1.4"
-                      vectorEffect="non-scaling-stroke"
-                    />
-                  </svg>
-                </span>
+                {item.label}
               </Link>
             );
           })}
         </nav>
 
-        {/* Mobile Index Sheet Trigger */}
-        <button
-          ref={triggerRef}
-          type="button"
-          onClick={() => setMenuOpen((prev) => !prev)}
-          aria-expanded={menuOpen}
-          aria-controls="crease-mobile-index"
-          className="md:hidden inline-flex items-center gap-2 border border-[#6A6A6A]/55 bg-[#FBFAF6] px-3.5 py-1.5 crease-caps text-[10px] text-[#242320] hover:border-[#1C1C1C] transition-colors cursor-pointer"
-        >
-          <span>{menuOpen ? "Close" : "Index"}</span>
-        </button>
+        {/* Right: Circular Arrow Action (Desktop/Tablet) + Menu Trigger (Mobile) */}
+        <div className="flex items-center justify-self-end gap-2">
+          <Link
+            href="/"
+            title="Welcome Gateway"
+            aria-label="Welcome Gateway"
+            className="hidden md:inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#6A6A6A]/55 bg-[#FBFAF6] text-[#1C1C1C] hover:border-[#1C1C1C] hover:bg-[#E7E2D4] transition-colors"
+          >
+            <ArrowUpRight className="h-3.5 w-3.5 stroke-[1.5]" aria-hidden="true" />
+          </Link>
+
+          <button
+            ref={triggerRef}
+            type="button"
+            onClick={() => setMenuOpen((prev) => !prev)}
+            aria-expanded={menuOpen}
+            aria-controls="crease-mobile-menu"
+            className="md:hidden inline-flex items-center border border-[#6A6A6A]/55 bg-[#FBFAF6] px-3.5 py-1.5 crease-caps text-[10px] text-[#1C1C1C] hover:border-[#1C1C1C] transition-colors cursor-pointer"
+          >
+            <span>{menuOpen ? "Close" : "Menu"}</span>
+          </button>
+        </div>
       </div>
 
-      {/* Sweeping single compass arc along the bottom edge of the header */}
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 1200 18"
-        preserveAspectRatio="none"
-        className="pointer-events-none block h-3 w-full -mb-px"
-      >
-        <path
-          d="M 0 14 Q 600 1 1200 14"
-          fill="none"
-          stroke="#6A6A6A"
-          strokeWidth="1"
-          strokeOpacity="0.45"
-          vectorEffect="non-scaling-stroke"
-        />
-      </svg>
-
-      {/* Mobile Full-Width Cream Sheet (unfolds from top — NOT a sidebar drawer) */}
+      {/* Mobile Full-Width Cream Sheet (unfolds from top) */}
       {menuOpen && (
         <div
-          id="crease-mobile-index"
+          id="crease-mobile-menu"
           ref={sheetRef}
           role="dialog"
           aria-modal="true"
-          aria-label="Archive navigation index"
+          aria-label="Archive navigation"
           className="md:hidden fixed inset-x-0 top-0 z-50 w-full bg-[#F2EFE6] border-b border-[#1C1C1C]/40 shadow-[0_24px_48px_-28px_rgba(28,28,28,0.55)]"
         >
           <div className="flex items-center justify-between px-5 py-3.5 border-b border-[#6A6A6A]/35">
-            <span className="crease-note text-[14px] text-[#242320]">
-              Index — Sheet 01–05
+            <span className="font-editorial italic text-[18px] text-[#1C1C1C]">
+              JeptahzRepo
             </span>
             <button
               type="button"
               onClick={() => setMenuOpen(false)}
-              className="border border-[#6A6A6A]/55 bg-[#FBFAF6] px-3.5 py-1.5 crease-caps text-[10px] text-[#242320] hover:border-[#1C1C1C] cursor-pointer"
+              className="border border-[#6A6A6A]/55 bg-[#FBFAF6] px-3.5 py-1.5 crease-caps text-[10px] text-[#1C1C1C] hover:border-[#1C1C1C] cursor-pointer"
             >
               Close
             </button>
           </div>
 
-          <nav aria-label="Mobile archive navigation" className="px-5 py-4 divide-y divide-[#A8A8A8]/55">
-            {NAVIGATION_ITEMS.map((item, idx) => {
+          <nav aria-label="Mobile archive navigation" className="px-5 py-3 divide-y divide-[#A8A8A8]/55">
+            {NAVIGATION_ITEMS.map((item) => {
               const isActive =
-                pathname === item.href ||
-                (item.href !== "/home" && pathname.startsWith(item.href));
-              const plateNum = String(idx + 1).padStart(2, "0");
+                pathname === item.href || pathname.startsWith(`${item.href}/`);
 
               return (
                 <Link
@@ -231,20 +194,15 @@ export function TopNav() {
                   href={item.href}
                   aria-current={isActive ? "page" : undefined}
                   onClick={() => setMenuOpen(false)}
-                  className="flex items-baseline justify-between py-3.5 text-[#242320] hover:text-[#1C1C1C] transition-colors"
+                  className="flex items-center justify-between py-3.5 text-[#1C1C1C] transition-colors"
                 >
-                  <span className="flex items-baseline gap-3">
-                    <span className="font-mono text-[10px] tracking-[0.14em] text-[#5C574C]">
-                      {plateNum}
-                    </span>
-                    <span
-                      className={cn(
-                        "font-editorial text-xl italic font-normal",
-                        isActive ? "text-[#1C1C1C]" : "text-[#4B473E]"
-                      )}
-                    >
-                      {item.label}
-                    </span>
+                  <span
+                    className={cn(
+                      "font-editorial text-xl italic",
+                      isActive ? "text-[#1C1C1C] font-medium underline underline-offset-4" : "text-[#3E3A32]"
+                    )}
+                  >
+                    {item.label}
                   </span>
                   {isActive && (
                     <span className="crease-caps text-[9px] text-[#1C1C1C]">
@@ -254,6 +212,15 @@ export function TopNav() {
                 </Link>
               );
             })}
+
+            <Link
+              href="/"
+              onClick={() => setMenuOpen(false)}
+              className="flex items-center justify-between py-3.5 text-[#3E3A32] hover:text-[#1C1C1C]"
+            >
+              <span className="font-editorial text-lg italic">Welcome Gateway</span>
+              <ArrowUpRight className="h-4 w-4 stroke-[1.5]" aria-hidden="true" />
+            </Link>
           </nav>
         </div>
       )}

@@ -9,14 +9,6 @@ export interface NavItem {
 
 export const NAVIGATION_ITEMS: NavItem[] = [
   {
-    slug: "overview",
-    href: "/home",
-    label: "Home",
-    category: "browse",
-    icon: "LayoutDashboard",
-    description: "Main feed and recent updates",
-  },
-  {
     slug: "docs",
     href: "/home/docs",
     label: "Notes & Docs",

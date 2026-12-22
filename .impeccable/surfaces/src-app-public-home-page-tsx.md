@@ -2,7 +2,7 @@
 version: 1
 slug: "src-app-public-home-page-tsx"
 primary_target: "src/app/(public)/home/page.tsx"
-related_targets: ["src/app/(public)/home/layout.tsx","src/app/(public)/home/hub-layout-client.tsx","src/components/navigation/top-nav.tsx","src/components/navigation/right-floating-panel.tsx","src/components/apps/crease-compare.tsx","src/components/apps/featured-project-details.tsx"]
+related_targets: ["src/app/(public)/home/layout.tsx","src/app/(public)/home/hub-layout-client.tsx","src/components/navigation/top-nav.tsx","src/components/navigation/right-floating-panel.tsx"]
 ---
 
 # JeptahzRepo Public Archive Shell
